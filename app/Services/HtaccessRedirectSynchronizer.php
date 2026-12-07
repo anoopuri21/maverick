@@ -93,8 +93,180 @@ class HtaccessRedirectSynchronizer
         ];
     }
 
-    /** Rebuild only the explicitly managed block in public/.htaccess. */
-    public function synchronize(): void
+    /**
+     * Import compatible, exact-path 301 rules without writing to .htaccess.
+     * Only rules the current path-only database model can represent are imported.
+     *
+     * @return array{imported:int,matched:int,conflicts:int,unsupported:int}
+     */
+    public function importFromHtaccess(): array
+    {
+        $path = $this->filePath ?? public_path('.htaccess');
+        $lockPath = $this->lockFilePath ?? storage_path('framework/htaccess-redirects.lock');
+        $lock = @fopen($lockPath, 'c');
+
+        if ($lock === false) {
+            throw new RuntimeException('Could not open the redirect synchronization lock file.');
+        }
+
+        try {
+            if (! flock($lock, LOCK_EX)) {
+                throw new RuntimeException('Could not lock redirect synchronization.');
+            }
+
+            $contents = @file_get_contents($path);
+            if ($contents === false) {
+                throw new RuntimeException('Could not read public/.htaccess.');
+            }
+
+            $result = ['imported' => 0, 'matched' => 0, 'conflicts' => 0, 'unsupported' => 0];
+            $conditions = [];
+
+            foreach (preg_split('/\r\n|\n|\r/', $contents) ?: [] as $line) {
+                $directive = trim($line);
+                if ($directive === '' || str_starts_with($directive, '#')) {
+                    continue;
+                }
+
+                if (preg_match('/^RewriteCond\b/i', $directive)) {
+                    $conditions[] = $directive;
+                    continue;
+                }
+
+                if (preg_match('/^RewriteRule\b/i', $directive)) {
+                    $parsed = $this->parseImportableRule($directive, $conditions);
+                    $conditions = [];
+
+                    if ($parsed === null) {
+                        if ($this->hasRedirectFlag($directive)) {
+                            $result['unsupported']++;
+                        }
+
+                        continue;
+                    }
+
+                    [$source, $destination] = $parsed;
+                    $existing = Redirect::query()->where('source_path', $source)->first();
+                    if ($existing !== null) {
+                        $result[$existing->destination_path === $destination ? 'matched' : 'conflicts']++;
+                        continue;
+                    }
+
+                    try {
+                        $normalized = $this->validateRedirect($source, $destination);
+                        Redirect::query()->create($normalized);
+                        $result['imported']++;
+                    } catch (ValidationException) {
+                        $result['conflicts']++;
+                    } catch (\Illuminate\Database\QueryException) {
+                        // A concurrent sync may have inserted the unique source after our lookup.
+                        $existing = Redirect::query()->where('source_path', $source)->first();
+                        $result[$existing !== null && $existing->destination_path === $destination ? 'matched' : 'conflicts']++;
+                    }
+
+                    continue;
+                }
+
+                $conditions = [];
+            }
+
+            return $result;
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+
+    private function hasRedirectFlag(string $directive): bool
+    {
+        if (! preg_match('/\s+\[([^\]]+)\]\s*$/', $directive, $matches)) {
+            return false;
+        }
+
+        foreach (explode(',', $matches[1]) as $flag) {
+            if (preg_match('/^R(?:=[^,\s]+)?$/i', trim($flag))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Parse only anchored literal paths and same-site path destinations. */
+    private function parseImportableRule(string $directive, array $conditions): ?array
+    {
+        if ($conditions !== [] && (count($conditions) !== 1
+            || ! preg_match('/^RewriteCond\s+%\{REQUEST_METHOD\}\s+\^\(GET\|HEAD\)\$\s+\[NC\]$/i', $conditions[0]))) {
+            return null;
+        }
+
+        if (! preg_match('/^RewriteRule\s+(\S+)\s+(\S+)\s+\[([^\]]+)\]$/i', $directive, $matches)) {
+            return null;
+        }
+
+        $flags = array_map('strtoupper', array_map('trim', explode(',', $matches[3])));
+        sort($flags);
+        if ($flags !== ['L', 'NC', 'R=301']) {
+            return null;
+        }
+
+        $destination = $matches[2];
+        if (! str_starts_with($destination, '/') || str_starts_with($destination, '//')
+            || str_contains($destination, '?') || str_contains($destination, '#')) {
+            return null;
+        }
+
+        $pattern = $matches[1];
+        if (! str_starts_with($pattern, '^')) {
+            return null;
+        }
+
+        $pattern = substr($pattern, 1);
+        if (str_ends_with($pattern, '/?$')) {
+            $pattern = substr($pattern, 0, -3);
+        } elseif (str_ends_with($pattern, '$')) {
+            $pattern = substr($pattern, 0, -1);
+        } else {
+            return null;
+        }
+
+        // Accept literal path characters only. Decode just the escaping emitted
+        // by preg_quote for .htaccess-compatible exact paths; reject regex syntax.
+        $literal = '';
+        for ($index = 0, $length = strlen($pattern); $index < $length; $index++) {
+            $character = $pattern[$index];
+            if ($character === '\\') {
+                if (++$index >= $length || ! in_array($pattern[$index], ['.', '-', '+', '[', ']', '(', ')', '{', '}', '^', '$', '|', '?', '*'], true)) {
+                    return null;
+                }
+                $character = $pattern[$index];
+            } elseif (! preg_match('#[A-Za-z0-9_~/-]#', $character)) {
+                return null;
+            }
+            $literal .= $character;
+        }
+
+        try {
+            $source = $this->normalizePath($literal);
+            $normalizedDestination = $this->normalizePath($destination);
+        } catch (RuntimeException) {
+            return null;
+        }
+
+        // Destination case and trailing-slash behavior are significant to a
+        // redirect response, so do not import rules normalization would alter.
+        if ($destination !== $normalizedDestination) {
+            return null;
+        }
+
+        return [$source, $normalizedDestination];
+    }
+
+    /**
+     * Rebuild the managed block and, when requested by a CRUD operation, move
+     * compatible exact-path legacy rules for that source into the managed block.
+     */
+    public function synchronize(?string $promoteLegacySourcePath = null): void
     {
         $path = $this->filePath ?? public_path('.htaccess');
         $lockPath = $this->lockFilePath ?? storage_path('framework/htaccess-redirects.lock');
@@ -129,6 +301,17 @@ class HtaccessRedirectSynchronizer
                 throw new RuntimeException('The managed redirect markers must each occupy their own line; .htaccess was not changed.');
             }
 
+            if ($promoteLegacySourcePath !== null) {
+                $source = $this->normalizePath($promoteLegacySourcePath);
+                $contents = $this->removeCompatibleLegacyRules($contents, $source);
+                $beginPosition = strpos($contents, self::BEGIN_MARKER);
+                $endPosition = strpos($contents, self::END_MARKER);
+
+                if ($beginPosition === false || $endPosition === false || $endPosition <= $beginPosition) {
+                    throw new RuntimeException('The managed redirect markers became invalid; .htaccess was not changed.');
+                }
+            }
+
             $lineEnding = str_contains($contents, "\r\n") ? "\r\n" : "\n";
             $managedBlock = $this->renderManagedBlock($lineEnding);
             $updated = substr($contents, 0, $beginPosition)
@@ -144,6 +327,70 @@ class HtaccessRedirectSynchronizer
             flock($lock, LOCK_UN);
             fclose($lock);
         }
+    }
+
+    /** Remove only compatible legacy rules for one source, never touching managed or complex rules. */
+    private function removeCompatibleLegacyRules(string $contents, string $source): string
+    {
+        $lines = preg_split('/(?<=\\n)/', $contents) ?: [];
+        $remove = [];
+        $pendingConditions = [];
+        $conditionIndexes = [];
+        $insideManagedBlock = false;
+
+        foreach ($lines as $index => $line) {
+            $directive = trim($line);
+            if ($directive === self::BEGIN_MARKER) {
+                $insideManagedBlock = true;
+                $pendingConditions = [];
+                $conditionIndexes = [];
+                continue;
+            }
+
+            if ($directive === self::END_MARKER) {
+                $insideManagedBlock = false;
+                $pendingConditions = [];
+                $conditionIndexes = [];
+                continue;
+            }
+
+            if ($insideManagedBlock || $directive === '' || str_starts_with($directive, '#')) {
+                continue;
+            }
+
+            if (preg_match('/^RewriteCond\\b/i', $directive)) {
+                $pendingConditions[] = $directive;
+                $conditionIndexes[] = $index;
+                continue;
+            }
+
+            if (preg_match('/^RewriteRule\\b/i', $directive)) {
+                $parsed = $this->parseImportableRule($directive, $pendingConditions);
+                if ($parsed !== null && $parsed[0] === $source) {
+                    $remove[$index] = true;
+                    foreach ($conditionIndexes as $conditionIndex) {
+                        $remove[$conditionIndex] = true;
+                    }
+                }
+
+                $pendingConditions = [];
+                $conditionIndexes = [];
+                continue;
+            }
+
+            $pendingConditions = [];
+            $conditionIndexes = [];
+        }
+
+        if ($remove === []) {
+            return $contents;
+        }
+
+        return implode('', array_filter(
+            $lines,
+            fn (string $line, int $index): bool => ! isset($remove[$index]),
+            ARRAY_FILTER_USE_BOTH,
+        ));
     }
 
     private function createsCycle(string $source, string $destination, ?int $ignoreId): bool

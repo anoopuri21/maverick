@@ -33,14 +33,14 @@ class RedirectResource extends Resource
             TextInput::make('source_path')
                 ->label('Old URL')
                 ->placeholder('/old-page')
-                ->helperText('Same-site path only. Leading slash is optional; trailing slashes are normalized.')
+                ->helperText('Same-site path only. Leading slash is optional; trailing slashes are normalized. Saving applies the change automatically.')
                 ->required()
                 ->maxLength(500)
                 ->rules([new ValidRedirectPath]),
             TextInput::make('destination_path')
                 ->label('New URL')
                 ->placeholder('/new-page')
-                ->helperText('Same-site path only. Use / to redirect to the homepage.')
+                ->helperText('Same-site path only. Use / for the homepage. Saving applies the change automatically.')
                 ->required()
                 ->maxLength(2048)
                 ->rules([new ValidRedirectPath]),
@@ -68,7 +68,7 @@ class RedirectResource extends Resource
             ->actions([
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make()
-                    ->after(fn () => static::synchronizeAndNotify()),
+                    ->after(fn (Redirect $record) => static::synchronizeAndNotify($record->source_path)),
             ]);
     }
 
@@ -81,10 +81,10 @@ class RedirectResource extends Resource
         ];
     }
 
-    public static function synchronizeAndNotify(): bool
+    public static function synchronizeAndNotify(?string $promoteLegacySourcePath = null): bool
     {
         try {
-            app(HtaccessRedirectSynchronizer::class)->synchronize();
+            app(HtaccessRedirectSynchronizer::class)->synchronize($promoteLegacySourcePath);
 
             Notification::make()
                 ->title('Redirect rules synchronized')
@@ -97,7 +97,7 @@ class RedirectResource extends Resource
 
             Notification::make()
                 ->title('Database saved, but .htaccess was not synchronized')
-                ->body('The redirect list has changed, but the rule may not be active yet. Check file permissions or markers, then use “Sync .htaccess” to retry.')
+                ->body('The redirect list has changed, but the rule may not be active yet. Check file permissions or markers, then edit and save the redirect again or regenerate the managed block during deployment. “Import from .htaccess” only imports and compares rules.')
                 ->danger()
                 ->persistent()
                 ->send();

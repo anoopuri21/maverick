@@ -21,7 +21,7 @@ class CreateRedirect extends CreateRecord
 
     protected function afterCreate(): void
     {
-        RedirectResource::synchronizeAndNotify();
+        RedirectResource::synchronizeAndNotify($this->record->source_path);
     }
 
     protected function getCreatedNotification(): ?Notification
