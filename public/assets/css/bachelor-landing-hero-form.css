@@ -146,6 +146,7 @@
 
 @media (max-width: 760px) {
   #hero .hero-enquiry {
+    width: 100%;
     max-width: 600px;
     justify-self: stretch;
     margin: 18px auto 0;
