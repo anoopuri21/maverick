@@ -6,7 +6,7 @@
   right: clamp(-48px, 1.5vw, 28px);
   width: clamp(340px, 43vw, 590px);
   aspect-ratio: 1;
-  opacity: .72;
+  opacity: .92;
   pointer-events: none;
   transform: translateY(-50%);
   transform-style: preserve-3d;
@@ -187,7 +187,7 @@
     top: 55%;
     right: -50px;
     width: clamp(340px, 52vw, 520px);
-    opacity: .45;
+    opacity: .58;
   }
 }
 
@@ -196,7 +196,7 @@
     top: 65%;
     right: -155px;
     width: 360px;
-    opacity: .32;
+    opacity: .42;
   }
 
   .hero-surreal__folio {
