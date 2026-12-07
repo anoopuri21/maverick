@@ -1,0 +1,199 @@
+/* Content additions for the bachelor landing page; primary visual language comes from the page's existing theme. */
+.bachelor-europe-crosslink {
+  margin-top: 28px;
+  padding: 18px 22px;
+  border: 1px solid rgba(15, 41, 131, .14);
+  border-radius: 14px;
+  background: rgba(15, 41, 131, .04);
+  color: var(--text-body, #555);
+  font-size: 14px;
+}
+.bachelor-europe-crosslink a {
+  color: var(--color-mba-blue);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bachelor-destinations__grid,
+.bachelor-value__grid,
+.bachelor-documents__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--grid-gap, 24px);
+  margin-top: 36px;
+}
+
+.bachelor-destination-card,
+.bachelor-value-card,
+.bachelor-document-card {
+  position: relative;
+  min-width: 0;
+  padding: clamp(22px, 3vw, 32px);
+  overflow: hidden;
+  border: 1px solid var(--border, rgba(10, 10, 10, .12));
+  border-radius: 18px;
+  background: var(--surface, #fff);
+  color: var(--text-body, #444);
+}
+
+.bachelor-destination-card__code,
+.bachelor-document-card__number {
+  display: inline-grid;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 20px;
+  place-items: center;
+  border: 1px solid rgba(15, 41, 131, .18);
+  border-radius: 15px;
+  background: rgba(15, 41, 131, .07);
+  color: var(--color-mba-blue);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.bachelor-destination-card h3,
+.bachelor-value-card h3,
+.bachelor-document-card h3 {
+  margin: 0 0 14px;
+  color: var(--text-h, var(--color-mba-dark-blue));
+  font-size: clamp(19px, 2vw, 23px);
+}
+
+.bachelor-destination-card ul,
+.bachelor-document-card ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bachelor-destination-card li,
+.bachelor-document-card li {
+  position: relative;
+  padding-left: 20px;
+  color: var(--text-body, #555);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.bachelor-destination-card li::before,
+.bachelor-document-card li::before {
+  position: absolute;
+  top: .68em;
+  left: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-mba-red);
+  content: "";
+}
+
+.bachelor-destination-card__note {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--color-mba-red);
+  background: rgba(178, 2, 2, .06);
+  font-size: 13px;
+}
+
+.bachelor-destination-card--separate {
+  border-color: rgba(255, 255, 255, .14);
+  background: var(--color-mba-dark-blue);
+  color: rgba(255, 255, 255, .78);
+}
+
+.bachelor-destination-card--separate h3,
+.bachelor-destination-card--separate .bachelor-destination-card__code {
+  color: var(--color-white);
+}
+
+.bachelor-destination-card--separate .bachelor-destination-card__code {
+  border-color: rgba(255, 255, 255, .22);
+  background: rgba(255, 255, 255, .08);
+}
+
+.bachelor-destination-card--separate a,
+.bachelor-value-card a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  color: var(--color-accent-light);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.bachelor-value-card__label {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--color-accent-light);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+
+.bachelor-value-card p {
+  color: var(--text-body, rgba(245, 240, 235, .72));
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.bachelor-document-card__number {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 11px;
+}
+
+.bachelor-document-card h3 small {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-body, #666);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.bachelor-documents__fine-print {
+  margin: 24px 0 0;
+  color: var(--color-mba-dark-blue);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .bachelor-destinations__grid,
+  .bachelor-value__grid,
+  .bachelor-documents__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bachelor-destination-card:last-child,
+  .bachelor-document-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 620px) {
+  .bachelor-destinations__grid,
+  .bachelor-value__grid,
+  .bachelor-documents__grid {
+    grid-template-columns: 1fr;
+  }
+  .bachelor-destination-card:last-child,
+  .bachelor-document-card:last-child {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bachelor-destination-card,
+  .bachelor-value-card,
+  .bachelor-document-card {
+    scroll-behavior: auto;
+    transition-duration: .01ms !important;
+  }
+}
