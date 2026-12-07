@@ -179,7 +179,7 @@ class HtaccessRedirectSynchronizer
 
     private function hasRedirectFlag(string $directive): bool
     {
-        if (! preg_match('/\[([^\]]*)\]/', $directive, $matches)) {
+        if (! preg_match('/\s+\[([^\]]+)\]\s*$/', $directive, $matches)) {
             return false;
         }
 
