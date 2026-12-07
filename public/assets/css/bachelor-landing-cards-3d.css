@@ -1,0 +1,180 @@
+/*
+ * Shared 3D surface system for the standalone bachelor's landing page.
+ * Components opt in with .card-3d; existing theme colors/content stay local.
+ */
+:root {
+  --page-card-shadow:
+    0 15px 30px rgba(7, 20, 68, .11),
+    0 3px 9px rgba(7, 20, 68, .055),
+    inset 0 1px 0 rgba(255, 255, 255, .72),
+    inset 0 -1px 0 rgba(7, 20, 68, .035);
+  --page-card-shadow-hover:
+    0 24px 42px rgba(7, 20, 68, .17),
+    0 7px 14px rgba(7, 20, 68, .075),
+    inset 0 1px 0 rgba(255, 255, 255, .78),
+    inset 0 -1px 0 rgba(7, 20, 68, .035);
+}
+
+.card-3d {
+  box-shadow: var(--page-card-shadow);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition:
+    opacity .9s cubic-bezier(.25, .46, .45, .94),
+    transform 460ms cubic-bezier(.2, .75, .25, 1),
+    box-shadow 420ms ease,
+    border-color 280ms ease;
+}
+
+/* Bring border-only rows and process items up to the same card standard. */
+.checker-card.card-3d {
+  padding: 20px 22px 20px 24px;
+  border: 1px solid var(--border, rgba(15, 41, 131, .12));
+  border-left: 4px solid var(--color-mba-red);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+}
+
+.qa-item.card-3d {
+  margin-bottom: 12px;
+  padding: 20px;
+  border: 1px solid var(--border, rgba(15, 41, 131, .12));
+  border-radius: 18px;
+  background: var(--surface, #fff);
+}
+
+.step-content.card-3d {
+  align-self: start;
+  padding: 22px 24px;
+  border: 1px solid var(--border, rgba(15, 41, 131, .12));
+  border-radius: 18px;
+  background: var(--surface, #fff);
+}
+
+.tl-item.card-3d {
+  padding: 24px 20px 20px;
+  border: 1px solid var(--border, rgba(15, 41, 131, .12));
+  border-top: 3px solid var(--color-mba-red);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+}
+
+.route-flow.card-3d {
+  border-radius: 22px;
+}
+
+.flow-node.card-3d {
+  position: relative;
+  padding: 14px 10px;
+  border: 1px solid var(--border, rgba(15, 41, 131, .1));
+  border-radius: 18px;
+  background: var(--surface, #fff);
+  box-shadow: 0 8px 18px rgba(7, 20, 68, .08), inset 0 1px 0 rgba(255, 255, 255, .8);
+  transition: transform 360ms cubic-bezier(.2, .75, .25, 1), box-shadow 360ms ease;
+}
+
+.ladder-strip.card-3d {
+  border-style: solid;
+}
+
+.faq-item.card-3d {
+  margin-bottom: 12px;
+  padding-inline: 20px;
+  border: 1px solid var(--border, rgba(15, 41, 131, .12));
+  border-radius: 18px;
+  background: var(--surface, #fff);
+}
+
+.faq-item.card-3d:last-child {
+  margin-bottom: 0;
+}
+
+.faq-item.card-3d .faq-q {
+  min-height: 70px;
+  padding-block: 18px;
+}
+
+.faq-item.card-3d .faq-a p {
+  padding: 0 0 20px;
+}
+
+.reassure-grid > .card-3d {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .045);
+}
+
+/* Small structural pieces use a quiet bevel instead of card-level movement. */
+:is(.date-badge, .step-num, .route-icon, .route-toggle, .icon-badge, .counsellor-chip) {
+  box-shadow:
+    5px 7px 14px rgba(7, 20, 68, .11),
+    inset 0 1px 0 rgba(255, 255, 255, .35),
+    inset 0 -2px 4px rgba(7, 20, 68, .08);
+  transform-style: preserve-3d;
+}
+
+.stat-block::before {
+  pointer-events: none;
+}
+
+/* Dark-theme surfaces need a deeper edge, not a brighter/glossier fill. */
+.theme-dark .card-3d {
+  --page-card-shadow:
+    0 18px 36px rgba(0, 0, 0, .24),
+    0 4px 12px rgba(0, 0, 0, .12),
+    inset 0 1px 0 rgba(255, 255, 255, .12),
+    inset 0 -1px 0 rgba(0, 0, 0, .16);
+  --page-card-shadow-hover:
+    0 26px 46px rgba(0, 0, 0, .32),
+    0 8px 16px rgba(0, 0, 0, .16),
+    inset 0 1px 0 rgba(255, 255, 255, .16),
+    inset 0 -1px 0 rgba(0, 0, 0, .18);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-3d:hover,
+  .card-3d:focus-within {
+    z-index: 2;
+    box-shadow: var(--page-card-shadow-hover);
+    transform: perspective(1100px) translate3d(0, -6px, 10px) rotateX(2deg) rotateY(-1deg);
+  }
+
+  .flow-node.card-3d:hover,
+  .flow-node.card-3d:focus-within {
+    z-index: 1;
+    box-shadow: 0 15px 24px rgba(7, 20, 68, .14), inset 0 1px 0 rgba(255, 255, 255, .85);
+    transform: perspective(900px) translate3d(0, -4px, 8px) rotateX(3deg);
+  }
+}
+
+@media (max-width: 760px) {
+  .checker-card.card-3d,
+  .step-content.card-3d,
+  .tl-item.card-3d {
+    padding: 18px;
+  }
+
+  .qa-item.card-3d {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .faq-item.card-3d {
+    padding-inline: 16px;
+  }
+
+  .faq-item.card-3d .faq-q {
+    min-height: 64px;
+    padding-block: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-3d,
+  .card-3d:hover,
+  .card-3d:focus-within,
+  .flow-node.card-3d:hover,
+  .flow-node.card-3d:focus-within {
+    transform: none;
+    transition-duration: .01ms;
+  }
+}
