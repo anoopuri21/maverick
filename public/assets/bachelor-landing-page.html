@@ -606,6 +606,78 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
 #benefits .stat-card:first-child .num { position:relative; width:max-content; max-width:100%; }
 #benefits .stat-card:first-child .num::after { content:""; position:absolute; width:48px; height:48px; right:-62px; top:50%; transform:translateY(-50%) rotate(-90deg); border-radius:50%; border:3px solid rgba(190,175,255,.16); border-top-color:var(--color-accent-light); border-right-color:var(--color-accent-light); opacity:0; transition:opacity .6s ease,transform 1s var(--motion-expo); }
 #benefits .stat-card.is-visible:first-child .num::after { opacity:1; transform:translateY(-50%) rotate(35deg); }
+
+.study-overview { background:var(--color-warm-white); }
+.study-overview__container { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:var(--grid-gap); row-gap:54px; align-items:center; }
+.study-overview__intro { grid-column:span 7; }
+.study-overview__intro .section-title { font-size:clamp(34px,4.2vw,58px); max-width:760px; }
+.study-overview__copy { max-width:740px; color:var(--text-body); font-size:15px; margin-top:18px; }
+.study-overview__actions { display:flex; align-items:center; flex-wrap:wrap; gap:22px; margin-top:28px; }
+.study-overview__text-link { font-size:13px; color:var(--color-mba-blue); font-weight:600; border-bottom:1px solid rgba(15,41,131,.25); padding:6px 0; }
+.degree-model-wrap { grid-column:span 5; perspective:1100px; }
+.degree-model { min-height:440px; position:relative; display:grid; place-items:center; isolation:isolate; transform-style:preserve-3d; perspective:900px; }
+.degree-model::before { content:""; position:absolute; width:88%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,rgba(190,175,255,.48),rgba(190,175,255,.12) 44%,transparent 72%); filter:blur(5px); z-index:-2; }
+.degree-model__orbit { position:absolute; width:96%; height:48%; border:1px solid rgba(15,41,131,.26); border-radius:50%; transform-style:preserve-3d; box-shadow:0 0 26px rgba(15,41,131,.06); }
+.degree-model__orbit--one { transform:rotateX(67deg) rotateZ(-18deg) translateZ(40px); }
+.degree-model__orbit--two { width:78%; height:73%; border-color:rgba(178,2,2,.24); transform:rotateY(64deg) rotateX(18deg) translateZ(-20px); }
+.degree-model__credential { width:min(74%,330px); min-height:280px; padding:29px 27px; position:relative; z-index:2; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:12px; background:linear-gradient(145deg,var(--color-white),var(--color-warm-white)); border:1px solid rgba(15,41,131,.18); border-radius:20px; color:var(--color-mba-dark-blue); box-shadow:0 30px 0 -18px rgba(15,41,131,.12),0 46px 0 -28px rgba(7,20,68,.09),0 35px 60px rgba(7,20,68,.18); transform:rotateY(-14deg) rotateX(7deg) translateZ(45px); transform-style:preserve-3d; transition:transform .8s var(--motion-expo),box-shadow .8s var(--motion-expo); }
+.degree-model-wrap:hover .degree-model__credential { transform:rotateY(-5deg) rotateX(2deg) translateZ(65px) translateY(-6px); box-shadow:0 30px 0 -18px rgba(15,41,131,.14),0 46px 0 -28px rgba(7,20,68,.1),0 45px 72px rgba(7,20,68,.22); }
+.degree-model__seal { width:42px; height:42px; display:grid; place-items:center; border-radius:50%; color:var(--color-white); background:var(--color-mba-blue); box-shadow:0 0 0 6px rgba(15,41,131,.08); }
+.degree-model__seal .icon { width:22px; height:22px; }
+.degree-model__overline { color:var(--color-mba-red); font-size:9px; letter-spacing:.15em; text-transform:uppercase; font-weight:700; }
+.degree-model__credential strong { font-family:var(--font-display); font-size:clamp(30px,3.2vw,45px); letter-spacing:-.055em; line-height:.94; }
+.degree-model__rule { width:100%; height:1px; background:rgba(15,41,131,.2); }
+.degree-model__issuer { font-size:10px; line-height:1.6; color:rgba(7,20,68,.65); }
+.degree-model__issuer b { color:var(--color-mba-blue); }
+.degree-model__node { position:absolute; z-index:3; display:grid; place-items:center; width:70px; height:70px; border:1px solid rgba(190,175,255,.72); border-radius:50%; color:var(--color-white); background:var(--color-mba-blue); box-shadow:0 12px 26px rgba(7,20,68,.2),inset 0 0 0 5px rgba(255,255,255,.08); font-size:10px; font-weight:600; animation:degree-float 5s ease-in-out infinite; }
+.degree-model__node--dubai { top:12%; right:4%; background:var(--color-mba-red); animation-delay:-.4s; }
+.degree-model__node--riyadh { right:0; bottom:19%; animation-delay:-1.8s; }
+.degree-model__node--doha { left:7%; bottom:13%; background:var(--color-mba-dark-blue); animation-delay:-2.7s; }
+.degree-model__node--muscat { left:2%; top:17%; animation-delay:-3.6s; }
+.degree-model__spark { position:absolute; width:10px; height:10px; border-radius:50%; background:var(--color-accent-light); box-shadow:0 0 18px rgba(190,175,255,.8); }
+.degree-model__spark--one { right:17%; top:24%; }
+.degree-model__spark--two { left:22%; bottom:22%; width:6px; height:6px; background:var(--color-mba-red); }
+@keyframes degree-float { 0%,100% { transform:translate3d(0,0,20px); } 50% { transform:translate3d(0,-9px,30px); } }
+.degree-model-caption { display:flex; align-items:center; justify-content:center; gap:9px; font-size:11px; color:rgba(10,10,10,.55); text-align:center; }
+.degree-model-caption span { width:7px; height:7px; border-radius:50%; background:var(--color-mba-red); box-shadow:0 0 0 4px rgba(178,2,2,.1); }
+.study-route-cards { grid-column:1/-1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--grid-gap); }
+.study-route-card { min-height:280px; position:relative; overflow:hidden; padding:28px; background:var(--color-white); border:1px solid rgba(7,20,68,.09); border-radius:20px; box-shadow:0 12px 32px rgba(7,20,68,.045); transition:transform .55s var(--motion-expo),box-shadow .55s var(--motion-expo); }
+.study-route-card:hover { transform:translateY(-7px); box-shadow:var(--shadow-blue); }
+.study-route-card__number { position:absolute; right:20px; top:15px; color:rgba(15,41,131,.11); font-family:var(--font-display); font-weight:700; font-size:54px; line-height:1; }
+.study-route-card .icon-badge { width:46px; height:46px; display:grid; place-items:center; margin-bottom:18px; background:rgba(15,41,131,.08); border-radius:12px; }
+.study-route-card .icon { width:22px; height:22px; color:var(--color-mba-blue); }
+.study-route-card h3 { position:relative; color:var(--color-near-black); font-size:19px; margin-bottom:10px; }
+.study-route-card p { color:rgba(10,10,10,.64); font-size:12.5px; line-height:1.7; }
+.study-route-card a,.study-overview__footer a { display:inline-flex; align-items:center; gap:8px; margin-top:18px; color:var(--color-mba-blue); font-size:12px; font-weight:600; }
+.study-route-card a .icon,.study-overview__footer a .icon { width:16px; height:16px; }
+.study-overview__footer { grid-column:1/-1; display:grid; grid-template-columns:auto 1fr auto; gap:20px; align-items:center; padding:24px 28px; border-radius:20px; background:var(--color-mba-dark-blue); color:rgba(245,240,235,.78); }
+.study-overview__footer > .icon { width:28px; height:28px; color:var(--color-accent-light); }
+.study-overview__footer p { font-size:12px; line-height:1.7; }
+.study-overview__footer p strong { color:var(--color-white); }
+.study-overview__footer a { margin-top:0; color:var(--color-accent-light); white-space:nowrap; }
+@media (max-width:1000px) {
+ .study-overview__intro { grid-column:span 7; }
+ .degree-model-wrap { grid-column:span 5; }
+}
+@media (max-width:760px) {
+ .study-overview__intro,.degree-model-wrap { grid-column:1/-1; }
+ .degree-model { min-height:390px; }
+ .study-route-cards { grid-template-columns:1fr; }
+ .study-route-card { min-height:0; }
+ .study-overview__footer { grid-template-columns:auto 1fr; }
+ .study-overview__footer a { grid-column:2; }
+}
+@media (max-width:480px) {
+ .degree-model { min-height:335px; transform:scale(.92); margin-inline:-12px; }
+ .degree-model__credential { min-height:245px; padding:22px; }
+ .degree-model__node { width:58px; height:58px; font-size:9px; }
+ .study-overview__footer { padding:20px; }
+}
+@media (prefers-reduced-motion:reduce) {
+ .degree-model__node,.degree-model__orbit,.degree-model::before { animation:none!important; }
+ .degree-model__credential,.degree-model-wrap:hover .degree-model__credential { transform:none; }
+}
+
 /* Respect reduced motion; keep content visible and interaction immediate. */
 @media (max-width:900px) {
   .hero__grid { grid-template-columns:1fr; }
@@ -639,6 +711,38 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
   .reveal,.reveal--scale,.mask__inner { opacity:1!important; transform:none!important; }
   .hero-bg img { transform:none!important; }
   .cursor { display:none!important; }
+}
+
+/* Phase 3 polish: clearer decision checklist and slow, dimensional orbit motion. */
+.study-overview__guide { margin-top:22px; padding:20px; border:1px solid rgba(15,41,131,.12); border-radius:20px; background:rgba(255,255,255,.62); }
+.study-overview__guide h3 { color:var(--color-mba-dark-blue); font-size:15px; margin-bottom:12px; }
+.study-overview__guide ul { display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; }
+.study-overview__guide li { display:grid; grid-template-columns:26px 1fr; gap:9px; align-items:start; }
+.study-overview__guide li > span { width:25px; height:25px; display:grid; place-items:center; border-radius:50%; color:var(--color-mba-blue); background:rgba(15,41,131,.08); font-size:9px; font-weight:700; }
+.study-overview__guide li p { color:rgba(10,10,10,.62); font-size:10.5px; line-height:1.55; }
+.study-overview__guide li strong { color:var(--color-near-black); }
+.degree-model { perspective:1000px; }
+.degree-model__orbit { backface-visibility:hidden; }
+.degree-model__orbit::after { content:""; position:absolute; top:-4px; left:50%; width:8px; height:8px; border-radius:50%; background:var(--color-accent-light); box-shadow:0 0 14px rgba(190,175,255,.72); }
+.degree-model__orbit--one { animation:degree-orbit-one 42s linear infinite; }
+.degree-model__orbit--two { animation:degree-orbit-two 58s linear infinite reverse; }
+.degree-model__orbit--two::after { width:6px; height:6px; background:var(--color-mba-red); box-shadow:0 0 12px rgba(178,2,2,.45); }
+@keyframes degree-orbit-one {
+  from { transform:rotateX(67deg) rotateZ(-18deg) rotateZ(0deg) translateZ(40px); }
+  to { transform:rotateX(67deg) rotateZ(-18deg) rotateZ(360deg) translateZ(40px); }
+}
+@keyframes degree-orbit-two {
+  from { transform:rotateY(64deg) rotateX(18deg) rotateZ(0deg) translateZ(-20px); }
+  to { transform:rotateY(64deg) rotateX(18deg) rotateZ(360deg) translateZ(-20px); }
+}
+.degree-model-caption { max-width:360px; margin:0 auto; }
+@media (max-width:760px) {
+  .study-overview__guide ul { grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .degree-model__orbit--one,.degree-model__orbit--two { animation:none!important; }
+  .degree-model__orbit--one { transform:rotateX(67deg) rotateZ(-18deg) translateZ(40px); }
+  .degree-model__orbit--two { transform:rotateY(64deg) rotateX(18deg) translateZ(-20px); }
 }
 
 </style>
@@ -767,6 +871,83 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
       </div>
     </div>
     <div class="scroll-cue"><span>Scroll</span><div class="line"></div></div>
+  </div>
+</section>
+
+<!-- ============ ONLINE BACHELOR'S ROUTES: SEO OVERVIEW ============ -->
+<section class="study-overview theme-light" id="online-degrees-uae" aria-labelledby="study-overview-title">
+  <div class="bg-decor"><div class="ring-decor" style="width:420px;height:420px;right:-180px;top:10%;color:var(--color-mba-blue);"></div></div>
+  <div class="container study-overview__container">
+    <div class="study-overview__intro">
+      <span class="eyebrow reveal">A clear route, wherever you are</span>
+      <div class="mask"><h2 class="section-title mask__inner" id="study-overview-title">Online bachelor's degrees in the UAE and GCC, with the university named up front</h2></div>
+      <p class="section-lede reveal">Looking for an online bachelor's degree in Dubai, Abu Dhabi, Sharjah or elsewhere in the Gulf? Maverick Business Academy helps students compare named university routes, understand the study format and plan the next step with a counsellor. You can study from your current city without relocating for campus attendance; online routes do not require a student visa for study.</p>
+      <p class="study-overview__copy reveal">The right programme depends on your previous education, subject interests and future plans. Explore a Bachelor of Business Administration (BBA), a Bachelor of Science (BSc), a BA (Hons) Global Business or a top-up route for eligible diploma, HND and credit holders. Each awarding institution sets its own entry requirements, programme structure and degree award. Ask for those details in writing and check that the university and programme match your goals before you enrol.</p>
+      <div class="study-overview__guide reveal">
+        <h3>What to compare before choosing an online degree in the UAE</h3>
+        <ul>
+          <li><span>01</span><p><strong>Award and university:</strong> confirm the awarding institution and exact degree title.</p></li>
+          <li><span>02</span><p><strong>Study format:</strong> ask about live classes, weekly workload, assessments and student support.</p></li>
+          <li><span>03</span><p><strong>Entry route:</strong> have diplomas, HNDs or previous credits checked against the university's requirements.</p></li>
+          <li><span>04</span><p><strong>Total cost:</strong> request the full fee and instalment plan in writing before you enrol.</p></li>
+        </ul>
+      </div>
+      <div class="study-overview__actions reveal">
+        <a class="btn btn-primary hover-target" href="#programmes">Compare degree routes <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="study-overview__text-link" href="#recognition">Read about UAE degree recognition</a>
+      </div>
+    </div>
+
+    <div class="degree-model-wrap reveal--scale">
+      <div class="degree-model" role="img" aria-label="Three-dimensional illustration of a university degree credential connected to study destinations across the Gulf">
+        <div class="degree-model__orbit degree-model__orbit--one"></div>
+        <div class="degree-model__orbit degree-model__orbit--two"></div>
+        <div class="degree-model__credential">
+          <div class="degree-model__seal"><svg class="icon"><use href="#i-cap"/></svg></div>
+          <span class="degree-model__overline">A degree journey, made clear</span>
+          <strong>YOUR<br>DEGREE</strong>
+          <span class="degree-model__rule"></span>
+          <span class="degree-model__issuer">Named awarding university<br><b>Online · UAE &amp; GCC</b></span>
+        </div>
+        <span class="degree-model__node degree-model__node--dubai">Dubai</span>
+        <span class="degree-model__node degree-model__node--riyadh">Riyadh</span>
+        <span class="degree-model__node degree-model__node--doha">Doha</span>
+        <span class="degree-model__node degree-model__node--muscat">Muscat</span>
+        <span class="degree-model__spark degree-model__spark--one"></span>
+        <span class="degree-model__spark degree-model__spark--two"></span>
+      </div>
+      <p class="degree-model-caption"><span></span> Study online from your city, with a named route to explore.</p>
+    </div>
+
+    <div class="study-route-cards">
+      <article class="study-route-card reveal">
+        <span class="study-route-card__number">01</span>
+        <div class="icon-badge"><svg class="icon"><use href="#i-briefcase"/></svg></div>
+        <h3>Online BBA in the UAE</h3>
+        <p>Explore the BBA from Rushford Business School, Switzerland, with seven specialisations. Ask about entry requirements, live online teaching and the award details for your chosen route.</p>
+        <a href="#programmes">View the BBA route <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="study-route-card reveal">
+        <span class="study-route-card__number">02</span>
+        <div class="icon-badge"><svg class="icon"><use href="#i-book"/></svg></div>
+        <h3>Online BSc programmes</h3>
+        <p>Compare ten English-taught BSc programmes through Girne American University, including business, psychology and economics subjects. Check the programme-specific details with an adviser.</p>
+        <a href="#catalogue">Browse the programme catalogue <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="study-route-card reveal">
+        <span class="study-route-card__number">03</span>
+        <div class="icon-badge"><svg class="icon"><use href="#i-layers"/></svg></div>
+        <h3>BA (Hons) and top-up routes</h3>
+        <p>Consider BA (Hons) Global Business through the University of the West of Scotland, or ask whether your diploma, HND or previous university credits may fit a top-up pathway.</p>
+        <a href="#programmes">Check routes and entry points <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+    </div>
+
+    <div class="study-overview__footer reveal">
+      <svg class="icon"><use href="#i-shield"/></svg>
+      <p><strong>Choosing an online degree in Dubai or the wider UAE?</strong> Verify the awarding university, programme structure, entry requirements, total fee and any recognition conditions for your intended use. Our recognition guide explains the dated UAE policy in more detail; individual outcomes can depend on the qualification and its circumstances.</p>
+      <a href="#recognition">Understand the conditions <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
   </div>
 </section>
 
