@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/bachelor-landing-motion.css">
+<link rel="stylesheet" href="/assets/css/bachelor-landing-hero-form.css">
 <script src="/assets/js/bachelor-landing-motion.js" defer></script>
 
 <style>
@@ -739,27 +740,30 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
         </div>
       </div>
 
-      <div class="orbit-wrap">
-        <svg viewBox="0 0 400 400">
-          <defs><radialGradient id="centerGrad" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="#0f2983"/><stop offset="100%" stop-color="#071444"/></radialGradient></defs>
-          <circle class="orbit-ring" cx="200" cy="200" r="160" fill="none" stroke="rgba(190,175,255,0.25)" stroke-width="1" stroke-dasharray="2 6"/>
-          <line class="orbit-line" x1="200" y1="200" x2="360" y2="200"/>
-          <line class="orbit-line" x1="200" y1="200" x2="300" y2="325"/>
-          <line class="orbit-line" x1="200" y1="200" x2="164" y2="356"/>
-          <line class="orbit-line" x1="200" y1="200" x2="56" y2="269"/>
-          <line class="orbit-line" x1="200" y1="200" x2="56" y2="131"/>
-          <line class="orbit-line" x1="200" y1="200" x2="164" y2="44"/>
-          <line class="orbit-line" x1="200" y1="200" x2="300" y2="75"/>
-          <g class="orbit-center"><circle cx="200" cy="200" r="52"/><text x="200" y="196" text-anchor="middle">MBA </text><text x="200" y="212" text-anchor="middle" font-size="8" fill="#beafff">London</text></g>
-          <g class="orbit-node"><circle cx="360" cy="200" r="26"/><text x="360" y="204" text-anchor="middle">Dubai</text></g>
-          <g class="orbit-node"><circle cx="300" cy="325" r="26"/><text x="300" y="329" text-anchor="middle">Riyadh</text></g>
-          <g class="orbit-node"><circle cx="164" cy="356" r="26"/><text x="164" y="360" text-anchor="middle">Doha</text></g>
-          <g class="orbit-node"><circle cx="56" cy="269" r="26"/><text x="56" y="273" text-anchor="middle">Muscat</text></g>
-          <g class="orbit-node"><circle cx="56" cy="131" r="26"/><text x="56" y="135" text-anchor="middle">Kuwait</text></g>
-          <g class="orbit-node"><circle cx="164" cy="44" r="26"/><text x="164" y="48" text-anchor="middle">Manama</text></g>
-          <g class="orbit-node"><circle cx="300" cy="75" r="26"/><text x="300" y="79" text-anchor="middle">Ab. Dhabi</text></g>
-        </svg>
-        <div class="cert-float"><div class="icon-badge"><svg class="icon"><use href="#i-award"/></svg></div><div><b>BBA · Rushford</b><span>Awarded &amp; verifiable</span></div></div>
+      <div class="hero-enquiry form-panel">
+        <div id="heroFormStep">
+          <span class="hero-form-kicker">Your next step starts here</span>
+          <h2>Get your degree route and fee plan</h2>
+          <p class="small">Tell us a little about your plans. A counsellor can help you compare the online bachelor's routes available from the UAE and GCC.</p>
+          <form id="heroEnquiryForm">
+            <div class="field"><label for="heroName">Full name</label><input id="heroName" name="name" type="text" autocomplete="name" placeholder="Your name" required></div>
+            <div class="hero-form-row">
+              <div class="field"><label for="heroPhone">Phone or WhatsApp</label><input id="heroPhone" name="phone" type="tel" autocomplete="tel" placeholder="+971…" required></div>
+              <div class="field"><label for="heroEmail">Email</label><input id="heroEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+            </div>
+            <div class="hero-form-row">
+              <div class="field"><label for="heroProgramme">Programme</label><select id="heroProgramme" name="programme" required><option value="">Choose a route</option><option>BBA</option><option>BSc</option><option>BA (Hons)</option><option>Top-up degree</option><option>Help me choose</option></select></div>
+              <div class="field"><label for="heroCountry">Country</label><select id="heroCountry" name="country" required><option value="">Choose country</option><option>United Arab Emirates</option><option>Saudi Arabia</option><option>Qatar</option><option>Oman</option><option>Kuwait</option><option>Bahrain</option></select></div>
+            </div>
+            <button type="submit" class="btn btn-primary hero-form-submit">Request my study plan <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </form>
+          <p class="hero-form-note">No obligation. Your programme, university and fee details are discussed before you commit.</p>
+        </div>
+        <div class="thankyou" id="heroThankYou" role="status" aria-live="polite" tabindex="-1">
+          <div class="icon-badge"><svg class="icon"><use href="#i-file-check"/></svg></div>
+          <h3>Thank you.</h3>
+          <p>Your enquiry has been received. A counsellor will be in touch to discuss your options.</p>
+        </div>
       </div>
     </div>
     <div class="scroll-cue"><span>Scroll</span><div class="line"></div></div>
@@ -1419,8 +1423,9 @@ document.querySelectorAll('.filter-btn').forEach(btn => {
 
 function handleForm(formId, stepId, thankId){
   const form = document.getElementById(formId); if(!form) return;
-  form.addEventListener('submit', (e) => { e.preventDefault(); document.getElementById(stepId).style.display='none'; document.getElementById(thankId).classList.add('show'); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); document.getElementById(stepId).style.display='none'; const thankYou = document.getElementById(thankId); thankYou.classList.add('show'); thankYou.focus(); });
 }
+handleForm('heroEnquiryForm','heroFormStep','heroThankYou');
 handleForm('enquiryForm1','formStep','thankYou1');
 handleForm('enquiryForm2','formStep2','thankYou2');
 
