@@ -38,6 +38,15 @@ Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'submit
     ->middleware('throttle:5,1')
     ->name('contact.submit');
 
+// The bachelor landing page is a static HTML asset, so this narrowly scoped form endpoint
+// has no rendered CSRF token. A configured CAPTCHA, honeypot, and throttling protect submissions.
+Route::get('/bachelor-enquiry/config', [\App\Http\Controllers\BachelorLandingEnquiryController::class, 'config'])
+    ->name('bachelor-enquiry.config');
+Route::post('/bachelor-enquiry', [\App\Http\Controllers\BachelorLandingEnquiryController::class, 'submit'])
+    ->middleware('throttle:5,1')
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
+    ->name('bachelor-enquiry.submit');
+
 Route::post('/newsletter', [\App\Http\Controllers\NewsletterController::class, 'subscribe'])
     ->middleware('throttle:10,1')
     ->name('newsletter.subscribe');
