@@ -1,0 +1,243 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Redirect;
+use Illuminate\Validation\ValidationException;
+use RuntimeException;
+use Throwable;
+
+class HtaccessRedirectSynchronizer
+{
+    private const BEGIN_MARKER = '# BEGIN MANAGED SEO REDIRECTS';
+
+    private const END_MARKER = '# END MANAGED SEO REDIRECTS';
+
+    public function __construct(
+        private readonly ?string $filePath = null,
+        private readonly ?string $lockFilePath = null,
+    ) {}
+
+    /** Normalize a same-site URL path and reject syntax unsafe for .htaccess. */
+    public function normalizePath(string $value): string
+    {
+        if (preg_match('/[\x00-\x1F\x7F]/', $value)) {
+            throw new RuntimeException('Enter a valid URL path.');
+        }
+
+        $path = trim($value);
+
+        if ($path === '') {
+            throw new RuntimeException('Enter a valid URL path.');
+        }
+
+        $path = str_starts_with($path, '/') ? $path : '/'.$path;
+
+        if (str_contains($path, '//') || ! preg_match('#^/[A-Za-z0-9._~-]*(/[A-Za-z0-9._~-]+)*/*$#D', $path)) {
+            throw new RuntimeException('Use a relative path containing only letters, numbers, hyphens, underscores, dots, tildes, or slashes.');
+        }
+
+        $segments = explode('/', trim($path, '/'));
+        if (in_array('.', $segments, true) || in_array('..', $segments, true)) {
+            throw new RuntimeException('Path traversal segments are not allowed.');
+        }
+
+        $path = '/'.strtolower(trim($path, '/'));
+
+        return $path === '/' ? '/' : rtrim($path, '/');
+    }
+
+    /** Validate a normalized redirect against duplicates, self-redirects and cycles. */
+    public function validateRedirect(string $source, string $destination, ?int $ignoreId = null): array
+    {
+        $source = $this->normalizePath($source);
+        $destination = $this->normalizePath($destination);
+        $errors = [];
+
+        if ($source === '/') {
+            $errors['source_path'] = 'The homepage cannot be used as an old URL.';
+        }
+
+        if ($source === $destination) {
+            $errors['destination_path'] = 'The new URL must be different from the old URL.';
+        }
+
+        if (strlen($source) > 500) {
+            $errors['source_path'] = 'The old URL must be 500 characters or fewer.';
+        }
+
+        if (strlen($destination) > 2048) {
+            $errors['destination_path'] = 'The new URL must be 2048 characters or fewer.';
+        }
+
+        $duplicate = Redirect::query()
+            ->where('source_path', $source)
+            ->when($ignoreId !== null, fn ($query) => $query->whereKeyNot($ignoreId))
+            ->exists();
+
+        if ($duplicate) {
+            $errors['source_path'] = 'A redirect for this old URL already exists.';
+        }
+
+        if ($source !== '/' && $this->createsCycle($source, $destination, $ignoreId)) {
+            $errors['destination_path'] = 'This redirect would create a redirect loop.';
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        return [
+            'source_path' => $source,
+            'destination_path' => $destination,
+        ];
+    }
+
+    /** Rebuild only the explicitly managed block in public/.htaccess. */
+    public function synchronize(): void
+    {
+        $path = $this->filePath ?? public_path('.htaccess');
+        $lockPath = $this->lockFilePath ?? storage_path('framework/htaccess-redirects.lock');
+        $lock = @fopen($lockPath, 'c');
+
+        if ($lock === false) {
+            throw new RuntimeException('Could not open the redirect synchronization lock file.');
+        }
+
+        try {
+            if (! flock($lock, LOCK_EX)) {
+                throw new RuntimeException('Could not lock redirect synchronization.');
+            }
+
+            $contents = @file_get_contents($path);
+            if ($contents === false) {
+                throw new RuntimeException('Could not read public/.htaccess.');
+            }
+
+            if (substr_count($contents, self::BEGIN_MARKER) !== 1 || substr_count($contents, self::END_MARKER) !== 1) {
+                throw new RuntimeException('The managed redirect markers are missing or duplicated; .htaccess was not changed.');
+            }
+
+            $beginPosition = strpos($contents, self::BEGIN_MARKER);
+            $endPosition = strpos($contents, self::END_MARKER);
+            if ($beginPosition === false || $endPosition === false || $endPosition <= $beginPosition) {
+                throw new RuntimeException('The managed redirect markers are out of order; .htaccess was not changed.');
+            }
+
+            if (! $this->markerIsOnOwnLine($contents, self::BEGIN_MARKER, $beginPosition)
+                || ! $this->markerIsOnOwnLine($contents, self::END_MARKER, $endPosition)) {
+                throw new RuntimeException('The managed redirect markers must each occupy their own line; .htaccess was not changed.');
+            }
+
+            $lineEnding = str_contains($contents, "\r\n") ? "\r\n" : "\n";
+            $managedBlock = $this->renderManagedBlock($lineEnding);
+            $updated = substr($contents, 0, $beginPosition)
+                .$managedBlock
+                .substr($contents, $endPosition + strlen(self::END_MARKER));
+
+            if ($updated === $contents) {
+                return;
+            }
+
+            $this->replaceFileAtomically($path, $updated);
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+
+    private function createsCycle(string $source, string $destination, ?int $ignoreId): bool
+    {
+        $visited = [$source => true];
+        $next = $destination;
+
+        for ($step = 0; $step < 1000 && $next !== '/'; $step++) {
+            if (isset($visited[$next])) {
+                return true;
+            }
+
+            $visited[$next] = true;
+            $redirect = Redirect::query()
+                ->where('source_path', $next)
+                ->when($ignoreId !== null, fn ($query) => $query->whereKeyNot($ignoreId))
+                ->first(['id', 'destination_path']);
+
+            if ($redirect === null) {
+                return false;
+            }
+
+            try {
+                $next = $this->normalizePath($redirect->destination_path);
+            } catch (Throwable) {
+                // Never allow a malformed existing database record to bypass loop checks.
+                return true;
+            }
+        }
+
+        return $next !== '/';
+    }
+
+    private function renderManagedBlock(string $lineEnding): string
+    {
+        $lines = [];
+
+        foreach (Redirect::query()->orderBy('source_path')->get(['source_path', 'destination_path']) as $redirect) {
+            $source = $this->normalizePath($redirect->source_path);
+            $destination = $this->normalizePath($redirect->destination_path);
+
+            if ($source === '/' || strlen($source) > 500 || strlen($destination) > 2048 || $source === $destination) {
+                throw new RuntimeException('A stored redirect is invalid; .htaccess was not changed.');
+            }
+
+            $pattern = preg_quote(ltrim($source, '/'), '#');
+            $lines[] = 'RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]';
+            $lines[] = 'RewriteRule ^'.$pattern.'/?$ '.$destination.' [R=301,L,NC]';
+        }
+
+        return self::BEGIN_MARKER.$lineEnding
+            .implode($lineEnding, $lines)
+            .($lines === [] ? '' : $lineEnding)
+            .self::END_MARKER;
+    }
+
+    private function markerIsOnOwnLine(string $contents, string $marker, int $position): bool
+    {
+        $lineStart = strrpos(substr($contents, 0, $position), "\n");
+        $lineStart = $lineStart === false ? 0 : $lineStart + 1;
+        $markerEnd = $position + strlen($marker);
+        $lineEnd = strpos($contents, "\n", $markerEnd);
+        $lineEnd = $lineEnd === false ? strlen($contents) : $lineEnd;
+
+        return trim(substr($contents, $lineStart, $position - $lineStart)) === ''
+            && trim(substr($contents, $markerEnd, $lineEnd - $markerEnd)) === '';
+    }
+
+    private function replaceFileAtomically(string $path, string $contents): void
+    {
+        $directory = dirname($path);
+        $temporaryPath = @tempnam($directory, '.htaccess-redirects-');
+
+        if ($temporaryPath === false) {
+            throw new RuntimeException('Could not create a temporary .htaccess file.');
+        }
+
+        try {
+            $permissions = @fileperms($path);
+            if ($permissions !== false) {
+                @chmod($temporaryPath, $permissions & 0777);
+            }
+
+            if (@file_put_contents($temporaryPath, $contents, LOCK_EX) === false) {
+                throw new RuntimeException('Could not write the temporary .htaccess file.');
+            }
+
+            if (! @rename($temporaryPath, $path)) {
+                throw new RuntimeException('Could not replace public/.htaccess. Check file ownership and permissions.');
+            }
+        } finally {
+            if (is_file($temporaryPath)) {
+                @unlink($temporaryPath);
+            }
+        }
+    }
+}
