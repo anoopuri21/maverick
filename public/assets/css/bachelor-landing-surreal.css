@@ -1,0 +1,216 @@
+/* Phase 3 — one restrained surreal focal illustration for the editorial cover. */
+.hero-surreal {
+  position: absolute;
+  z-index: 1;
+  top: 39%;
+  right: clamp(-48px, 1.5vw, 28px);
+  width: clamp(340px, 43vw, 590px);
+  aspect-ratio: 1;
+  opacity: .72;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transform-style: preserve-3d;
+}
+
+.hero-surreal__halo {
+  position: absolute;
+  inset: 2%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(190, 175, 255, .27), rgba(15, 41, 131, .12) 42%, transparent 70%);
+  filter: blur(8px);
+}
+
+.hero-surreal__orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 1px solid rgba(190, 175, 255, .45);
+  border-radius: 50%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.hero-surreal__orbit--wide {
+  width: 94%;
+  height: 39%;
+  margin: -19.5% 0 0 -47%;
+  transform: rotateX(66deg) rotateZ(-21deg);
+  animation: cover-orbit-wide 52s linear infinite;
+}
+
+.hero-surreal__orbit--tilt {
+  width: 65%;
+  height: 82%;
+  margin: -41% 0 0 -32.5%;
+  border-color: rgba(245, 240, 235, .32);
+  transform: rotateY(58deg) rotateZ(24deg);
+  animation: cover-orbit-tilt 64s linear infinite reverse;
+}
+
+.hero-surreal__eclipse {
+  position: absolute;
+  top: 13%;
+  right: 17%;
+  width: 28%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 31% 27%, var(--color-accent-light), var(--color-mba-red) 34%, var(--color-mba-dark-blue) 72%);
+  box-shadow: inset -14px -18px 30px rgba(7, 20, 68, .5), 0 0 38px rgba(190, 175, 255, .2);
+  transform: translateZ(55px);
+  animation: cover-eclipse-drift 12s ease-in-out infinite alternate;
+}
+
+.hero-surreal__folio {
+  position: absolute;
+  top: 32%;
+  left: 18%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  width: 58%;
+  min-height: 42%;
+  padding: clamp(18px, 2.2vw, 28px);
+  color: rgba(245, 240, 235, .9);
+  background: linear-gradient(142deg, rgba(15, 41, 131, .46), rgba(7, 20, 68, .58));
+  border: 1px solid rgba(190, 175, 255, .42);
+  border-radius: 20px;
+  box-shadow: 0 28px 60px rgba(7, 20, 68, .28), inset 0 1px 0 rgba(255, 255, 255, .24);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+  transform: perspective(800px) rotateY(-22deg) rotateX(10deg) rotateZ(-11deg) translateZ(35px);
+  transform-style: preserve-3d;
+  animation: cover-folio-hover 10s ease-in-out infinite alternate;
+}
+
+.hero-surreal__seal {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--color-white);
+  background: rgba(190, 175, 255, .2);
+  border: 1px solid rgba(190, 175, 255, .55);
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px rgba(190, 175, 255, .07);
+}
+
+.hero-surreal__seal .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.hero-surreal__folio-label {
+  color: var(--color-accent-light);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.hero-surreal__folio-title {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.4vw, 34px);
+  font-weight: 600;
+  letter-spacing: -.035em;
+  line-height: 1;
+}
+
+.hero-surreal__folio-rule {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(245, 240, 235, .66), rgba(190, 175, 255, .16));
+}
+
+.hero-surreal__folio-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(245, 240, 235, .68);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .14em;
+}
+
+.hero-surreal__folio-foot i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--color-mba-red);
+}
+
+.hero-surreal__spark {
+  position: absolute;
+  z-index: 2;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-accent-light);
+  box-shadow: 0 0 18px rgba(190, 175, 255, .7);
+}
+
+.hero-surreal__spark--one {
+  top: 32%;
+  left: 11%;
+}
+
+.hero-surreal__spark--two {
+  right: 10%;
+  bottom: 25%;
+  width: 6px;
+  height: 6px;
+  background: var(--color-mba-red);
+  box-shadow: 0 0 14px rgba(178, 2, 2, .6);
+}
+
+@keyframes cover-orbit-wide {
+  from { transform: rotateX(66deg) rotateZ(-21deg) rotateZ(0deg); }
+  to { transform: rotateX(66deg) rotateZ(-21deg) rotateZ(360deg); }
+}
+
+@keyframes cover-orbit-tilt {
+  from { transform: rotateY(58deg) rotateZ(24deg) rotateZ(0deg); }
+  to { transform: rotateY(58deg) rotateZ(24deg) rotateZ(360deg); }
+}
+
+@keyframes cover-eclipse-drift {
+  to { transform: translate3d(-8px, 12px, 62px) scale(1.025); }
+}
+
+@keyframes cover-folio-hover {
+  to { transform: perspective(800px) rotateY(-17deg) rotateX(7deg) rotateZ(-9deg) translate3d(5px, -9px, 45px); }
+}
+
+@media (max-width: 1000px) {
+  .hero-surreal {
+    top: 55%;
+    right: -50px;
+    width: clamp(340px, 52vw, 520px);
+    opacity: .45;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-surreal {
+    top: 65%;
+    right: -155px;
+    width: 360px;
+    opacity: .32;
+  }
+
+  .hero-surreal__folio {
+    gap: 9px;
+    min-height: 40%;
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-surreal__orbit--wide,
+  .hero-surreal__orbit--tilt,
+  .hero-surreal__eclipse,
+  .hero-surreal__folio {
+    animation: none !important;
+  }
+}
