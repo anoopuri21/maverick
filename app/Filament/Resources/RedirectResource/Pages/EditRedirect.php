@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\RedirectResource\Pages;
 
 use App\Filament\Resources\RedirectResource;
+use App\Models\Redirect;
 use App\Services\HtaccessRedirectSynchronizer;
 use Filament\Actions;
 use Filament\Notifications\Notification;
@@ -12,8 +13,12 @@ class EditRedirect extends EditRecord
 {
     protected static string $resource = RedirectResource::class;
 
+    private ?string $legacySourcePathBeforeSave = null;
+
     protected function mutateFormDataBeforeSave(array $data): array
     {
+        $this->legacySourcePathBeforeSave = $this->record->source_path;
+
         return app(HtaccessRedirectSynchronizer::class)->validateRedirect(
             $data['source_path'] ?? '',
             $data['destination_path'] ?? '',
@@ -23,7 +28,7 @@ class EditRedirect extends EditRecord
 
     protected function afterSave(): void
     {
-        RedirectResource::synchronizeAndNotify();
+        RedirectResource::synchronizeAndNotify($this->legacySourcePathBeforeSave);
     }
 
     protected function getSavedNotification(): ?Notification
@@ -35,7 +40,7 @@ class EditRedirect extends EditRecord
     {
         return [
             Actions\DeleteAction::make()
-                ->after(fn () => RedirectResource::synchronizeAndNotify()),
+                ->after(fn (Redirect $record) => RedirectResource::synchronizeAndNotify($record->source_path)),
         ];
     }
 }

@@ -55,6 +55,11 @@ class RedirectManagementTest extends TestCase
     public function test_admin_can_create_normalized_redirect_and_sync_only_managed_block(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);
+        file_put_contents($this->htaccessPath, str_replace(
+            'RewriteRule ^ index.php [L]',
+            "RewriteRule ^old-page/?$ /legacy-target [R=301,L,NC]\nRewriteRule ^ index.php [L]",
+            file_get_contents($this->htaccessPath),
+        ));
 
         Livewire::actingAs($admin)
             ->test(CreateRedirect::class)
@@ -73,6 +78,7 @@ class RedirectManagementTest extends TestCase
         $contents = file_get_contents($this->htaccessPath);
         $this->assertStringContainsString("RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]\nRewriteRule ^old\\-page/?$ /new-page [R=301,L,NC]", $contents);
         $this->assertStringContainsString('RewriteRule ^ index.php [L]', $contents);
+        $this->assertStringNotContainsString('/legacy-target', $contents);
     }
 
     public function test_admin_can_edit_redirect_and_resynchronize_the_managed_rule(): void
@@ -82,11 +88,16 @@ class RedirectManagementTest extends TestCase
             'source_path' => '/old-page',
             'destination_path' => '/previous-target',
         ]);
+        file_put_contents($this->htaccessPath, str_replace(
+            'RewriteRule ^ index.php [L]',
+            "RewriteRule ^old-page/?$ /previous-target [R=301,L,NC]\nRewriteRule ^ index.php [L]",
+            file_get_contents($this->htaccessPath),
+        ));
 
         Livewire::actingAs($admin)
             ->test(EditRedirect::class, ['record' => $redirect->getRouteKey()])
             ->fillForm([
-                'source_path' => '/old-page',
+                'source_path' => '/renamed-page',
                 'destination_path' => '/updated-target',
             ])
             ->call('save')
@@ -94,10 +105,13 @@ class RedirectManagementTest extends TestCase
 
         $this->assertDatabaseHas('redirects', [
             'id' => $redirect->id,
+            'source_path' => '/renamed-page',
             'destination_path' => '/updated-target',
         ]);
-        $this->assertStringContainsString('RewriteRule ^old\\-page/?$ /updated-target [R=301,L,NC]', file_get_contents($this->htaccessPath));
-        $this->assertStringNotContainsString('/previous-target', file_get_contents($this->htaccessPath));
+        $contents = file_get_contents($this->htaccessPath);
+        $this->assertStringContainsString('RewriteRule ^renamed\\-page/?$ /updated-target [R=301,L,NC]', $contents);
+        $this->assertStringNotContainsString('RewriteRule ^old-page/?$', $contents);
+        $this->assertStringNotContainsString('/previous-target', $contents);
     }
 
     public function test_deleting_redirect_removes_rule_from_managed_block(): void
@@ -107,6 +121,11 @@ class RedirectManagementTest extends TestCase
             'source_path' => '/old-page',
             'destination_path' => '/new-page',
         ]);
+        file_put_contents($this->htaccessPath, str_replace(
+            'RewriteRule ^ index.php [L]',
+            "RewriteRule ^old-page/?$ /new-page [R=301,L,NC]\nRewriteRule ^ index.php [L]",
+            file_get_contents($this->htaccessPath),
+        ));
         app(HtaccessRedirectSynchronizer::class)->synchronize();
 
         Livewire::actingAs($admin)
@@ -117,6 +136,7 @@ class RedirectManagementTest extends TestCase
         $this->assertDatabaseMissing('redirects', ['id' => $redirect->id]);
         $contents = file_get_contents($this->htaccessPath);
         $this->assertStringNotContainsString('old\\-page', $contents);
+        $this->assertStringNotContainsString('RewriteRule ^old-page/?$', $contents);
         $this->assertStringContainsString('# BEGIN MANAGED SEO REDIRECTS', $contents);
     }
 
@@ -198,6 +218,63 @@ class RedirectManagementTest extends TestCase
         $this->actingAs($user)
             ->get('/admin/redirects')
             ->assertForbidden();
+    }
+
+    public function test_sync_button_imports_without_writing_the_tracked_file(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $contents = "RewriteEngine On\nRewriteRule ^legacy/?$ /current [R=301,L,NC]\n";
+        file_put_contents($this->htaccessPath, $contents);
+
+        Livewire::actingAs($admin)
+            ->test(ListRedirects::class)
+            ->callAction('import')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('redirects', [
+            'source_path' => '/legacy',
+            'destination_path' => '/current',
+        ]);
+        $this->assertSame($contents, file_get_contents($this->htaccessPath));
+    }
+
+    public function test_sync_imports_supported_rules_idempotently_and_preserves_conflicts_and_file(): void
+    {
+        Redirect::query()->create([
+            'source_path' => '/already-matched',
+            'destination_path' => '/same-target',
+        ]);
+        Redirect::query()->create([
+            'source_path' => '/conflicting-source',
+            'destination_path' => '/database-target',
+        ]);
+
+        $contents = "RewriteEngine On\n"
+            ."RewriteRule ^new\\-source/?$ /new-target [R=301,L,NC]\n"
+            ."RewriteRule ^already-matched/?$ /same-target [R=301,L,NC]\n"
+            ."RewriteRule ^conflicting-source/?$ /file-target [R=301,L,NC]\n"
+            ."RewriteRule ^dynamic/([^/]+)/?$ /$1 [R=301,L,NC]\n"
+            ."RewriteRule ^query/?$ /target?mode=old [R=301,L,NC]\n"
+            ."RewriteRule ^external/?$ https://example.test/target [R=301,L,NC]\n"
+            ."RewriteRule ^ index.php [L]\n";
+        file_put_contents($this->htaccessPath, $contents);
+
+        $sync = app(HtaccessRedirectSynchronizer::class);
+        $first = $sync->importFromHtaccess();
+        $second = $sync->importFromHtaccess();
+
+        $this->assertSame(['imported' => 1, 'matched' => 1, 'conflicts' => 1, 'unsupported' => 3], $first);
+        $this->assertSame(['imported' => 0, 'matched' => 2, 'conflicts' => 1, 'unsupported' => 3], $second);
+        $this->assertDatabaseHas('redirects', [
+            'source_path' => '/new-source',
+            'destination_path' => '/new-target',
+        ]);
+        $this->assertDatabaseHas('redirects', [
+            'source_path' => '/conflicting-source',
+            'destination_path' => '/database-target',
+        ]);
+        $this->assertDatabaseMissing('redirects', ['source_path' => '/dynamic/item']);
+        $this->assertSame($contents, file_get_contents($this->htaccessPath));
     }
 
     public function test_sync_refuses_to_modify_file_when_managed_markers_are_invalid(): void

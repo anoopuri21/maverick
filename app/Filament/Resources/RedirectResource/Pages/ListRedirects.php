@@ -16,23 +16,31 @@ class ListRedirects extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\Action::make('synchronize')
-                ->label('Sync .htaccess')
+            Actions\Action::make('import')
+                ->label('Import from .htaccess')
                 ->icon('heroicon-o-arrow-path')
                 ->action(function (): void {
                     try {
-                        app(HtaccessRedirectSynchronizer::class)->synchronize();
+                        $result = app(HtaccessRedirectSynchronizer::class)->importFromHtaccess();
 
                         Notification::make()
-                            ->title('Redirect rules synchronized')
+                            ->title('Compared .htaccess with the redirect list')
+                            ->body(sprintf(
+                                '%d imported, %d already matched, %d conflicts left unchanged, %d unsupported rules skipped. .htaccess was not modified.',
+                                $result['imported'],
+                                $result['matched'],
+                                $result['conflicts'],
+                                $result['unsupported'],
+                            ))
                             ->success()
+                            ->persistent()
                             ->send();
                     } catch (Throwable $exception) {
                         report($exception);
 
                         Notification::make()
-                            ->title('Could not synchronize .htaccess')
-                            ->body($exception->getMessage())
+                            ->title('Could not compare .htaccess')
+                            ->body('No file changes were made. '.$exception->getMessage())
                             ->danger()
                             ->persistent()
                             ->send();
