@@ -140,6 +140,46 @@ body #hero .hero h1 em {
   margin-top: 28px;
 }
 
+/* A pinned desktop hero lets the following opaque sections scroll over it.
+   Mobile stays in normal flow so tall content is never trapped in a viewport. */
+@media (min-width: 1001px) {
+  main {
+    position: relative;
+    isolation: isolate;
+  }
+
+  #hero {
+    position: sticky;
+    top: 0;
+    z-index: 0;
+    min-height: 100svh;
+  }
+
+  #hero .hero {
+    min-height: 100svh;
+  }
+
+  main > section:not(#hero) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* Full-width guidance sits below the intro/art row; CTAs get their own row. */
+.study-overview__guide,
+.study-overview__cta {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.study-overview__cta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 22px;
+  padding: 4px 0;
+}
+
 @media (max-width: 1000px) {
   #hero .hero {
     padding-top: 108px;
@@ -201,7 +241,8 @@ body #hero .hero h1 em {
     margin-top: 22px;
   }
 
-  #hero .hero__actions {
+  #hero .hero__actions,
+  .study-overview__cta {
     gap: 10px;
   }
 }
