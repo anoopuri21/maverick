@@ -72,6 +72,7 @@ class SitemapTest extends TestCase
 
         foreach ([
             route('home'),
+            url('/assets/bachelor-landing-page.html'),
             route('programs.show', $program->slug),
             route('events.show', $event->slug ?: $event->id),
             route('events.show', $idFallbackEvent->slug ?: $idFallbackEvent->id),
