@@ -41,7 +41,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/bachelor-landing-motion.css?v=2">
 <link rel="stylesheet" href="css/bachelor-landing-hero-form.css?v=enquiry-form-20261207">
-<link rel="stylesheet" href="css/bachelor-landing-sections.css?v=routes-20261207">
+<link rel="stylesheet" href="css/bachelor-landing-sections.css?v=questions-fusion-20261207">
 <script src="js/bachelor-landing-motion.js?v=2" defer></script>
 
 <style>
@@ -197,16 +197,12 @@ section { position: relative; padding-block: var(--section-padding); overflow: h
 .hero__grid { position:relative; z-index:2; display:grid; grid-template-columns: 1.05fr 0.95fr; gap: var(--grid-gap-loose); align-items: center; }
 @media (max-width: 1000px){ .hero__grid{ grid-template-columns: 1fr; } }
 
-.hero-badge { display:inline-flex; align-items:center; gap:8px; background: rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); padding: 8px 16px; border-radius: 100px; font-size: 12.5px; color: #fff; margin-bottom: 24px; backdrop-filter: blur(6px); }
-.hero-badge i { width:6px; height:6px; border-radius:50%; background: var(--color-mba-red); display:inline-block; }
 .hero h1 { font-size: clamp(24px, 2.8vw, 42px); font-weight: 700; color: #fff; line-height: 1.32; max-width: 740px; opacity:0; animation: fadeUp 1s ease .3s forwards; }
 .hero h1 em { font-style: normal; color: var(--color-accent-light); }
 .hero__sub { margin-top: 22px; max-width: 560px; color: rgba(255,255,255,0.7); opacity:0; animation: fadeUp 1s ease 1.1s forwards; }
 @keyframes fadeUp { from{ opacity:0; transform: translateY(18px);} to{ opacity:1; transform: translateY(0);} }
 .hero__points { margin-top: 30px; display:grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 560px; }
-.hero__points li { display:flex; gap: 10px; align-items:flex-start; font-size: 14px; color: #fff; opacity:0; animation: fadeUp .8s ease forwards; }
-.hero__points li:nth-child(1){animation-delay:1.3s;} .hero__points li:nth-child(2){animation-delay:1.4s;} .hero__points li:nth-child(3){animation-delay:1.5s;} .hero__points li:nth-child(4){animation-delay:1.6s;}
-.hero__points .icon { width:16px; height:16px; margin-top:2px; color: var(--color-mba-red); }
+.hero__points li { display:flex; gap: 10px; align-items:flex-start; font-size: 14px; color: #fff; }
 .hero__actions { margin-top: 34px; display:flex; gap: 18px; flex-wrap:wrap; opacity:0; animation: fadeUp .9s ease 1.7s forwards; }
 
 .orbit-wrap { position:relative; opacity:0; animation: fadeUp 1.2s ease 1s forwards; }
@@ -224,9 +220,6 @@ section { position: relative; padding-block: var(--section-padding); overflow: h
 .cert-float .icon-badge .icon { color: var(--color-mba-blue); width:20px; height:20px; }
 .cert-float b { display:block; font-size:13px; }
 .cert-float span { font-size: 11px; color: rgba(10,10,10,0.55); }
-.scroll-cue { position:absolute; bottom: 30px; left:50%; transform: translateX(-50%); z-index:2; display:flex; flex-direction:column; align-items:center; gap:8px; color: rgba(255,255,255,0.6); font-size:11px; letter-spacing:.1em; text-transform:uppercase; opacity:0; animation: fadeUp 1s ease 2s forwards; }
-.scroll-cue .line { width:1px; height:30px; background: linear-gradient(180deg, rgba(255,255,255,0.6), transparent); animation: scrollLine 2s ease-in-out infinite; }
-@keyframes scrollLine { 0%{ transform: scaleY(0); transform-origin:top;} 50%{ transform: scaleY(1); transform-origin:top;} 51%{transform-origin:bottom;} 100%{ transform: scaleY(0); transform-origin:bottom;} }
 
 /* ============ FORM PANEL ============ */
 .form-panel { position: relative; background: var(--color-white); border: 1px solid rgba(10,10,10,0.08); border-radius: 20px; padding: 32px; box-shadow: 0 40px 90px rgba(7,20,68,0.18); color: var(--color-dark-charcoal); }
@@ -437,8 +430,8 @@ html { scroll-behavior:smooth; scroll-padding-top:calc(var(--navbar-height) + 18
 body { background:var(--color-warm-white); color:var(--color-near-black); }
 section { border-radius:0; transition: background-color 1s var(--motion-expo), border-radius 1s var(--motion-expo); }
 #partners { border-radius:28px 28px 0 0; margin-top:-18px; z-index:3; box-shadow:0 -18px 50px rgba(7,20,68,.12); }
-#catalogue, #audience, #process, #faq { background:var(--color-white)!important; }
-#questions { background:linear-gradient(180deg,var(--color-warm-white) 55%,rgba(15,41,131,.08) 100%); }
+#audience, #process, #faq { background:var(--color-white)!important; }
+#questions { background:radial-gradient(circle at 12% 18%,rgba(190,175,255,.26),transparent 26%),radial-gradient(circle at 92% 78%,rgba(232,174,139,.2),transparent 28%),linear-gradient(145deg,#f5f2fb,#efeff7 58%,#f8f3f0); }
 #stats { background:linear-gradient(135deg,var(--color-mba-blue),var(--color-mba-dark-blue)); }
 #stats .bg-decor { opacity:.28; }
 #hero { padding:0; min-height:calc(100svh - 80px); background:var(--color-mba-dark-blue); }
@@ -450,7 +443,6 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
 .hero h1 { font-size:clamp(40px,5.4vw,76px); line-height:1.06; letter-spacing:-.045em; max-width:780px; }
 .hero h1 em { color:var(--color-accent-light); }
 .hero__sub { max-width:590px; font-size:clamp(15px,1.25vw,18px); }
-.hero-badge { border-radius:var(--radius-card); border-color:rgba(190,175,255,.34); }
 .orbit-wrap { filter:drop-shadow(0 15px 35px rgba(7,20,68,.3)); }
 .orbit-ring { animation-duration:60s; }
 .orbit-node circle { fill:rgba(7,20,68,.78); stroke:var(--color-accent-light); filter:drop-shadow(0 0 5px rgba(190,175,255,.55)); }
@@ -717,10 +709,6 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
     <img src="https://plus.unsplash.com/premium_photo-1682075199514-0cf57960bfa5?q=80&w=1057&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Dubai skyline" />
   </div>
   <div class="hero">
-    <div class="hero-cover-meta" aria-hidden="true">
-      <span class="hero-cover-meta__edition">Bachelor's · UAE / GCC</span>
-      <span class="hero-cover-meta__folio">The Gulf edition <strong>01</strong></span>
-    </div>
     <div class="hero-surreal" aria-hidden="true">
       <div class="hero-surreal__halo"></div>
       <div class="hero-surreal__orbit hero-surreal__orbit--wide"></div>
@@ -728,7 +716,6 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
       <div class="hero-surreal__eclipse"></div>
       <div class="hero-surreal__folio">
         <div class="hero-surreal__seal"><svg class="icon"><use href="#i-cert"/></svg></div>
-        <span class="hero-surreal__folio-label">A degree, in orbit</span>
         <span class="hero-surreal__folio-title">BACHELOR'S</span>
         <span class="hero-surreal__folio-rule"></span>
         <span class="hero-surreal__folio-foot">UAE <i></i> GCC <i></i> ONLINE</span>
@@ -737,15 +724,14 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
       <span class="hero-surreal__spark hero-surreal__spark--two"></span>
     </div>
     <div class="container hero__grid">
-      <div>
-        <div class="hero-badge"><i></i> Serving students across the UAE &amp; wider GCC</div>
+      <div class="hero-copy-frame">
         <div class="mask"><h1 class="mask__inner">Bachelor’s degree routes for students in the UAE and GCC</h1></div>
         <p class="hero__sub">Explore Rushford’s online BBA and selected BSc programmes listed by Girne American University. Compare subject areas, study arrangements and entry information, then speak with admissions about the details that matter to you.</p>
-        <ul class="hero__points">
-          <li><svg class="icon"><use href="#i-cert"/></svg>Compare named university routes</li>
-          <li><svg class="icon"><use href="#i-laptop"/></svg>Explore BBA and BSc subject options</li>
-          <li><svg class="icon"><use href="#i-calendar"/></svg>Understand entry and study requirements</li>
-          <li><svg class="icon"><use href="#i-file-check"/></svg>Ask about fees and application documents</li>
+        <ul class="hero__points" aria-label="What you can compare">
+          <li><span class="hero-point-icon"><svg class="icon"><use href="#i-laptop"/></svg></span><span>Online BBA with live lectures</span></li>
+          <li><span class="hero-point-icon"><svg class="icon"><use href="#i-book"/></svg></span><span>Five GAU BSc titles to explore</span></li>
+          <li><span class="hero-point-icon"><svg class="icon"><use href="#i-calendar"/></svg></span><span>Programme-specific entry and study details</span></li>
+          <li><span class="hero-point-icon"><svg class="icon"><use href="#i-file-check"/></svg></span><span>Current fees and application documents</span></li>
         </ul>
         <div class="hero__actions">
           <a href="#hero-enquiry" class="btn btn-primary hover-target">Ask about a programme</a>
@@ -776,7 +762,6 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
         </form>
       </div>
     </div>
-    <div class="scroll-cue"><span>Scroll</span><div class="line"></div></div>
   </div>
 </section>
 
@@ -965,44 +950,75 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
   </div>
 </section>
 
-<!-- ============ CATALOGUE (LIGHT) ============ -->
-<section class="theme-light" id="catalogue" style="background:var(--color-white);">
-  <div class="bg-decor"><div class="diag-lines" style="width:100%;height:100%;color:var(--color-mba-blue);"></div></div>
+<!-- ============ PROGRAMME DIRECTORY ============ -->
+<section class="theme-dark catalogue-section" id="catalogue" aria-labelledby="catalogue-title">
+  <div class="bg-decor" aria-hidden="true">
+    <div class="catalogue-glow catalogue-glow--one"></div>
+    <div class="catalogue-glow catalogue-glow--two"></div>
+    <div class="catalogue-grid-lines"></div>
+  </div>
   <div class="container">
-    <span class="eyebrow reveal">Full catalogue</span>
-    <div class="mask"><h2 class="section-title mask__inner">Browse bachelor’s programmes by subject</h2></div>
-    <p class="section-lede reveal">Explore Rushford’s listed BBA specialisations and five BSc titles in GAU programme materials. Availability and entry terms may vary by intake. A UWS partner listing also names BA Global Business (Level 9); ask UWS to confirm the award and delivery details.</p>
-
-    <div class="filters reveal">
-      <button class="filter-btn active" data-filter="all">All subjects</button>
-      <button class="filter-btn" data-filter="Business management">Business management</button>
-      <button class="filter-btn" data-filter="Marketing">Marketing</button>
-      <button class="filter-btn" data-filter="Finance & accounting">Finance &amp; accounting</button>
-      <button class="filter-btn" data-filter="Economics">Economics</button>
-      <button class="filter-btn" data-filter="Human resources">Human resources</button>
-      <button class="filter-btn" data-filter="IT & information systems">IT &amp; information systems</button>
-      <button class="filter-btn" data-filter="Hospitality & tourism">Hospitality &amp; tourism</button>
+    <div class="catalogue-heading">
+      <div class="catalogue-heading__copy">
+        <span class="catalogue-kicker"><span aria-hidden="true"></span> Programme directory</span>
+        <div class="mask"><h2 class="section-title mask__inner" id="catalogue-title">Find your programme by subject</h2></div>
+        <p class="section-lede reveal">Explore Rushford’s listed BBA specialisations and five BSc titles in GAU programme materials. Availability and entry terms may vary by intake. A UWS partner listing also names BA Global Business (Level 9); ask UWS to confirm its award and delivery details.</p>
+      </div>
+      <div class="catalogue-heading__index" aria-label="13 programme listings">
+        <span id="catalogueTotal">13</span>
+        <small>programme<br>listings</small>
+      </div>
     </div>
 
-    <div class="table-wrap reveal">
-      <table id="catalogueTable">
-        <thead><tr><th>Programme</th><th>Institution</th><th>Subject area</th></tr></thead>
-        <tbody>
-        <tr data-subject="Business management"><td>BBA Business Administration</td><td>Rushford Business School</td><td>Business management</td></tr>
-        <tr data-subject="Marketing"><td>BBA Marketing</td><td>Rushford Business School</td><td>Marketing</td></tr>
-        <tr data-subject="Finance & accounting"><td>BBA Finance</td><td>Rushford Business School</td><td>Finance &amp; accounting</td></tr>
-        <tr data-subject="Human resources"><td>BBA Human Resource Management</td><td>Rushford Business School</td><td>Human resources</td></tr>
-        <tr data-subject="IT & information systems"><td>BBA Management Information Systems</td><td>Rushford Business School</td><td>IT &amp; information systems</td></tr>
-        <tr data-subject="Hospitality & tourism"><td>BBA Hospitality &amp; Tourism Management</td><td>Rushford Business School</td><td>Hospitality &amp; tourism</td></tr>
-        <tr data-subject="Business management"><td>BBA Project Management</td><td>Rushford Business School</td><td>Business management</td></tr>
-        <tr data-subject="Business management"><td>BSc International Business Management</td><td>Girne American University</td><td>International business</td></tr>
-        <tr data-subject="Marketing"><td>BSc Marketing</td><td>Girne American University</td><td>Marketing</td></tr>
-        <tr data-subject="Economics"><td>BSc Economics</td><td>Girne American University</td><td>Economics</td></tr>
-        <tr data-subject="IT & information systems"><td>BSc Management Information Systems</td><td>Girne American University</td><td>Information systems</td></tr>
-        <tr data-subject="Hospitality & tourism"><td>BSc Tourism and Hospitality Management</td><td>Girne American University</td><td>Hospitality &amp; tourism</td></tr>
-        <tr data-subject="Business management"><td>BA Global Business (Level 9) — exact route to confirm</td><td>University of the West of Scotland</td><td>Business management</td></tr>
-        </tbody>
-      </table>
+    <div class="catalogue-shell">
+      <aside class="catalogue-sidebar" aria-label="Programme subject filters">
+        <div class="catalogue-sidebar__title">
+          <span>Browse subjects</span>
+          <span class="catalogue-sidebar__hint">Select one to filter</span>
+        </div>
+        <div class="filters" role="group" aria-label="Filter programmes by subject">
+          <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true"><span>All subjects</span><span class="filter-count" data-count="all">13</span></button>
+          <button type="button" class="filter-btn" data-filter="Business management" aria-pressed="false"><span>Business management</span><span class="filter-count" data-count="Business management">4</span></button>
+          <button type="button" class="filter-btn" data-filter="Marketing" aria-pressed="false"><span>Marketing</span><span class="filter-count" data-count="Marketing">2</span></button>
+          <button type="button" class="filter-btn" data-filter="Finance & accounting" aria-pressed="false"><span>Finance &amp; accounting</span><span class="filter-count" data-count="Finance & accounting">1</span></button>
+          <button type="button" class="filter-btn" data-filter="Economics" aria-pressed="false"><span>Economics</span><span class="filter-count" data-count="Economics">1</span></button>
+          <button type="button" class="filter-btn" data-filter="Human resources" aria-pressed="false"><span>Human resources</span><span class="filter-count" data-count="Human resources">1</span></button>
+          <button type="button" class="filter-btn" data-filter="IT & information systems" aria-pressed="false"><span>IT &amp; information systems</span><span class="filter-count" data-count="IT & information systems">2</span></button>
+          <button type="button" class="filter-btn" data-filter="Hospitality & tourism" aria-pressed="false"><span>Hospitality &amp; tourism</span><span class="filter-count" data-count="Hospitality & tourism">2</span></button>
+        </div>
+        <p class="catalogue-sidebar__note">Course availability is set by each institution. Confirm the current programme and intake before applying.</p>
+      </aside>
+
+      <div class="catalogue-results">
+        <div class="catalogue-results__top">
+          <div>
+            <span class="catalogue-results__eyebrow">Browse the listings</span>
+            <h3>Programme catalogue</h3>
+          </div>
+          <span class="catalogue-results__count" id="catalogueCount" role="status" aria-live="polite">Showing 13 programmes</span>
+        </div>
+        <div class="table-wrap">
+          <table id="catalogueTable">
+            <thead><tr><th scope="col">Programme</th><th scope="col">Institution</th><th scope="col">Subject area</th></tr></thead>
+            <tbody>
+              <tr data-subject="Business management"><td>BBA Business Administration</td><td>Rushford Business School</td><td>Business management</td></tr>
+              <tr data-subject="Marketing"><td>BBA Marketing</td><td>Rushford Business School</td><td>Marketing</td></tr>
+              <tr data-subject="Finance & accounting"><td>BBA Finance</td><td>Rushford Business School</td><td>Finance &amp; accounting</td></tr>
+              <tr data-subject="Human resources"><td>BBA Human Resource Management</td><td>Rushford Business School</td><td>Human resources</td></tr>
+              <tr data-subject="IT & information systems"><td>BBA Management Information Systems</td><td>Rushford Business School</td><td>IT &amp; information systems</td></tr>
+              <tr data-subject="Hospitality & tourism"><td>BBA Hospitality &amp; Tourism Management</td><td>Rushford Business School</td><td>Hospitality &amp; tourism</td></tr>
+              <tr data-subject="Business management"><td>BBA Project Management</td><td>Rushford Business School</td><td>Business management</td></tr>
+              <tr data-subject="Business management"><td>BSc International Business Management</td><td>Girne American University</td><td>International business</td></tr>
+              <tr data-subject="Marketing"><td>BSc Marketing</td><td>Girne American University</td><td>Marketing</td></tr>
+              <tr data-subject="Economics"><td>BSc Economics</td><td>Girne American University</td><td>Economics</td></tr>
+              <tr data-subject="IT & information systems"><td>BSc Management Information Systems</td><td>Girne American University</td><td>Information systems</td></tr>
+              <tr data-subject="Hospitality & tourism"><td>BSc Tourism and Hospitality Management</td><td>Girne American University</td><td>Hospitality &amp; tourism</td></tr>
+              <tr data-subject="Business management"><td>BA Global Business (Level 9) — exact route to confirm</td><td>University of the West of Scotland</td><td>Business management</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="catalogue-results__footnote"><span aria-hidden="true">i</span>Programme titles are listed for comparison; confirm current availability, award details and entry requirements with the institution.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -1345,14 +1361,40 @@ document.querySelectorAll('[data-faq]').forEach(q => {
   });
 });
 
-document.querySelectorAll('.filter-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    const filter = btn.dataset.filter;
-    document.querySelectorAll('#catalogueTable tbody tr').forEach(row => row.classList.toggle('fade-hide', !(filter==='all'||row.dataset.subject===filter)));
+const catalogueRows = Array.from(document.querySelectorAll('#catalogueTable tbody tr'));
+const catalogueFilters = Array.from(document.querySelectorAll('#catalogue .filter-btn'));
+const catalogueCount = document.getElementById('catalogueCount');
+const catalogueTotal = document.getElementById('catalogueTotal');
+
+if (catalogueRows.length && catalogueFilters.length) {
+  catalogueTotal.textContent = catalogueRows.length;
+
+  catalogueFilters.forEach(button => {
+    const filter = button.dataset.filter;
+    const count = filter === 'all'
+      ? catalogueRows.length
+      : catalogueRows.filter(row => row.dataset.subject === filter).length;
+    const countLabel = button.querySelector('.filter-count');
+    if (countLabel) countLabel.textContent = count;
+
+    button.addEventListener('click', () => {
+      catalogueFilters.forEach(filterButton => {
+        const selected = filterButton === button;
+        filterButton.classList.toggle('active', selected);
+        filterButton.setAttribute('aria-pressed', String(selected));
+      });
+
+      let visibleCount = 0;
+      catalogueRows.forEach(row => {
+        const visible = filter === 'all' || row.dataset.subject === filter;
+        row.classList.toggle('fade-hide', !visible);
+        if (visible) visibleCount += 1;
+      });
+
+      catalogueCount.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? 'programme' : 'programmes'}`;
+    });
   });
-});
+}
 
 
 document.getElementById('burger').addEventListener('click', () => {

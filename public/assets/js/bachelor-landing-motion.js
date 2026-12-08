@@ -25,7 +25,8 @@
     const updateHeroParallax = () => {
       frame = 0;
       const progress = Math.max(0, Math.min(1, -hero.getBoundingClientRect().top / Math.max(window.innerHeight, 1)));
-      hero.style.setProperty('--hero-parallax', `${Math.round(progress * -28)}px`);
+      const travel = window.matchMedia('(max-width: 760px)').matches ? 36 : 68;
+      hero.style.setProperty('--hero-parallax', `${Math.round(progress * -travel)}px`);
     };
     const requestParallaxUpdate = () => {
       if (!frame) frame = window.requestAnimationFrame(updateHeroParallax);

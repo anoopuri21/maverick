@@ -11,8 +11,19 @@
   position: absolute;
   z-index: 1;
   inset: 16px;
-  border: 1px solid rgba(245, 240, 235, .16);
+  border: 1px solid rgba(245, 240, 235, .22);
   border-radius: 20px;
+  box-shadow: inset 0 0 0 5px rgba(245, 240, 235, .025);
+  pointer-events: none;
+}
+
+#hero .hero::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 9px;
+  border: 1px solid rgba(190, 175, 255, .12);
+  border-radius: 25px;
   pointer-events: none;
 }
 
@@ -27,47 +38,6 @@
     linear-gradient(155deg, rgba(15, 41, 131, .14), var(--color-mba-dark-blue));
 }
 
-.hero-cover-meta {
-  position: absolute;
-  z-index: 2;
-  top: 28px;
-  left: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: min(100%, var(--max-width));
-  padding-inline: var(--container-padding);
-  color: rgba(245, 240, 235, .72);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: .16em;
-  line-height: 1.4;
-  text-transform: uppercase;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-.hero-cover-meta__edition,
-.hero-cover-meta__folio {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.hero-cover-meta__edition::before {
-  content: "";
-  width: 20px;
-  height: 1px;
-  background: var(--color-mba-red);
-}
-
-.hero-cover-meta__folio strong {
-  color: var(--color-accent-light);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: .04em;
-}
-
 #hero .hero__grid {
   grid-template-columns: minmax(0, 1.12fr) minmax(360px, .88fr);
   gap: clamp(38px, 6vw, 88px);
@@ -78,24 +48,40 @@
   position: relative;
 }
 
-#hero .hero-badge {
-  margin-bottom: 22px;
-  padding: 7px 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: rgba(245, 240, 235, .76);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  backdrop-filter: none;
+#hero .hero-copy-frame {
+  position: relative;
+  padding: clamp(20px, 2.6vw, 34px);
+  border: 1px solid rgba(245, 240, 235, .13);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(7, 20, 68, .22), rgba(7, 20, 68, .04));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 20px 46px rgba(0, 0, 0, .08);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
 }
 
-#hero .hero-badge i {
-  width: 7px;
-  height: 7px;
-  box-shadow: 0 0 0 4px rgba(178, 2, 2, .16);
+#hero .hero-copy-frame::before,
+#hero .hero-copy-frame::after {
+  content: "";
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  border-color: rgba(190, 175, 255, .78);
+  border-style: solid;
+  pointer-events: none;
+}
+
+#hero .hero-copy-frame::before {
+  top: -6px;
+  left: -6px;
+  border-width: 1px 0 0 1px;
+  border-radius: 8px 0 0;
+}
+
+#hero .hero-copy-frame::after {
+  right: -6px;
+  bottom: -6px;
+  border-width: 0 1px 1px 0;
+  border-radius: 0 0 8px;
 }
 
 body #hero .hero h1 {
@@ -124,15 +110,60 @@ body #hero .hero h1 em {
 }
 
 #hero .hero__points {
-  max-width: 600px;
-  gap: 12px 20px;
+  max-width: 620px;
+  gap: 13px;
   margin-top: 26px;
 }
 
 #hero .hero__points li {
-  color: rgba(255, 255, 255, .9);
-  font-size: 12px;
-  line-height: 1.55;
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 14px;
+  border: 1px solid rgba(255, 255, 255, .15);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .105), rgba(255, 255, 255, .045));
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .12), 0 8px 18px rgba(0, 0, 0, .12);
+  color: rgba(255, 255, 255, .96);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+#hero .hero-point-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .8);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #ffe4d8, #f5a994);
+  box-shadow: 5px 6px 11px rgba(0, 0, 0, .19), -3px -3px 8px rgba(255, 255, 255, .12), inset 1px 1px 2px rgba(255, 255, 255, .9), inset -2px -3px 5px rgba(122, 48, 44, .12);
+}
+
+#hero .hero-point-icon .icon {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  color: #142454;
+  stroke-width: 1.9;
+}
+
+#hero .hero__points li:nth-child(2) .hero-point-icon {
+  background: linear-gradient(145deg, #d8fbf2, #91d8c8);
+  box-shadow: 5px 6px 11px rgba(0, 0, 0, .19), -3px -3px 8px rgba(255, 255, 255, .12), inset 1px 1px 2px rgba(255, 255, 255, .9), inset -2px -3px 5px rgba(26, 91, 81, .12);
+}
+
+#hero .hero__points li:nth-child(3) .hero-point-icon {
+  background: linear-gradient(145deg, #e4dcff, #b6a6ed);
+  box-shadow: 5px 6px 11px rgba(0, 0, 0, .19), -3px -3px 8px rgba(255, 255, 255, .12), inset 1px 1px 2px rgba(255, 255, 255, .9), inset -2px -3px 5px rgba(62, 47, 112, .12);
+}
+
+#hero .hero__points li:nth-child(4) .hero-point-icon {
+  background: linear-gradient(145deg, #ffefbf, #eac66f);
+  box-shadow: 5px 6px 11px rgba(0, 0, 0, .19), -3px -3px 8px rgba(255, 255, 255, .12), inset 1px 1px 2px rgba(255, 255, 255, .9), inset -2px -3px 5px rgba(113, 83, 29, .12);
 }
 
 #hero .hero__actions {
@@ -140,29 +171,14 @@ body #hero .hero h1 em {
   margin-top: 28px;
 }
 
-/* A pinned desktop hero lets the following opaque sections scroll over it.
-   Mobile stays in normal flow so tall content is never trapped in a viewport. */
-@media (min-width: 1001px) {
-  main {
-    position: relative;
-    isolation: isolate;
-  }
+/* The hero remains in normal document flow; only its background layers parallax. */
+#hero {
+  position: relative;
+  z-index: auto;
+}
 
-  #hero {
-    position: sticky;
-    top: 0;
-    z-index: 0;
-    min-height: 100svh;
-  }
-
-  #hero .hero {
-    min-height: 100svh;
-  }
-
-  main > section:not(#hero) {
-    position: relative;
-    z-index: 1;
-  }
+#hero .hero {
+  min-height: calc(100svh - var(--navbar-height));
 }
 
 /* Full-width guidance sits below the intro/art row; CTAs get their own row. */
@@ -209,25 +225,6 @@ body #hero .hero h1 em {
   #hero .hero::before {
     inset: 10px;
     border-radius: 16px;
-  }
-
-  .hero-cover-meta {
-    top: 22px;
-    font-size: 8px;
-    letter-spacing: .12em;
-  }
-
-  .hero-cover-meta__edition,
-  .hero-cover-meta__folio {
-    gap: 6px;
-  }
-
-  .hero-cover-meta__edition::before {
-    width: 12px;
-  }
-
-  .hero-cover-meta__folio strong {
-    font-size: 12px;
   }
 
   body #hero .hero h1 {
