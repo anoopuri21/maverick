@@ -158,13 +158,13 @@ section { position: relative; padding-block: var(--section-padding); overflow: h
 .navbar.scrolled { background: rgba(245,240,235,0.92); backdrop-filter: blur(14px); border-bottom-color: rgba(10,10,10,0.08); }
 .navbar .container { display:flex; align-items:center; justify-content: space-between; width:100%; }
 .navbar__logo-img.regular-logo {
-    height: 70px;
+    height: 56px;
     object-fit: contain;
 }
 .logo { font-family: var(--font-display); font-weight: 700; font-size: 20px; color: var(--color-near-black); }
 .logo span { color: var(--color-mba-red); }
-.nav-links { display:flex; align-items:center; gap: 32px; }
-.nav-links a { font-size: 14px; font-weight: var(--fw-medium); color: var(--color-dark-charcoal); position:relative; }
+.nav-links { display:flex; align-items:center; gap: clamp(12px, 1.25vw, 18px); flex-shrink: 0; }
+.nav-links a { font-size: 13px; font-weight: var(--fw-medium); color: var(--color-dark-charcoal); position:relative; white-space:nowrap; }
 .nav-links a::after { content:""; position:absolute; left:0; bottom:-6px; width:0; height:2px; background: var(--color-mba-red); transition: width var(--transition-fast); }
 .nav-links a:hover::after { width:100%; }
 .btn { display: inline-flex; align-items:center; justify-content:center; gap: 8px; padding: 13px 26px; font-size: 14px; font-weight: var(--fw-semibold); border-radius: 100px; transition: all var(--transition-fast); white-space: nowrap; }
@@ -173,12 +173,12 @@ section { position: relative; padding-block: var(--section-padding); overflow: h
 .btn-outline { border: 1.5px solid var(--border); color: var(--text-strong); }
 .theme-light .btn-outline:hover { border-color: var(--color-mba-blue); color: var(--color-mba-blue); }
 .theme-dark .btn-outline:hover { border-color: var(--color-accent-light); color: var(--color-accent-light); }
-.nav-cta { display:none; }
-@media (min-width: 1000px){ .nav-cta { display:inline-flex; } }
+.nav-cta { display:none; padding: 10px 17px; font-size: 12px; }
+@media (min-width: 1200px){ .nav-cta { display:inline-flex; } }
 .burger { display:flex; flex-direction:column; gap:5px; width:24px; }
 .burger span { height:2px; background: var(--color-near-black); display:block; border-radius:2px; }
-@media (min-width:1000px){ .burger{ display:none; } }
-@media (max-width:999px){ .nav-links{ display:none; } }
+@media (min-width:1200px){ .burger{ display:none; } }
+@media (max-width:1199px){ .nav-links{ display:none; } }
 
 /* ============ REVEAL (SINGLE MASK — no word stacking) ============ */
 .reveal { opacity: 0; transform: translateY(40px); transition: opacity .9s cubic-bezier(.25,.46,.45,.94), transform .9s cubic-bezier(.25,.46,.45,.94); }
@@ -687,15 +687,15 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
         class="navbar__logo-img regular-logo" width="1360" height="363" decoding="async" />
   </a>
     <div class="nav-links">
-      <a href="#partners" class="hover-target">Universities</a>
-      <a href="#study-destinations" class="hover-target">Destinations</a>
-      <a href="#programmes" class="hover-target">Programmes</a>
+      <a href="#partners" class="hover-target">Partners</a>
+      <a href="#study-destinations" class="hover-target">Study mode</a>
+      <a href="#programmes" class="hover-target">Courses</a>
       <a href="#admission-documents" class="hover-target">Documents</a>
       <a href="#fees" class="hover-target">Fees</a>
-      <a href="#route-checklist" class="hover-target">Before you apply</a>
+      <a href="#route-checklist" class="hover-target">Checklist</a>
       <a href="#faq" class="hover-target">FAQ</a>
     </div>
-    <a href="#hero-enquiry" class="btn btn-primary nav-cta hover-target">Ask admissions</a>
+    <a href="#hero-enquiry" class="btn btn-primary nav-cta hover-target">Enquire</a>
     <div class="burger hover-target" id="burger"><span></span><span></span><span></span></div>
   </div>
 </nav>
