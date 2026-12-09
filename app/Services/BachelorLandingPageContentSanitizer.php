@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\MediaAsset;
 use App\Settings\BachelorLandingSeoSettings;
 use App\Support\BachelorLandingPageOptions;
 use App\Support\MlpProse;
@@ -9,6 +10,57 @@ use Illuminate\Support\HtmlString;
 
 class BachelorLandingPageContentSanitizer
 {
+    /**
+     * Resolve selected media-library assets at render time. The asset ID is the
+     * source of truth when it exists; legacy URL fields remain supported.
+     */
+    public function resolveMediaAssets(array $content): array
+    {
+        $fields = [
+            'hero_background',
+            'counsellor_image',
+            'final_cta_background',
+            'audience_one',
+            'audience_two',
+            'audience_three',
+        ];
+        $media = data_get($content, 'media', []);
+        $media = is_array($media) ? $media : [];
+        $assetIds = [];
+
+        foreach ($fields as $field) {
+            $assetId = $media["{$field}_asset_id"] ?? null;
+            $legacyValue = $media[$field] ?? null;
+
+            if (blank($assetId) && is_numeric($legacyValue)) {
+                $assetId = $legacyValue;
+            }
+
+            if (is_numeric($assetId)) {
+                $assetIds[] = (int) $assetId;
+            }
+        }
+
+        $assetUrls = $assetIds === []
+            ? collect()
+            : MediaAsset::query()->whereIn('id', array_unique($assetIds))->pluck('url', 'id');
+
+        foreach ($fields as $field) {
+            $assetId = $media["{$field}_asset_id"] ?? null;
+            if (blank($assetId) && is_numeric($media[$field] ?? null)) {
+                $assetId = $media[$field];
+            }
+
+            if (is_numeric($assetId) && filled($assetUrls->get((int) $assetId))) {
+                $media[$field] = $assetUrls->get((int) $assetId);
+            }
+        }
+
+        data_set($content, 'media', $media);
+
+        return $content;
+    }
+
     public function sanitizeContent(array $content): array
     {
         $anchors = array_keys(BachelorLandingPageOptions::anchors());

@@ -257,6 +257,23 @@ class BachelorLandingPageTest extends TestCase
         $this->get(route('bachelor-landing-page'))
             ->assertOk()
             ->assertSee('src="https://cdn.example.test/bachelor-hero.webp"', false);
+
+        // A linked asset must win over a stale/legacy URL if older admin data
+        // was saved before the selected asset URL had been synchronized.
+        $pageSettings = app(BachelorLandingPageSettings::class);
+        $pageSettings->content = [
+            'media' => [
+                'hero_background' => 'https://cdn.example.test/old-hero.webp',
+                'hero_background_asset_id' => $asset->id,
+            ],
+        ];
+        $pageSettings->save();
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+
+        $this->get(route('bachelor-landing-page'))
+            ->assertOk()
+            ->assertSee('src="https://cdn.example.test/bachelor-hero.webp"', false)
+            ->assertDontSee('src="https://cdn.example.test/old-hero.webp"', false);
     }
 
     public function test_admin_content_form_is_prefilled_when_database_copy_is_empty(): void
