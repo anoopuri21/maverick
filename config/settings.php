@@ -145,6 +145,8 @@ return [
         \App\Settings\MbaMastersFaqSettings::class,
         \App\Settings\MbaMastersFinalSettings::class,
         \App\Settings\MbaMastersSeoSettings::class,
+        \App\Settings\BachelorLandingPageSettings::class,
+        \App\Settings\BachelorLandingSeoSettings::class,
     ],
 
     /*

@@ -7,6 +7,7 @@ use App\Models\Insight;
 use App\Models\Program;
 use App\Support\PreferredOrigin;
 use App\Settings\AccreditationsSeoSettings;
+use App\Settings\BachelorLandingSeoSettings;
 use App\Settings\ContactSeoSettings;
 use App\Settings\CsrSeoSettings;
 use App\Settings\DualMbaSeoSettings;
@@ -75,11 +76,6 @@ class SitemapController extends Controller
             $this->addUrl($urls, $loc, null);
         }
 
-        $bachelorsLandingUrl = PreferredOrigin::normalize(url('/assets/bachelor-landing-page.html'), request());
-        if (is_string($bachelorsLandingUrl) && $bachelorsLandingUrl !== '') {
-            $this->addUrl($urls, $bachelorsLandingUrl, null);
-        }
-
         Program::query()
             ->select(['id', 'slug', 'updated_at'])
             ->where('is_active', true)
@@ -146,6 +142,7 @@ class SitemapController extends Controller
             ['pathway-programs', PathwayProgramsSeoSettings::class],
             ['global-opportunities', GlobalOpportunitiesSeoSettings::class],
             ['global-bachelors-pathway', GbpSeoSettings::class],
+            ['bachelor-landing-page', BachelorLandingSeoSettings::class],
             ['masters-pathways', MpSeoSettings::class],
             ['edutainment', EdutainmentSeoSettings::class],
             ['dual-mba', DualMbaSeoSettings::class],

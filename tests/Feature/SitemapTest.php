@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Event;
 use App\Models\Insight;
 use App\Models\Program;
+use App\Settings\BachelorLandingSeoSettings;
 use App\Settings\EventsSeoSettings;
 use App\Settings\HomepageSeoSettings;
 use App\Settings\OurStorySeoSettings;
@@ -50,6 +51,17 @@ class SitemapTest extends TestCase
         $this->assertLessThan($catchAllPosition, $sitemapPosition);
     }
 
+    public function test_bachelor_landing_page_respects_its_robots_setting(): void
+    {
+        $seo = app(BachelorLandingSeoSettings::class);
+        $seo->robots = 'noindex, follow';
+        $seo->save();
+
+        $response = $this->get('/sitemap.xml');
+        $response->assertOk();
+        $this->assertNotContains(route('bachelor-landing-page'), $this->locs($response->getContent()));
+    }
+
     public function test_sitemap_lists_published_programs_events_blogs_and_news_with_lastmod(): void
     {
         $program = $this->createProgram('published-program');
@@ -72,7 +84,7 @@ class SitemapTest extends TestCase
 
         foreach ([
             route('home'),
-            url('/assets/bachelor-landing-page.html'),
+            route('bachelor-landing-page'),
             route('programs.show', $program->slug),
             route('events.show', $event->slug ?: $event->id),
             route('events.show', $idFallbackEvent->slug ?: $idFallbackEvent->id),

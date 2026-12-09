@@ -1587,12 +1587,18 @@
       return;
     }
 
-    // Infinite slider
-    initInfiniteSlider(sliderTrackSelector, sliderWrapperSelector, {
-      duration: 50,
-      direction: "left",
-      enableOnMobile: true,
-    });
+    // The Bachelor landing page owns its standalone CSS-driven logo loop.
+    // Avoid initializing a second GSAP loop on that same track.
+    const bachelorLogoTrack = document.querySelector(
+      sectionSelector + " " + sliderTrackSelector + "[data-bachelor-logo-slider]",
+    );
+    if (!bachelorLogoTrack) {
+      initInfiniteSlider(sliderTrackSelector, sliderWrapperSelector, {
+        duration: 50,
+        direction: "left",
+        enableOnMobile: true,
+      });
+    }
 
     // Skip scroll-reveal animations on mobile for performance
     if (isMobile()) {

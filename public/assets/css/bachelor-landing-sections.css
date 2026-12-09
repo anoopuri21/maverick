@@ -1,4 +1,627 @@
 /* Content additions for the bachelor landing page; primary visual language comes from the page's existing theme. */
+/* Bachelor Fees: softly sculpted clay cards with tactile, embossed depth. */
+#fees.gbp-comparison--bachelor {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: var(--section-padding, clamp(42px, 7vw, 72px));
+  color: #202947;
+  background:
+    radial-gradient(ellipse at 3% 10%, rgba(196, 185, 239, .54), transparent 34%),
+    radial-gradient(ellipse at 96% 90%, rgba(246, 198, 181, .52), transparent 36%),
+    linear-gradient(135deg, #f3f1fa 0%, #f8f5f1 54%, #edf2f8 100%);
+}
+#fees.gbp-comparison--bachelor::before,
+#fees.gbp-comparison--bachelor::after {
+  position: absolute;
+  z-index: 0;
+  width: clamp(220px, 35vw, 480px);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  content: "";
+  opacity: .58;
+  pointer-events: none;
+  filter: blur(8px);
+}
+#fees.gbp-comparison--bachelor::before {
+  top: -42%;
+  right: -8%;
+  background: radial-gradient(circle, rgba(193, 184, 237, .46), rgba(193, 184, 237, 0) 68%);
+}
+#fees.gbp-comparison--bachelor::after {
+  bottom: -58%;
+  left: -11%;
+  background: radial-gradient(circle, rgba(244, 186, 173, .4), rgba(244, 186, 173, 0) 68%);
+}
+#fees.gbp-comparison--bachelor > .container { position: relative; z-index: 1; max-width: 1400px; }
+#fees.gbp-comparison--bachelor .gbp-comparison__header {
+  max-width: 900px;
+  margin: 0 auto clamp(2rem, 4vw, 3.25rem);
+  text-align: center;
+}
+#fees.gbp-comparison--bachelor .gbp-comparison__heading {
+  margin: 0;
+  color: #202947;
+  font-family: var(--font-display, "PP Neue Montreal", sans-serif);
+  font-size: clamp(2rem, 4.5vw, 3.65rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+}
+#fees.gbp-comparison--bachelor .gbp-comparison__heading p { margin: 0; }
+#fees.gbp-comparison--bachelor .gbp-comparison__heading em { color: #7865a4; font-style: normal; }
+#fees.gbp-comparison--bachelor .gbp-comparison__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 1.5rem);
+  margin: 0 0 clamp(1.75rem, 4vw, 3rem);
+  align-items: stretch;
+}
+#fees.gbp-comparison--bachelor .gbp-comparison-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .96);
+  border-radius: 28px;
+  color: #26304e;
+  background: #f0eef8;
+  box-shadow: 12px 14px 28px rgba(117, 112, 151, .2), -10px -10px 24px rgba(255, 255, 255, .96), inset 2px 2px 5px rgba(255, 255, 255, .95), inset -2px -2px 6px rgba(128, 120, 161, .1);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+#fees.gbp-comparison--bachelor .gbp-comparison-card::before,
+#fees.gbp-comparison--bachelor .gbp-comparison-card::after { content: none; }
+#fees.gbp-comparison--bachelor .gbp-comparison-card--recommended {
+  background: #fff0ed;
+  box-shadow: 13px 16px 30px rgba(173, 123, 129, .2), -10px -10px 24px rgba(255, 255, 255, .98), inset 2px 2px 5px rgba(255, 255, 255, .98), inset -2px -2px 6px rgba(179, 125, 133, .1);
+}
+#fees.gbp-comparison--bachelor .gbp-comparison-card:nth-child(3) { background: #edf6f2; }
+#fees.gbp-comparison--bachelor .gbp-comparison-card__badge-notch {
+  position: absolute;
+  z-index: 2;
+  top: 18px;
+  right: 18px;
+  width: 17px;
+  height: 17px;
+  border: 0;
+  border-radius: 50%;
+  clip-path: none;
+  background: linear-gradient(145deg, #e8e4f7, #cbc6e3);
+  box-shadow: 3px 3px 7px rgba(115, 107, 149, .24), -3px -3px 7px rgba(255, 255, 255, .96), inset 1px 1px 2px rgba(255, 255, 255, .95);
+}
+#fees.gbp-comparison--bachelor .gbp-comparison-card--recommended .gbp-comparison-card__badge-notch {
+  background: linear-gradient(145deg, #f6c6c1, #e7a5a5);
+  box-shadow: 3px 3px 7px rgba(173, 103, 111, .23), -3px -3px 7px rgba(255, 255, 255, .96), inset 1px 1px 2px rgba(255, 255, 255, .95);
+}
+#fees.gbp-comparison--bachelor .gbp-comparison-card__body { padding: clamp(1.4rem, 2.7vw, 2rem); }
+#fees.gbp-comparison--bachelor .gbp-comparison-card__title {
+  margin: 0 1.25rem .55rem 0;
+  color: #202947;
+  font-family: var(--font-display, "PP Neue Montreal", sans-serif);
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  font-weight: 650;
+  line-height: 1.2;
+}
+#fees.gbp-comparison--bachelor .gbp-comparison-card__duration { display: block; color: #755f9e; font-size: .88rem; font-weight: 650; }
+#fees.gbp-comparison--bachelor .gbp-comparison-card__divider {
+  width: 48px;
+  height: 4px;
+  margin: 1.2rem 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c17d91, #9588c6);
+  box-shadow: 2px 2px 4px rgba(112, 102, 145, .2), -1px -1px 3px rgba(255, 255, 255, .95);
+}
+#fees.gbp-comparison--bachelor .gbp-comparison-card__bullets { display: grid; gap: .8rem; margin: 0; padding: 0; list-style: none; }
+#fees.gbp-comparison--bachelor .gbp-comparison-card__bullets li {
+  display: flex;
+  align-items: flex-start;
+  gap: .7rem;
+  color: #4d5670;
+  font-size: .88rem;
+  line-height: 1.6;
+}
+#fees.gbp-comparison--bachelor .gbp-comparison-card__bullets .bullet-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  margin-top: .48rem;
+  border-radius: 50%;
+  background: #bf8497;
+  box-shadow: 2px 2px 4px rgba(125, 92, 112, .24), -1px -1px 3px rgba(255, 255, 255, .9);
+}
+#fees.gbp-comparison--bachelor .gbp-comparison-card__footer { display: flex; flex-direction: column; padding: 0 clamp(1.4rem, 2.7vw, 2rem); background: transparent; }
+#fees.gbp-comparison--bachelor .gbp-comparison-card__tagline-wrapper {
+  border: 0;
+  border-radius: 13px;
+  background: #e8e5f1;
+  box-shadow: inset 3px 3px 6px rgba(133, 125, 160, .13), inset -3px -3px 6px rgba(255, 255, 255, .92);
+}
+#fees.gbp-comparison--bachelor .gbp-comparison-card__tagline { padding: .7rem 1rem; color: #766184; font-size: .68rem; font-weight: 750; letter-spacing: .12em; }
+#fees.gbp-comparison--bachelor .gbp-comparison-card__price-panel {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  margin: 12px 0 20px;
+  padding: 1.2rem 1rem 1.35rem;
+  border: 1px solid rgba(255, 255, 255, .94);
+  border-radius: 20px;
+  color: #26304e;
+  background: #eceaf4;
+  box-shadow: inset 4px 4px 9px rgba(129, 123, 155, .15), inset -4px -4px 9px rgba(255, 255, 255, .95);
+}
+#fees.gbp-comparison--bachelor .gbp-comparison-card__price-label { color: #646d82; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+#fees.gbp-comparison--bachelor .gbp-comparison-card__price-value,
+#fees.gbp-comparison--bachelor .gbp-comparison-card__price-amount {
+  color: #202947;
+  font-family: var(--font-display, "PP Neue Montreal", sans-serif);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  font-weight: 750;
+  line-height: 1.2;
+}
+#fees.gbp-comparison--bachelor .gbp-comparison-card__price-list { display: grid; gap: .8rem; }
+#fees.gbp-comparison--bachelor .gbp-comparison-card__price-row { display: grid; gap: .2rem; }
+#fees.gbp-comparison--bachelor .gbp-comparison-card__price-country { color: #687187; font-size: .68rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
+#fees.gbp-comparison--bachelor .gbp-comparison-callout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid rgba(255, 255, 255, .96);
+  border-top: 5px solid #c78392;
+  border-radius: 26px;
+  color: #29324f;
+  background: #eeebf7;
+  box-shadow: 12px 14px 28px rgba(117, 112, 151, .19), -10px -10px 24px rgba(255, 255, 255, .96), inset 2px 2px 5px rgba(255, 255, 255, .95), inset -2px -2px 6px rgba(128, 120, 161, .1);
+}
+#fees.gbp-comparison--bachelor .gbp-comparison-callout::before,
+#fees.gbp-comparison--bachelor .gbp-comparison-callout::after { content: none; }
+#fees.gbp-comparison--bachelor .gbp-comparison-callout__left { display: grid; gap: .45rem; }
+#fees.gbp-comparison--bachelor .gbp-comparison-callout__label { color: #80617f; font-size: .7rem; font-weight: 750; letter-spacing: .14em; }
+#fees.gbp-comparison--bachelor .gbp-comparison-callout__value {
+  color: #202947;
+  font-family: var(--font-display, "PP Neue Montreal", sans-serif);
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  font-weight: 650;
+  line-height: 1.2;
+}
+#fees.gbp-comparison--bachelor .gbp-comparison-callout__description { color: #515b74; font-size: .9rem; line-height: 1.65; }
+#fees.gbp-comparison--bachelor .gbp-comparison-callout__description p { margin: 0; }
+@media (hover: hover) and (pointer: fine) {
+  #fees.gbp-comparison--bachelor .gbp-comparison-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 14px 18px 32px rgba(117, 112, 151, .23), -10px -10px 24px rgba(255, 255, 255, .98), inset 2px 2px 5px rgba(255, 255, 255, .98), inset -2px -2px 6px rgba(128, 120, 161, .12);
+  }
+  #fees.gbp-comparison--bachelor .gbp-comparison-card--recommended:hover { transform: translateY(-10px); }
+}
+@media (min-width: 600px) {
+  #fees.gbp-comparison--bachelor .gbp-comparison__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #fees.gbp-comparison--bachelor .gbp-comparison-callout { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+}
+@media (min-width: 900px) {
+  #fees.gbp-comparison--bachelor .gbp-comparison__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #fees.gbp-comparison--bachelor .gbp-comparison-card--recommended { transform: translateY(-6px); }
+}
+@media (max-width: 599px) {
+  #fees.gbp-comparison--bachelor .gbp-comparison-card__body { padding-top: 1.5rem; }
+  #fees.gbp-comparison--bachelor .gbp-comparison-card__footer { padding-inline: clamp(1.4rem, 2.7vw, 2rem); }
+  #fees.gbp-comparison--bachelor .gbp-comparison-callout__right { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #fees.gbp-comparison--bachelor .gbp-comparison-card { transition: none; }
+}
+
+/* University wall: isolated from the shared accreditation-slider card styles. */
+#partners {
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 5% 92%, rgba(178, 2, 2, .09), transparent 32%),
+    radial-gradient(ellipse at 90% 12%, rgba(15, 41, 131, .13), transparent 34%),
+    linear-gradient(145deg, #f2efe9 0%, #f8f6f2 48%, #eeeff4 100%);
+}
+#partners .bg-decor { opacity: .18; }
+#partners .eyebrow { color: var(--color-mba-blue); }
+#partners .eyebrow::before { background: var(--color-mba-red); }
+#partners .section-title { color: var(--color-mba-dark-blue); }
+#partners .section-lede { color: rgba(7, 20, 68, .7); }
+
+/* A quiet animated 3D orbit motif adds dimensional depth without distracting from partner marks. */
+#partners .partners-orbit {
+  position: absolute;
+  z-index: 0;
+  top: -8rem;
+  right: -6rem;
+  width: clamp(300px, 39vw, 520px);
+  aspect-ratio: 1;
+  opacity: .62;
+  pointer-events: none;
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+#partners .partners-orbit__ring {
+  position: absolute;
+  inset: 12%;
+  border: 1px solid rgba(15, 41, 131, .22);
+  border-radius: 50%;
+  transform-style: preserve-3d;
+  box-shadow: 0 0 28px rgba(15, 41, 131, .06);
+}
+#partners .partners-orbit__ring--blue {
+  border-color: rgba(15, 41, 131, .28);
+  animation: partnersOrbitBlue 30s linear infinite;
+}
+#partners .partners-orbit__ring--red {
+  inset: 20%;
+  border-color: rgba(178, 2, 2, .32);
+  animation: partnersOrbitRed 23s linear infinite reverse;
+}
+#partners .partners-orbit__ring--fine {
+  inset: 5%;
+  border-style: dashed;
+  border-color: rgba(15, 41, 131, .16);
+  animation: partnersOrbitFine 48s linear infinite;
+}
+#partners .partners-orbit__core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 25%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, .8);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff 0 5%, #8e9fe0 20%, #15337f 58%, #071444 100%);
+  box-shadow: 14px 20px 42px rgba(7, 20, 68, .24), inset -10px -12px 22px rgba(7, 20, 68, .28), inset 7px 7px 14px rgba(255, 255, 255, .55);
+  transform: translate3d(-50%, -50%, 24px);
+  animation: partnersCoreFloat 5.5s ease-in-out infinite;
+}
+#partners .partners-orbit__satellite {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 13px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px rgba(15, 41, 131, .08), 0 8px 20px rgba(7, 20, 68, .22);
+}
+#partners .partners-orbit__satellite--blue {
+  background: linear-gradient(145deg, #91a9ff, #0f2983 72%);
+  animation: partnersSatelliteBlue 12s linear infinite;
+}
+#partners .partners-orbit__satellite--red {
+  width: 10px;
+  background: linear-gradient(145deg, #ff9d9d, #b20202 72%);
+  animation: partnersSatelliteRed 9s linear infinite reverse;
+}
+@keyframes partnersOrbitBlue {
+  from { transform: rotateX(67deg) rotateZ(-18deg) rotateZ(0deg); }
+  to { transform: rotateX(67deg) rotateZ(-18deg) rotateZ(360deg); }
+}
+@keyframes partnersOrbitRed {
+  from { transform: rotateY(64deg) rotateX(20deg) rotateZ(0deg); }
+  to { transform: rotateY(64deg) rotateX(20deg) rotateZ(360deg); }
+}
+@keyframes partnersOrbitFine {
+  from { transform: rotateX(78deg) rotateZ(0deg); }
+  to { transform: rotateX(78deg) rotateZ(360deg); }
+}
+@keyframes partnersCoreFloat {
+  0%, 100% { transform: translate3d(-50%, -50%, 24px) scale(1); }
+  50% { transform: translate3d(-50%, -54%, 42px) scale(1.04); }
+}
+@keyframes partnersSatelliteBlue {
+  from { transform: translate(-50%, -50%) rotate(0deg) translateX(clamp(110px, 15vw, 190px)) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg) translateX(clamp(110px, 15vw, 190px)) rotate(-360deg); }
+}
+@keyframes partnersSatelliteRed {
+  from { transform: translate(-50%, -50%) rotate(0deg) translateX(clamp(74px, 10vw, 128px)) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg) translateX(clamp(74px, 10vw, 128px)) rotate(-360deg); }
+}
+#partners .partners-university-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: clamp(1rem, 2.1vw, 1.75rem);
+  align-items: stretch;
+}
+#partners .partner-university-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100%;
+  width: auto;
+  height: auto;
+  padding: clamp(1.2rem, 2.1vw, 1.8rem);
+  border: 1px solid rgba(255, 255, 255, .86);
+  border-radius: 26px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(145deg, #fbfaf7 0%, #f0eef0 100%);
+  box-shadow: 11px 11px 25px rgba(7, 20, 68, .10), -9px -9px 23px rgba(255, 255, 255, .96);
+  transform-style: preserve-3d;
+  transition: transform .45s cubic-bezier(.16, 1, .3, 1), box-shadow .45s ease, border-color .35s ease;
+}
+#partners .partner-university-card::before {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-mba-red), #d9838f 44%, var(--color-mba-blue));
+  content: "";
+}
+#partners .partner-university-card::after {
+  position: absolute;
+  z-index: -1;
+  top: -5rem;
+  right: -5rem;
+  width: 12rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(15, 41, 131, .13), rgba(178, 2, 2, .05) 42%, transparent 72%);
+  content: "";
+  pointer-events: none;
+}
+#partners .partner-university-card__logo,
+#partners .partner-university-card > .icon-badge,
+#partners .partner-university-card h3 {
+  position: relative;
+  z-index: 2;
+  transform: translateZ(22px);
+}
+#partners .partner-university-card:hover {
+  border-color: rgba(15, 41, 131, .14);
+  transform: translateY(-4px);
+  box-shadow: 14px 15px 30px rgba(7, 20, 68, .13), -8px -8px 20px rgba(255, 255, 255, .96);
+}
+#partners .partner-university-card__logo {
+  display: grid;
+  place-items: center;
+  min-height: 118px;
+  margin-bottom: 1.15rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgba(255, 255, 255, .82);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 15% 90%, rgba(178, 2, 2, .08), transparent 42%),
+    radial-gradient(ellipse at 88% 10%, rgba(15, 41, 131, .10), transparent 44%),
+    linear-gradient(145deg, #f8f7f4, #eeedf1);
+  box-shadow: inset 5px 5px 11px rgba(7, 20, 68, .08), inset -5px -5px 11px rgba(255, 255, 255, .96);
+}
+#partners .partner-university-card__logo img {
+  display: block;
+  width: min(100%, 250px);
+  max-height: 78px;
+  object-fit: contain;
+  filter: none;
+  transform: translateZ(16px);
+  transition: transform .45s cubic-bezier(.16, 1, .3, 1);
+}
+#partners .partner-university-card h3 {
+  margin: 0 0 .65rem;
+  color: var(--color-mba-dark-blue, #071444);
+  font-family: var(--font-display, "PP Neue Montreal", sans-serif);
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+#partners .partner-university-card p {
+  flex: 1 1 auto;
+  color: rgba(10, 10, 10, .66);
+  font-size: .88rem;
+  line-height: 1.7;
+}
+#partners .partner-university-card .icon-badge {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 1rem;
+  border-radius: 15px;
+  color: var(--color-mba-blue, #0f2983);
+  background: #f3f1ec;
+  box-shadow: inset 4px 4px 8px rgba(7, 20, 68, .08), inset -4px -4px 8px rgba(255, 255, 255, .96);
+}
+#partners .partner-university-card .icon { width: 22px; height: 22px; color: currentColor; }
+#partners .partner-university-card .tag {
+  align-self: flex-start;
+  margin-top: 1.25rem;
+  padding: .55rem .85rem;
+  border: 1px solid rgba(255, 255, 255, .9);
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(110deg, var(--color-mba-blue, #0f2983), #344d9f 58%, var(--color-mba-red, #b20202));
+  box-shadow: 5px 7px 14px rgba(7, 20, 68, .16), inset 0 1px 0 rgba(255, 255, 255, .25);
+  font-size: .69rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+#partners .partner-university-card .tag:hover,
+#partners .partner-university-card .tag:focus-visible {
+  color: #fff;
+  background: var(--color-mba-blue, #0f2983);
+  box-shadow: inset 3px 3px 7px rgba(0, 0, 0, .18), 0 0 0 3px rgba(15, 41, 131, .12);
+}
+@media (hover: hover) and (pointer: fine) {
+  #partners .partner-university-card:hover {
+    transform: perspective(1100px) translate3d(0, -8px, 18px) rotateX(3deg) rotateY(-2deg);
+  }
+  #partners .partner-university-card:hover .partner-university-card__logo img {
+    transform: translateZ(28px) scale(1.04);
+  }
+}
+@media (max-width: 620px) {
+  #partners .partners-university-grid { margin-top: 2rem; }
+  #partners .partner-university-card { border-radius: 22px; }
+  #partners .partner-university-card__logo { min-height: 100px; }
+  #partners .partners-orbit { top: -5rem; right: -7rem; width: 260px; opacity: .3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #partners .partner-university-card,
+  #partners .partner-university-card .tag { transition: none; }
+  #partners .partner-university-card:hover { transform: none; }
+  #partners .partners-orbit__ring,
+  #partners .partners-orbit__core,
+  #partners .partners-orbit__satellite { animation: none; }
+}
+
+@keyframes bachelorAccreditationLoop {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+#accreditations [data-bachelor-logo-slider].bachelor-logo-slider--moving {
+  width: max-content;
+  animation: bachelorAccreditationLoop 40s linear infinite;
+}
+#accreditations .accred-slider-wrapper:hover [data-bachelor-logo-slider],
+#accreditations .accred-slider-wrapper:focus-within [data-bachelor-logo-slider] {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  #accreditations [data-bachelor-logo-slider].bachelor-logo-slider--moving {
+    animation: none;
+    transform: none;
+  }
+}
+/* Bachelor landing testimonials — align the shared carousel with this page's visual system. */
+#mlp-testimonials.archive-voices {
+  isolation: isolate;
+  color: var(--color-near-black, #0a0a0a);
+  background:
+    radial-gradient(ellipse at 8% 15%, rgba(15, 41, 131, .08), transparent 34%),
+    linear-gradient(135deg, #f5f0eb 0%, #fff 58%, #f1f3f8 100%);
+}
+#mlp-testimonials .archive-voices__background { display: none; }
+#mlp-testimonials .archive-voices__frame { max-width: 1280px; }
+#mlp-testimonials .archive-voices__intro {
+  grid-template-columns: minmax(0, 1.15fr) minmax(16rem, .85fr);
+  align-items: end;
+  gap: clamp(1.5rem, 5vw, 5rem);
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+#mlp-testimonials .archive-voices__label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-mba-red, #b20202) !important;
+}
+#mlp-testimonials .archive-voices__label::before {
+  width: 24px;
+  height: 2px;
+  background: currentColor;
+  content: "";
+}
+#mlp-testimonials .archive-voices__heading {
+  max-width: 16ch;
+  color: var(--color-mba-dark-blue, #071444) !important;
+  font-family: var(--font-display, "PP Neue Montreal", sans-serif) !important;
+  font-size: clamp(2.25rem, 4.2vw, 3.75rem) !important;
+  line-height: 1.06 !important;
+  letter-spacing: -.035em !important;
+}
+#mlp-testimonials .archive-voices__intro-copy {
+  max-width: 42ch;
+  color: rgba(10, 10, 10, .68) !important;
+}
+#mlp-testimonials .archive-voices__stage {
+  grid-template-columns: minmax(15rem, .78fr) minmax(0, 1.22fr);
+  align-items: stretch;
+  gap: clamp(1.25rem, 3.5vw, 3.25rem);
+}
+#mlp-testimonials .archive-voices__stack[data-testimonial-portraits] {
+  position: relative;
+  top: auto;
+  min-height: 0;
+  aspect-ratio: 4 / 4.7;
+  border: 1px solid rgba(7, 20, 68, .12);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px -38px rgba(7, 20, 68, .48);
+}
+#mlp-testimonials .testimonial-portrait__placeholder {
+  background: linear-gradient(145deg, #10275f, #071444);
+}
+#mlp-testimonials .luxury-testimonials {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+  padding: 0;
+  border: 0;
+}
+#mlp-testimonials .luxury-testimonials__slides { min-height: 22rem; }
+#mlp-testimonials .luxury-testimonial {
+  min-height: 22rem;
+  align-content: center;
+  padding: clamp(1.5rem, 3.3vw, 2.75rem);
+  border: 1px solid rgba(7, 20, 68, .1);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: 0 22px 54px -40px rgba(7, 20, 68, .38);
+}
+#mlp-testimonials .luxury-testimonial__quote {
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  color: #18264a !important;
+  font-size: clamp(1rem, 1.25vw, 1.15rem) !important;
+  line-height: 1.8 !important;
+}
+#mlp-testimonials .luxury-testimonial__author { margin-top: 1.75rem; }
+#mlp-testimonials .luxury-testimonials__controls {
+  gap: .65rem;
+  padding: 1.1rem .25rem 0;
+}
+#mlp-testimonials .luxury-testimonials__control,
+#mlp-testimonials .luxury-testimonials__toggle {
+  min-width: 2.8rem;
+  min-height: 2.8rem;
+  border: 1px solid rgba(7, 20, 68, .18);
+  border-radius: 999px;
+  color: var(--color-mba-dark-blue, #071444);
+  background: #fff;
+  transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease;
+}
+#mlp-testimonials .luxury-testimonials__control:hover,
+#mlp-testimonials .luxury-testimonials__control:focus-visible,
+#mlp-testimonials .luxury-testimonials__toggle:hover,
+#mlp-testimonials .luxury-testimonials__toggle:focus-visible {
+  color: #fff;
+  background: var(--color-mba-dark-blue, #071444);
+  border-color: var(--color-mba-dark-blue, #071444);
+  transform: translateY(-1px);
+}
+#mlp-testimonials .luxury-testimonials__toggle { margin-left: auto; }
+#mlp-testimonials .luxury-testimonials__toggle[hidden] { display: none !important; }
+#mlp-testimonials .luxury-testimonials__progress { color: rgba(10, 10, 10, .6); }
+#mlp-testimonials .luxury-testimonials__progress span:first-child { color: var(--color-mba-red, #b20202); }
+@media (max-width: 900px) {
+  #mlp-testimonials .archive-voices__stage { grid-template-columns: 1fr; gap: 1.5rem; }
+  #mlp-testimonials .archive-voices__stack[data-testimonial-portraits] {
+    width: min(100%, 28rem);
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+    margin-inline: auto;
+  }
+}
+@media (max-width: 620px) {
+  #mlp-testimonials .archive-voices__intro { grid-template-columns: 1fr; gap: .75rem; }
+  #mlp-testimonials .archive-voices__intro-copy { margin: 0; }
+  #mlp-testimonials .luxury-testimonials__slides,
+  #mlp-testimonials .luxury-testimonial { min-height: 0; }
+  #mlp-testimonials .luxury-testimonial { grid-template-columns: 1.5rem minmax(0, 1fr); gap: .65rem; padding: 1.25rem; }
+  #mlp-testimonials .luxury-testimonial__author { grid-column: 1 / -1; }
+  #mlp-testimonials .luxury-testimonials__controls { flex-wrap: nowrap; }
+  #mlp-testimonials .luxury-testimonials__progress { order: initial; width: auto; margin: 0 auto 0 .25rem; }
+  #mlp-testimonials .luxury-testimonials__toggle { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mlp-testimonials .luxury-testimonial,
+  #mlp-testimonials .luxury-testimonials__control,
+  #mlp-testimonials .luxury-testimonials__toggle { transition: none; transform: none; }
+}
+
 .bachelor-europe-crosslink {
   margin-top: 28px;
   padding: 18px 22px;
@@ -203,7 +826,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-block: clamp(76px, 9vw, 124px);
+  padding-block: var(--section-padding, clamp(40px, 4.5vw, 64px));
   background:
     radial-gradient(ellipse at 82% 8%, rgba(61, 91, 170, .32), transparent 34%),
     linear-gradient(135deg, #081436 0%, #101f4b 58%, #0b1739 100%) !important;
@@ -482,7 +1105,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-block: clamp(76px, 9vw, 124px);
+  padding-block: var(--section-padding, clamp(40px, 4.5vw, 64px));
 }
 #questions .bg-decor { z-index: 0; }
 #questions .bg-decor .blob {

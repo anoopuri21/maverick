@@ -1,12 +1,22 @@
 /* Progressive motion enhancements for the bachelor's landing page. */
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const logoTrack = document.querySelector('[data-bachelor-logo-slider]');
+  if (logoTrack && !reduceMotion && logoTrack.children.length > 1) {
+    Array.from(logoTrack.children).forEach(card => {
+      const clone = card.cloneNode(true);
+      clone.setAttribute('aria-hidden', 'true');
+      clone.removeAttribute('data-name');
+      logoTrack.appendChild(clone);
+    });
+    logoTrack.classList.add('bachelor-logo-slider--moving');
+  }
   if (reduceMotion) return;
 
   document.body.classList.add('motion-enhanced');
 
   const staggerGroups = [
-    '.accred-grid', '.routes-grid', '.checker-grid', '.benefits-grid',
+    '.partners-university-grid', '.routes-grid', '.checker-grid', '.benefits-grid',
     '.testimonial-grid', '.audience-grid', '.stats-strip', '.roles-grid',
     '.pf-grid', '.study-route-cards', '.timeline'
   ];

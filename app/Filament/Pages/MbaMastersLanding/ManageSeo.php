@@ -26,7 +26,9 @@ class ManageSeo extends Page implements HasForms
 
     protected static ?string $navigationGroup = 'Landing Pages';
 
-    protected static ?string $navigationLabel = 'MBA Masters — SEO';
+    protected static ?string $slug = 'mba-masters-seo';
+
+    protected static ?string $navigationLabel = 'MBA & Masters Landing Page — SEO';
 
     protected static ?int $navigationSort = 6;
 

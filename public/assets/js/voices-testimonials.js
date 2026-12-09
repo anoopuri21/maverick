@@ -119,27 +119,23 @@
     }
 
     function scheduleResume() {
-      if (reduced) return;
+      if (reduced || paused) return;
       window.clearTimeout(resumeTimer);
-      paused = true;
-      updateToggle();
       resumeTimer = window.setTimeout(function () {
-        if (!hovered && !focused) {
-          paused = false;
-          updateToggle();
-        }
-      }, 4500);
+        resumeTimer = null;
+        startTimer();
+      }, 8000);
+      startTimer();
     }
 
     function startTimer() {
       window.clearInterval(timer);
       timer = null;
-      if (destroyed || reduced || slides.length < 2 || !inView || (useVisibilityGate && pageHidden)) return;
-      timer = window.setInterval(function () {
-        if (!paused && !hovered && !focused && !pageHidden) {
-          goNext();
-        }
-      }, 6000);
+      if (
+        destroyed || reduced || paused || hovered || focused || resumeTimer ||
+        slides.length < 2 || !inView || pageHidden
+      ) return;
+      timer = window.setInterval(goNext, 8000);
     }
 
     function onPrevClick() {
@@ -154,24 +150,31 @@
 
     function onToggleClick() {
       paused = !paused;
+      window.clearTimeout(resumeTimer);
+      resumeTimer = null;
       updateToggle();
       startTimer();
     }
 
     function onMouseEnter() {
       hovered = true;
+      startTimer();
     }
 
     function onMouseLeave() {
       hovered = false;
+      startTimer();
     }
 
     function onFocusIn() {
       focused = true;
+      startTimer();
     }
 
-    function onFocusOut() {
+    function onFocusOut(event) {
+      if (event.relatedTarget && carousel.contains(event.relatedTarget)) return;
       focused = false;
+      startTimer();
     }
 
     function onKeyDown(event) {
@@ -214,11 +217,12 @@
 
     function onVisibilityChange() {
       pageHidden = Boolean(document.hidden);
-      if (useVisibilityGate) startTimer();
+      startTimer();
     }
 
     if (previous) previous.addEventListener("click", onPrevClick);
     if (next) next.addEventListener("click", onNextClick);
+    if (toggle && reduced) toggle.hidden = true;
     if (toggle) toggle.addEventListener("click", onToggleClick);
 
     carousel.addEventListener("mouseenter", onMouseEnter);

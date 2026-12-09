@@ -41,28 +41,41 @@ class BachelorLandingEnquiryController extends Controller
             ], 422);
         }
 
+        $timelines = [
+            '1-3-months' => '1–3 months',
+            '3-6-months' => '3–6 months',
+            'more-than-6-months' => 'More than 6 months',
+            'not-decided' => 'Not decided',
+        ];
+        $timeline = $timelines[$data['start_timeline'] ?? ''] ?? '';
+        $program = $data['program'] ?? '';
+
         $fields = [
             'Name' => $data['name'],
             'Email' => $data['email'],
             'Phone / WhatsApp' => $data['phone'],
-            'Programme of interest' => $data['programme'],
-            'Country' => $data['country'],
-            'Highest qualification' => $data['qualification'] ?? '',
+            'Country' => $data['country'] ?? '',
+            'Program interested in' => $program,
+            'How soon you want to start' => $timeline,
         ];
 
         $sent = $formMailer->send(
             $fields,
-            'Bachelor programme enquiry: '.$data['programme'],
+            'Bachelor programme enquiry'.($program !== '' ? ': '.$program : ''),
             ['reply_to' => $data['email']]
         );
 
+        // Keep CRM capture independent from the notification-email result, as on Masters.
         $zapierWebhookDispatcher->dispatch(ZapierEvents::PROGRAM_ENQUIRY_SUBMITTED, [
             'name' => $data['name'],
             'email' => $data['email'],
             'phone' => $data['phone'],
-            'programme' => $data['programme'],
-            'country' => $data['country'],
-            'qualification' => $data['qualification'] ?? '',
+            'country' => $data['country'] ?? '',
+            // Keep the legacy CRM field name while matching the Masters form contract.
+            'program' => $program,
+            'programme' => $program,
+            'start_timeline' => $timeline,
+            'qualification' => '',
         ]);
 
         if (! $sent) {

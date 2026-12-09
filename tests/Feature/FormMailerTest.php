@@ -49,6 +49,35 @@ class FormMailerTest extends TestCase
         });
     }
 
+    public function test_send_selects_zoho_mailer_when_zoho_is_enabled(): void
+    {
+        $zoho = app(ZohoSettings::class);
+        $zoho->enabled = true;
+        $zoho->default_recipient = 'admissions@example.com';
+        $zoho->additional_recipients = [];
+        $zoho->save();
+
+        $pendingMail = \Mockery::mock();
+        $pendingMail->shouldReceive('send')
+            ->once()
+            ->with(\Mockery::type(GenericFormMail::class));
+
+        $mailer = \Mockery::mock();
+        $mailer->shouldReceive('to')
+            ->once()
+            ->with(['admissions@example.com'])
+            ->andReturn($pendingMail);
+
+        Mail::shouldReceive('mailer')
+            ->once()
+            ->with('zoho')
+            ->andReturn($mailer);
+
+        $this->assertTrue(app(FormMailer::class)->send([
+            'Name' => 'Ada',
+        ], 'Bachelor programme enquiry'));
+    }
+
     public function test_send_bccs_unique_valid_additional_recipients(): void
     {
         Mail::fake();

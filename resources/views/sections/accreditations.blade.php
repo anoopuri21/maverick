@@ -32,7 +32,7 @@
 
     <!-- Logo Slider -->
     <div class="accred-slider-wrapper">
-      <div class="accred-slider-track">
+      <div class="accred-slider-track" @if($bachelorLanding ?? false) data-bachelor-logo-slider @endif>
         @foreach($accreditationLogos as $logo)
           <div class="accred-card" data-name="{{ $logo->name }}">
             <div class="accred-card__logo-wrapper">
