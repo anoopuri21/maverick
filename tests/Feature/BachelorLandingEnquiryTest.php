@@ -37,7 +37,11 @@ class BachelorLandingEnquiryTest extends TestCase
         Mail::assertSent(GenericFormMail::class, function (GenericFormMail $mail): bool {
             $values = collect($mail->rows)->pluck('value', 'label');
 
-            return $values->get('Name') === 'Jane Doe'
+            return $mail->emailSubject === 'Bachelor programme enquiry: BBA (Rushford)'
+                && $mail->hasReplyTo('jane@example.com')
+                && $values->get('Name') === 'Jane Doe'
+                && $values->get('Email') === 'jane@example.com'
+                && $values->get('Phone / WhatsApp') === '+971 50 000 0000'
                 && $values->get('Program interested in') === 'BBA (Rushford)'
                 && $values->get('Country') === 'United Arab Emirates'
                 && $values->get('How soon you want to start') === '1–3 months';

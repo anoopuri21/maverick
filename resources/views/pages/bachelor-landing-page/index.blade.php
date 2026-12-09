@@ -748,6 +748,7 @@ if (bachelorEnquiryForm) {
   const formStatus = document.getElementById('heroFormStatus');
   const submitButton = bachelorEnquiryForm.querySelector('button[type="submit"]');
   let enquiryFormReady = false;
+  let enquirySetupFailed = false;
   let recaptchaEnabled = false;
   let recaptchaWidget = null;
 
@@ -781,8 +782,9 @@ if (bachelorEnquiryForm) {
 
       enquiryFormReady = true;
     } catch (error) {
-      // Keep the form usable if the optional setup request fails; the submit endpoint
-      // will provide a clear error if the service itself is unavailable.
+      // Do not assume CAPTCHA is disabled when its configuration could not be loaded.
+      // The server may require a verified token, so block submission with a clear retry hint.
+      enquirySetupFailed = true;
       enquiryFormReady = true;
     }
   })();
@@ -791,6 +793,10 @@ if (bachelorEnquiryForm) {
     event.preventDefault();
     if (!enquiryFormReady) {
       setFormStatus(bachelorEnquiryForm.dataset.waitMessage);
+      return;
+    }
+    if (enquirySetupFailed) {
+      setFormStatus(bachelorEnquiryForm.dataset.captchaLoadError, 'error');
       return;
     }
     if (recaptchaEnabled && (!window.grecaptcha || recaptchaWidget === null)) {
