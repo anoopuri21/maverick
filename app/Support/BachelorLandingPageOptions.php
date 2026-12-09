@@ -69,6 +69,8 @@ final class BachelorLandingPageOptions
             'Human resources' => 'Human resources',
             'IT & information systems' => 'IT & information systems',
             'Hospitality & tourism' => 'Hospitality & tourism',
+            'Psychology' => 'Psychology',
+            'Other subjects' => 'Other subjects',
         ];
     }
 }

@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\BachelorLandingPage\ManageContent;
+use App\Models\Program;
+use App\Models\ProgramCategory;
+use App\Models\UniversityPartner;
 use App\Models\User;
 use App\Settings\BachelorLandingPageSettings;
 use App\Settings\BachelorLandingSeoSettings;
@@ -70,7 +73,7 @@ class BachelorLandingPageTest extends TestCase
         $response->assertSee('How can I compare programmes?', false);
         $response->assertSee('Managed provider card', false);
         $response->assertSee('Managed programme route', false);
-        $response->assertSee('Managed catalogue listing', false);
+        $response->assertDontSee('Managed catalogue listing', false);
         $response->assertSee('Managed overview eyebrow', false);
         $response->assertSee('Managed hero action', false);
         $response->assertSee('Managed hero highlight', false);
@@ -98,25 +101,63 @@ class BachelorLandingPageTest extends TestCase
         $this->assertSame('Study options', $content['ui']['chrome']['nav_courses']);
     }
 
-    public function test_catalogue_counts_are_server_rendered_from_the_managed_rows(): void
+    public function test_programme_directory_uses_public_bachelor_records_and_reflects_admin_changes(): void
     {
-        $page = app(BachelorLandingPageSettings::class);
-        $content = $page->content ?? [];
-        $content['catalogue']['rows'] = [
-            ['name' => 'BBA Business Administration', 'institution' => 'Rushford Business School', 'subject' => 'Business management', 'filter' => 'Business management'],
-            ['name' => 'BSc Marketing', 'institution' => 'Girne American University', 'subject' => 'Marketing', 'filter' => 'Marketing'],
-        ];
-        $page->content = $content;
-        $page->save();
+        $category = ProgramCategory::create(['name' => 'Bachelor', 'slug' => ProgramCategory::BACHELOR_SLUG]);
+        $otherCategory = ProgramCategory::create(['name' => 'Masters', 'slug' => 'masters']);
+        $partner = UniversityPartner::create(['name' => 'Test University', 'country' => 'UAE']);
+
+        $programme = Program::create([
+            'program_category_id' => $category->id,
+            'university_partner_id' => $partner->id,
+            'title' => 'BSc Marketing',
+            'slug' => 'bsc-marketing',
+            'level' => 'BSc',
+            'is_active' => true,
+            'sort_order' => 2,
+        ]);
+        Program::create([
+            'program_category_id' => $category->id,
+            'title' => 'Inactive BSc Psychology',
+            'slug' => 'inactive-bsc-psychology',
+            'is_active' => false,
+        ]);
+        Program::create([
+            'program_category_id' => $otherCategory->id,
+            'title' => 'MBA Marketing',
+            'slug' => 'mba-marketing',
+            'is_active' => true,
+        ]);
 
         $response = $this->get(route('bachelor-landing-page'));
 
         $response->assertOk();
-        $response->assertSee('data-count="all">2', false);
-        $response->assertSee('data-count="Business management">1', false);
+        $response->assertSee('data-count="all">1', false);
         $response->assertSee('data-count="Marketing">1', false);
-        $response->assertSee('data-count="Economics">0', false);
-        $response->assertSee('Showing 2 programmes', false);
+        $response->assertSee('BSc Marketing');
+        $response->assertSee('Test University');
+        $response->assertDontSee('Inactive BSc Psychology');
+        $response->assertDontSee('MBA Marketing');
+
+        $addedProgramme = Program::create([
+            'program_category_id' => $category->id,
+            'university_partner_id' => $partner->id,
+            'title' => 'BSc Psychology',
+            'slug' => 'bsc-psychology',
+            'level' => 'BSc',
+            'is_active' => true,
+        ]);
+        $this->get(route('bachelor-landing-page'))
+            ->assertOk()
+            ->assertSee('BSc Psychology')
+            ->assertSee('data-count="all">2', false);
+
+        $programme->delete();
+        $addedProgramme->delete();
+        $this->get(route('bachelor-landing-page'))
+            ->assertOk()
+            ->assertDontSee('BSc Marketing')
+            ->assertDontSee('BSc Psychology');
     }
 
     public function test_public_page_neutralizes_unsafe_stored_links_icons_and_social_metadata(): void

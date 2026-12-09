@@ -50,7 +50,7 @@ class ManageContent extends Page implements HasForms
             ->schema([
                 Placeholder::make('_content_hint')
                     ->label('')
-                    ->content('Edit the page headings, introductory copy, programme catalogue and FAQ. All entered text is rendered escaped; layout and programme-claim guardrails remain in the page template.'),
+                    ->content('Edit the page headings, introductory copy and FAQ. Bachelor programme listings are sourced automatically from active programmes in the programme database. All entered text is rendered escaped; layout and programme-claim guardrails remain in the page template.'),
                 Section::make('Page microcopy')
                     ->description('Edit section eyebrow labels and action labels. Programme details, form field names and security behaviour are controlled separately and are not changed here.')
                     ->schema([
@@ -445,26 +445,11 @@ class ManageContent extends Page implements HasForms
                     ])
                     ->collapsed()->collapsible(),
                 Section::make('Programme catalogue')
-                    ->description('Use the approved Bachelor route categories for subject filters. The public table and filter counts update from these entries.')
+                    ->description('This directory is populated automatically from active Bachelor programmes with public slugs. Add, edit, activate or delete programmes in the programme management area; the landing page updates from those records.')
                     ->schema([
-                        Repeater::make('content.catalogue.rows')
-                            ->label('Programme listings')
-                            ->schema([
-                                TextInput::make('name')->label('Programme')->required()->maxLength(180),
-                                TextInput::make('institution')->label('Institution')->required()->maxLength(160),
-                                TextInput::make('subject')->label('Displayed subject area')->required()->maxLength(100),
-                                Select::make('filter')
-                                    ->label('Filter category')
-                                    ->options($this->subjectOptions())
-                                    ->required(),
-                            ])
-                            ->columns(2)
-                            ->defaultItems(0)
-                            ->reorderable()
-                            ->collapsible()
-                            ->itemLabel(fn (array $state): ?string => $state['name'] ?? null)
-                            ->addActionLabel('Add programme')
-                            ->columnSpanFull(),
+                        Placeholder::make('catalogue_source')
+                            ->label('Directory source')
+                            ->content('Active programmes in the Bachelor and Bachelors categories. Inactive drafts and records without a public slug are not displayed.'),
                     ])
                     ->collapsed()
                     ->collapsible(),
@@ -643,9 +628,4 @@ class ManageContent extends Page implements HasForms
         return BachelorLandingPageOptions::icons();
     }
 
-    /** @return array<string, string> */
-    private function subjectOptions(): array
-    {
-        return BachelorLandingPageOptions::subjectFilters();
-    }
 }
