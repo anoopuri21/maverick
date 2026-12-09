@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\BachelorLandingPage\ManageContent;
+use App\Models\PartnerLogo;
 use App\Models\Program;
 use App\Models\ProgramCategory;
 use App\Models\UniversityPartner;
@@ -19,6 +20,13 @@ class BachelorLandingPageTest extends TestCase
 
     public function test_bachelor_landing_page_is_server_rendered_at_its_approved_url(): void
     {
+        PartnerLogo::create([
+            'name' => 'Test Accreditation',
+            'logo_url' => 'https://example.test/accreditation.svg',
+            'type' => 'accreditation',
+            'is_active' => true,
+        ]);
+
         $response = $this->get(route('bachelor-landing-page'));
 
         $response->assertOk();
@@ -37,23 +45,25 @@ class BachelorLandingPageTest extends TestCase
         $response->assertDontSee('name="qualification"', false);
         $response->assertSee('assets/css/bachelor-landing-motion.css', false);
         $response->assertSee('assets/js/bachelor-landing-motion.js', false);
-        $response->assertSee('assets/css/mba-partners.css', false);
-        $response->assertSee('assets/js/archive-partners.js', false);
-        $response->assertSee('id="mlp-partners"', false);
+        $response->assertSee('assets/css/main.css', false);
+        $response->assertSee('id="accreditations"', false);
+        $response->assertDontSee('id="mlp-partners"', false);
+        $response->assertDontSee('mba-partners.css', false);
+        $response->assertDontSee('archive-partners.js', false);
 
         $html = $response->getContent();
         $overviewStart = strpos($html, 'id="online-degrees-uae"');
         $overviewEnd = strpos($html, '</section>', $overviewStart);
-        $sharedPartnersStart = strpos($html, 'id="mlp-partners"');
+        $accreditationsStart = strpos($html, 'id="accreditations"');
         $existingCardsStart = strpos($html, 'id="partners"');
 
         $this->assertNotFalse($overviewStart);
         $this->assertNotFalse($overviewEnd);
-        $this->assertNotFalse($sharedPartnersStart);
+        $this->assertNotFalse($accreditationsStart);
         $this->assertNotFalse($existingCardsStart);
-        $this->assertGreaterThan($overviewEnd, $sharedPartnersStart);
-        $this->assertLessThan($existingCardsStart, $sharedPartnersStart);
-        $this->assertSame(1, substr_count($html, 'id="mlp-partners"'));
+        $this->assertGreaterThan($overviewEnd, $accreditationsStart);
+        $this->assertLessThan($existingCardsStart, $accreditationsStart);
+        $this->assertSame(1, substr_count($html, 'id="accreditations"'));
     }
 
     public function test_settings_drive_public_copy_and_seo_and_output_is_escaped(): void

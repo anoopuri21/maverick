@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PartnerLogo;
 use App\Services\BachelorLandingPageContentSanitizer;
 use App\Services\BachelorProgrammeDirectory;
 use App\Settings\BachelorLandingPageSettings;
@@ -28,6 +29,12 @@ class BachelorLandingPageController extends Controller
         $faqItems = data_get($pageContent, 'faq.items', []);
         $catalogueFilters = $directoryData['filters'];
         $seo = $sanitizer->sanitizeSeo(safe_settings(BachelorLandingSeoSettings::class));
+        $accreditationLogos = PartnerLogo::query()
+            ->select('id', 'name', 'logo_url', 'sort_order')
+            ->whereIn('type', ['accreditation', 'recognition'])
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get();
 
         return view('pages.bachelor-landing-page.index', [
             'pageContent' => $pageContent,
@@ -35,6 +42,7 @@ class BachelorLandingPageController extends Controller
             'catalogueFilters' => $catalogueFilters,
             'faqItems' => array_values($faqItems),
             'seo' => $seo,
+            'accreditationLogos' => $accreditationLogos,
         ]);
     }
 }

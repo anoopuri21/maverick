@@ -36,12 +36,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ cached_asset('assets/css/main.css') }}">
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-motion.css') }}">
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-hero-form.css') }}">
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-sections.css') }}">
-<link rel="stylesheet" href="{{ cached_asset('assets/css/mba-partners.css') }}">
 <script src="{{ cached_asset('assets/js/bachelor-landing-motion.js') }}" defer></script>
-<script src="{{ cached_asset('assets/js/archive-partners.js') }}" defer></script>
 
 <style>
 :root {
@@ -622,6 +621,7 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
 
 /* Keep the vertical breathing room consistent across every primary section. */
 main > section { padding-block: var(--section-padding); }
+main > section#accreditations { padding-block: var(--section-padding); }
 footer { padding-block: var(--section-padding) 28px; }
 
 </style>
@@ -705,7 +705,7 @@ footer { padding-block: var(--section-padding) 28px; }
 <main>
 @include('pages.bachelor-landing-page.sections.hero')
 @include('pages.bachelor-landing-page.sections.online-bachelor-s-routes-seo-overview')
-@include('sections.mba-partners')
+@include('sections.accreditations')
 @include('pages.bachelor-landing-page.sections.partners-light')
 @include('pages.bachelor-landing-page.sections.study-destinations')
 @include('pages.bachelor-landing-page.sections.programme-overview-light')
