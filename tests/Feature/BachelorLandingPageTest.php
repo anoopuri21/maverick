@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Settings\BachelorLandingPageSettings;
+use App\Settings\BachelorLandingSeoSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -29,6 +31,36 @@ class BachelorLandingPageTest extends TestCase
         $response->assertDontSee('name="qualification"', false);
         $response->assertSee('assets/css/bachelor-landing-motion.css', false);
         $response->assertSee('assets/js/bachelor-landing-motion.js', false);
+    }
+
+    public function test_settings_drive_public_copy_and_seo_and_output_is_escaped(): void
+    {
+        $page = app(BachelorLandingPageSettings::class);
+        $content = $page->content ?? [];
+        $content['hero']['heading'] = '<script>alert(1)</script>Managed bachelor page';
+        $content['faq']['items'][0]['question'] = 'How can I compare programmes?';
+        $content['partners']['cards'][0]['title'] = 'Managed provider card';
+        $content['programmes']['routes'][0]['title'] = 'Managed programme route';
+        $content['catalogue']['rows'][0]['name'] = 'Managed catalogue listing';
+        $page->content = $content;
+        $page->save();
+
+        $seo = app(BachelorLandingSeoSettings::class);
+        $seo->meta_title = 'Managed bachelor SEO title';
+        $seo->meta_description = 'A carefully reviewed, editable page description.';
+        $seo->save();
+
+        $response = $this->get(route('bachelor-landing-page'));
+
+        $response->assertOk();
+        $response->assertSee('<title>Managed bachelor SEO title</title>', false);
+        $response->assertSee('content="A carefully reviewed, editable page description."', false);
+        $response->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;Managed bachelor page', false);
+        $response->assertDontSee('<script>alert(1)</script>Managed bachelor page', false);
+        $response->assertSee('How can I compare programmes?', false);
+        $response->assertSee('Managed provider card', false);
+        $response->assertSee('Managed programme route', false);
+        $response->assertSee('Managed catalogue listing', false);
     }
 
     public function test_legacy_static_asset_url_redirects_permanently_to_the_canonical_page(): void

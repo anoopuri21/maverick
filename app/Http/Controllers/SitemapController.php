@@ -7,6 +7,7 @@ use App\Models\Insight;
 use App\Models\Program;
 use App\Support\PreferredOrigin;
 use App\Settings\AccreditationsSeoSettings;
+use App\Settings\BachelorLandingSeoSettings;
 use App\Settings\ContactSeoSettings;
 use App\Settings\CsrSeoSettings;
 use App\Settings\DualMbaSeoSettings;
@@ -141,7 +142,7 @@ class SitemapController extends Controller
             ['pathway-programs', PathwayProgramsSeoSettings::class],
             ['global-opportunities', GlobalOpportunitiesSeoSettings::class],
             ['global-bachelors-pathway', GbpSeoSettings::class],
-            ['bachelor-landing-page', null],
+            ['bachelor-landing-page', BachelorLandingSeoSettings::class],
             ['masters-pathways', MpSeoSettings::class],
             ['edutainment', EdutainmentSeoSettings::class],
             ['dual-mba', DualMbaSeoSettings::class],

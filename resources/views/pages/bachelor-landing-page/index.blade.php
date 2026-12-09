@@ -3,39 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bachelor’s Degrees in UAE &amp; GCC | Maverick Business Academy</title>
-<meta name="description" content="Compare UAE and GCC bachelor’s routes: Rushford’s online BBA, GAU’s North Cyprus BSc options, entry guidance, documents and fee details.">
+<title>{{ $seo->meta_title ?: 'Bachelor’s Degrees in UAE & GCC | Maverick Business Academy' }}</title>
+<meta name="description" content="{{ $seo->meta_description ?: 'Compare UAE and GCC bachelor’s routes: Rushford’s online BBA, GAU’s North Cyprus BSc options, entry guidance, documents and fee details.' }}">
+<meta name="robots" content="{{ $seo->robots ?: 'index, follow' }}">
 <link rel="canonical" href="{{ route('bachelor-landing-page') }}">
 <meta property="og:url" content="{{ route('bachelor-landing-page') }}">
-<meta property="og:image" content="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&amp;q=80&amp;auto=format&amp;fit=crop">
+<meta property="og:image" content="{{ $seo->og_image_url ?: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&q=80&auto=format&fit=crop' }}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Maverick Business Academy">
-<meta property="og:title" content="Bachelor’s Degrees in UAE &amp; GCC | Maverick Business Academy">
-<meta property="og:description" content="Compare UAE and GCC bachelor’s routes: Rushford’s online BBA, GAU’s North Cyprus BSc options, entry guidance, documents and fee details.">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Bachelor’s Degrees in UAE &amp; GCC | Maverick Business Academy">
-<meta name="twitter:description" content="Compare UAE and GCC bachelor’s routes: Rushford’s online BBA, GAU’s North Cyprus BSc options, entry guidance, documents and fee details.">
-<meta name="twitter:image" content="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&amp;q=80&amp;auto=format&amp;fit=crop">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  "name": "Bachelor’s Degrees in UAE & GCC | Maverick Business Academy",
-  "description": "Compare UAE and GCC bachelor’s routes: Rushford’s online BBA, GAU’s North Cyprus BSc options, entry guidance, documents and fee details.",
-  "url": "{{ route('bachelor-landing-page') }}",
-  "inLanguage": "en"
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {"@type": "ListItem", "position": 1, "name": "Home", "item": "{{ route('home') }}"},
-    {"@type": "ListItem", "position": 2, "name": "Bachelor’s Degrees UAE & GCC", "item": "{{ route('bachelor-landing-page') }}"}
-  ]
-}
-</script>
+<meta property="og:title" content="{{ $seo->og_title ?: $seo->meta_title }}">
+<meta property="og:description" content="{{ $seo->og_description ?: $seo->meta_description }}">
+<meta name="twitter:card" content="{{ $seo->twitter_card ?: 'summary' }}">
+<meta name="twitter:title" content="{{ $seo->twitter_title ?: $seo->meta_title }}">
+<meta name="twitter:description" content="{{ $seo->twitter_description ?: $seo->meta_description }}">
+<meta name="twitter:image" content="{{ $seo->twitter_image_url ?: $seo->og_image_url }}">
+<script type="application/ld+json">{!! json_encode([
+  '@context' => 'https://schema.org',
+  '@type' => 'WebPage',
+  'name' => $seo->meta_title,
+  'description' => $seo->meta_description,
+  'url' => route('bachelor-landing-page'),
+  'inLanguage' => 'en',
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+<script type="application/ld+json">{!! json_encode([
+  '@context' => 'https://schema.org',
+  '@type' => 'BreadcrumbList',
+  'itemListElement' => [
+    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Bachelor’s Degrees UAE & GCC', 'item' => route('bachelor-landing-page')],
+  ],
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">

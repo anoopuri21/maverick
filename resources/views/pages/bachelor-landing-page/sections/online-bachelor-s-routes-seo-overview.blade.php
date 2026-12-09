@@ -4,9 +4,9 @@
   <div class="container study-overview__container">
     <div class="study-overview__intro">
       <span class="eyebrow reveal">Explore your options</span>
-      <div class="mask"><h2 class="section-title mask__inner" id="study-overview-title">Bachelor’s degree options for UAE and GCC students</h2></div>
-      <p class="section-lede reveal">Explore an online BBA from Rushford alongside selected BSc programmes listed by Girne American University (GAU) in North Cyprus. Compare subject options, study arrangements and entry information, then confirm the current details for your preferred programme directly with its awarding institution.</p>
-      <p class="study-overview__copy reveal">Your best-fit route depends on your academic background, interests and plans. A UWS partner listing also names BA Global Business (Level 9), while applicants with previous study can ask about top-up eligibility. Confirm the award, delivery arrangements and entry decision with the relevant institution before applying.</p>
+      <div class="mask"><h2 class="section-title mask__inner" id="study-overview-title">{{ data_get($pageContent, 'overview.heading', 'Bachelor’s degree options for UAE and GCC students') }}</h2></div>
+      <p class="section-lede reveal">{{ data_get($pageContent, 'overview.intro', 'Explore an online BBA from Rushford alongside selected BSc programmes listed by Girne American University (GAU) in North Cyprus. Compare subject options, study arrangements and entry information, then confirm the current details for your preferred programme directly with its awarding institution.') }}</p>
+      <p class="study-overview__copy reveal">{{ data_get($pageContent, 'overview.secondary', 'Your best-fit route depends on your academic background, interests and plans. A UWS partner listing also names BA Global Business (Level 9), while applicants with previous study can ask about top-up eligibility. Confirm the award, delivery arrangements and entry decision with the relevant institution before applying.') }}</p>
     </div>
 
     <div class="degree-model-wrap reveal--scale">

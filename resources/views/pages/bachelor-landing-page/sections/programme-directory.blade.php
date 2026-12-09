@@ -9,11 +9,11 @@
     <div class="catalogue-heading">
       <div class="catalogue-heading__copy">
         <span class="catalogue-kicker"><span aria-hidden="true"></span> Programme directory</span>
-        <div class="mask"><h2 class="section-title mask__inner" id="catalogue-title">Find your programme by subject</h2></div>
-        <p class="section-lede reveal">Explore Rushford’s listed BBA specialisations and five BSc titles in GAU programme materials. Availability and entry terms may vary by intake. A UWS partner listing also names BA Global Business (Level 9); ask UWS to confirm its award and delivery details.</p>
+        <div class="mask"><h2 class="section-title mask__inner" id="catalogue-title">{{ data_get($pageContent, 'catalogue.heading', 'Find your programme by subject') }}</h2></div>
+        <p class="section-lede reveal">{{ data_get($pageContent, 'catalogue.intro', 'Explore Rushford’s listed BBA specialisations and five BSc titles in GAU programme materials. Availability and entry terms may vary by intake. A UWS partner listing also names BA Global Business (Level 9); ask UWS to confirm its award and delivery details.') }}</p>
       </div>
-      <div class="catalogue-heading__index" aria-label="13 programme listings">
-        <span id="catalogueTotal">13</span>
+      <div class="catalogue-heading__index" aria-label="{{ count($catalogueRows) }} programme listings">
+        <span id="catalogueTotal">{{ count($catalogueRows) }}</span>
         <small>programme<br>listings</small>
       </div>
     </div>
@@ -43,25 +43,19 @@
             <span class="catalogue-results__eyebrow">Browse the listings</span>
             <h3>Programme catalogue</h3>
           </div>
-          <span class="catalogue-results__count" id="catalogueCount" role="status" aria-live="polite">Showing 13 programmes</span>
+          <span class="catalogue-results__count" id="catalogueCount" role="status" aria-live="polite">Showing {{ count($catalogueRows) }} programmes</span>
         </div>
         <div class="table-wrap">
           <table id="catalogueTable">
             <thead><tr><th scope="col">Programme</th><th scope="col">Institution</th><th scope="col">Subject area</th></tr></thead>
             <tbody>
-              <tr data-subject="Business management"><td>BBA Business Administration</td><td>Rushford Business School</td><td>Business management</td></tr>
-              <tr data-subject="Marketing"><td>BBA Marketing</td><td>Rushford Business School</td><td>Marketing</td></tr>
-              <tr data-subject="Finance & accounting"><td>BBA Finance</td><td>Rushford Business School</td><td>Finance &amp; accounting</td></tr>
-              <tr data-subject="Human resources"><td>BBA Human Resource Management</td><td>Rushford Business School</td><td>Human resources</td></tr>
-              <tr data-subject="IT & information systems"><td>BBA Management Information Systems</td><td>Rushford Business School</td><td>IT &amp; information systems</td></tr>
-              <tr data-subject="Hospitality & tourism"><td>BBA Hospitality &amp; Tourism Management</td><td>Rushford Business School</td><td>Hospitality &amp; tourism</td></tr>
-              <tr data-subject="Business management"><td>BBA Project Management</td><td>Rushford Business School</td><td>Business management</td></tr>
-              <tr data-subject="Business management"><td>BSc International Business Management</td><td>Girne American University</td><td>International business</td></tr>
-              <tr data-subject="Marketing"><td>BSc Marketing</td><td>Girne American University</td><td>Marketing</td></tr>
-              <tr data-subject="Economics"><td>BSc Economics</td><td>Girne American University</td><td>Economics</td></tr>
-              <tr data-subject="IT & information systems"><td>BSc Management Information Systems</td><td>Girne American University</td><td>Information systems</td></tr>
-              <tr data-subject="Hospitality & tourism"><td>BSc Tourism and Hospitality Management</td><td>Girne American University</td><td>Hospitality &amp; tourism</td></tr>
-              <tr data-subject="Business management"><td>BA Global Business (Level 9) — exact route to confirm</td><td>University of the West of Scotland</td><td>Business management</td></tr>
+              @foreach($catalogueRows as $row)
+              <tr data-subject="{{ $row['filter'] ?? $row['subject'] ?? '' }}">
+                <td>{{ $row['name'] ?? '' }}</td>
+                <td>{{ $row['institution'] ?? '' }}</td>
+                <td>{{ $row['subject'] ?? '' }}</td>
+              </tr>
+              @endforeach
             </tbody>
           </table>
         </div>

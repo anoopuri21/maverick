@@ -21,8 +21,8 @@
     </div>
     <div class="container hero__grid">
       <div class="hero-copy-frame">
-        <div class="mask"><h1 class="mask__inner">Bachelor’s degree routes for students in the UAE and GCC</h1></div>
-        <p class="hero__sub">Explore Rushford’s online BBA and selected BSc programmes listed by Girne American University. Compare subject areas, study arrangements and entry information, then speak with admissions about the details that matter to you.</p>
+        <div class="mask"><h1 class="mask__inner">{{ data_get($pageContent, 'hero.heading', 'Bachelor’s degree routes for students in the UAE and GCC') }}</h1></div>
+        <p class="hero__sub">{{ data_get($pageContent, 'hero.subheading', 'Explore Rushford’s online BBA and selected BSc programmes listed by Girne American University. Compare subject areas, study arrangements and entry information, then speak with admissions about the details that matter to you.') }}</p>
         <ul class="hero__points" aria-label="What you can compare">
           <li><span class="hero-point-icon"><svg class="icon"><use href="#i-laptop"/></svg></span><span>Online BBA with live lectures</span></li>
           <li><span class="hero-point-icon"><svg class="icon"><use href="#i-book"/></svg></span><span>Five GAU BSc titles to explore</span></li>
@@ -37,8 +37,8 @@
 
       <div class="hero-enquiry form-panel card-3d" id="hero-enquiry">
         <span class="hero-form-kicker">Talk with admissions</span>
-        <h2>Get guidance on your bachelor’s options</h2>
-        <p class="small">Tell us what you’re looking for. An admissions adviser can help you identify the right questions about programme details, entry and fees.</p>
+        <h2>{{ data_get($pageContent, 'hero.form_heading', 'Get guidance on your bachelor’s options') }}</h2>
+        <p class="small">{{ data_get($pageContent, 'hero.form_intro', 'Tell us what you’re looking for. An admissions adviser can help you identify the right questions about programme details, entry and fees.') }}</p>
         <form id="heroEnquiryForm" action="{{ route('bachelor-enquiry.submit') }}" method="post">
           @csrf
           <div class="field"><label for="heroName">Full name</label><input id="heroName" name="name" type="text" autocomplete="name" placeholder="Your name" maxlength="100" required></div>
