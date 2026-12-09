@@ -36,6 +36,12 @@ class BachelorLandingPageTest extends TestCase
             'pages' => [TestimonialPages::MBA_MASTERS_LANDING],
             'is_active' => true,
         ]);
+        OurStoryTestimonial::create([
+            'name' => 'Another Bachelor page testimonial',
+            'testimonial' => 'A second quote confirms the carousel controls render.',
+            'pages' => [TestimonialPages::MBA_MASTERS_LANDING],
+            'is_active' => true,
+        ]);
         $mbaTestimonials = app(MbaMastersTestimonialsSettings::class);
         $mbaTestimonials->show_section = true;
         $mbaTestimonials->save();
@@ -69,6 +75,9 @@ class BachelorLandingPageTest extends TestCase
         $response->assertSee('A test quote for the shared testimonial component.', false);
         $response->assertSee('id="programmes"', false);
         $response->assertSee('id="mlp-testimonials"', false);
+        $response->assertSee('data-testimonial-prev', false);
+        $response->assertSee('data-testimonial-next', false);
+        $response->assertSee('data-testimonial-toggle', false);
         $response->assertSee('id="catalogue"', false);
         $response->assertDontSee('id="mlp-partners"', false);
         $response->assertDontSee('mba-partners.css', false);

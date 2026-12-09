@@ -40,7 +40,9 @@
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-motion.css') }}">
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-hero-form.css') }}">
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-sections.css') }}">
+<link rel="stylesheet" href="{{ cached_asset('assets/css/voices-testimonials.css') }}">
 <script src="{{ cached_asset('assets/js/bachelor-landing-motion.js') }}" defer></script>
+<script src="{{ cached_asset('assets/js/voices-testimonials.js') }}" defer></script>
 
 <style>
 :root {

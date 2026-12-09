@@ -17,6 +17,143 @@
     transform: none;
   }
 }
+/* Bachelor landing testimonials — align the shared carousel with this page's visual system. */
+#mlp-testimonials.archive-voices {
+  isolation: isolate;
+  color: var(--color-near-black, #0a0a0a);
+  background:
+    radial-gradient(ellipse at 8% 15%, rgba(15, 41, 131, .08), transparent 34%),
+    linear-gradient(135deg, #f5f0eb 0%, #fff 58%, #f1f3f8 100%);
+}
+#mlp-testimonials .archive-voices__background { display: none; }
+#mlp-testimonials .archive-voices__frame { max-width: 1280px; }
+#mlp-testimonials .archive-voices__intro {
+  grid-template-columns: minmax(0, 1.15fr) minmax(16rem, .85fr);
+  align-items: end;
+  gap: clamp(1.5rem, 5vw, 5rem);
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+#mlp-testimonials .archive-voices__label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-mba-red, #b20202) !important;
+}
+#mlp-testimonials .archive-voices__label::before {
+  width: 24px;
+  height: 2px;
+  background: currentColor;
+  content: "";
+}
+#mlp-testimonials .archive-voices__heading {
+  max-width: 16ch;
+  color: var(--color-mba-dark-blue, #071444) !important;
+  font-family: var(--font-display, "PP Neue Montreal", sans-serif) !important;
+  font-size: clamp(2.25rem, 4.2vw, 3.75rem) !important;
+  line-height: 1.06 !important;
+  letter-spacing: -.035em !important;
+}
+#mlp-testimonials .archive-voices__intro-copy {
+  max-width: 42ch;
+  color: rgba(10, 10, 10, .68) !important;
+}
+#mlp-testimonials .archive-voices__stage {
+  grid-template-columns: minmax(15rem, .78fr) minmax(0, 1.22fr);
+  align-items: stretch;
+  gap: clamp(1.25rem, 3.5vw, 3.25rem);
+}
+#mlp-testimonials .archive-voices__stack[data-testimonial-portraits] {
+  position: relative;
+  top: auto;
+  min-height: 0;
+  aspect-ratio: 4 / 4.7;
+  border: 1px solid rgba(7, 20, 68, .12);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px -38px rgba(7, 20, 68, .48);
+}
+#mlp-testimonials .testimonial-portrait__placeholder {
+  background: linear-gradient(145deg, #10275f, #071444);
+}
+#mlp-testimonials .luxury-testimonials {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+  padding: 0;
+  border: 0;
+}
+#mlp-testimonials .luxury-testimonials__slides { min-height: 22rem; }
+#mlp-testimonials .luxury-testimonial {
+  min-height: 22rem;
+  align-content: center;
+  padding: clamp(1.5rem, 3.3vw, 2.75rem);
+  border: 1px solid rgba(7, 20, 68, .1);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: 0 22px 54px -40px rgba(7, 20, 68, .38);
+}
+#mlp-testimonials .luxury-testimonial__quote {
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  color: #18264a !important;
+  font-size: clamp(1rem, 1.25vw, 1.15rem) !important;
+  line-height: 1.8 !important;
+}
+#mlp-testimonials .luxury-testimonial__author { margin-top: 1.75rem; }
+#mlp-testimonials .luxury-testimonials__controls {
+  gap: .65rem;
+  padding: 1.1rem .25rem 0;
+}
+#mlp-testimonials .luxury-testimonials__control,
+#mlp-testimonials .luxury-testimonials__toggle {
+  min-width: 2.8rem;
+  min-height: 2.8rem;
+  border: 1px solid rgba(7, 20, 68, .18);
+  border-radius: 999px;
+  color: var(--color-mba-dark-blue, #071444);
+  background: #fff;
+  transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease;
+}
+#mlp-testimonials .luxury-testimonials__control:hover,
+#mlp-testimonials .luxury-testimonials__control:focus-visible,
+#mlp-testimonials .luxury-testimonials__toggle:hover,
+#mlp-testimonials .luxury-testimonials__toggle:focus-visible {
+  color: #fff;
+  background: var(--color-mba-dark-blue, #071444);
+  border-color: var(--color-mba-dark-blue, #071444);
+  transform: translateY(-1px);
+}
+#mlp-testimonials .luxury-testimonials__toggle { margin-left: auto; }
+#mlp-testimonials .luxury-testimonials__toggle[hidden] { display: none !important; }
+#mlp-testimonials .luxury-testimonials__progress { color: rgba(10, 10, 10, .6); }
+#mlp-testimonials .luxury-testimonials__progress span:first-child { color: var(--color-mba-red, #b20202); }
+@media (max-width: 900px) {
+  #mlp-testimonials .archive-voices__stage { grid-template-columns: 1fr; gap: 1.5rem; }
+  #mlp-testimonials .archive-voices__stack[data-testimonial-portraits] {
+    width: min(100%, 28rem);
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+    margin-inline: auto;
+  }
+}
+@media (max-width: 620px) {
+  #mlp-testimonials .archive-voices__intro { grid-template-columns: 1fr; gap: .75rem; }
+  #mlp-testimonials .archive-voices__intro-copy { margin: 0; }
+  #mlp-testimonials .luxury-testimonials__slides,
+  #mlp-testimonials .luxury-testimonial { min-height: 0; }
+  #mlp-testimonials .luxury-testimonial { grid-template-columns: 1.5rem minmax(0, 1fr); gap: .65rem; padding: 1.25rem; }
+  #mlp-testimonials .luxury-testimonial__author { grid-column: 1 / -1; }
+  #mlp-testimonials .luxury-testimonials__controls { flex-wrap: nowrap; }
+  #mlp-testimonials .luxury-testimonials__progress { order: initial; width: auto; margin: 0 auto 0 .25rem; }
+  #mlp-testimonials .luxury-testimonials__toggle { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mlp-testimonials .luxury-testimonial,
+  #mlp-testimonials .luxury-testimonials__control,
+  #mlp-testimonials .luxury-testimonials__toggle { transition: none; transform: none; }
+}
+
 .bachelor-europe-crosslink {
   margin-top: 28px;
   padding: 18px 22px;
