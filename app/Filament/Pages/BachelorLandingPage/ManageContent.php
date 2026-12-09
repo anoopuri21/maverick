@@ -133,40 +133,15 @@ class ManageContent extends Page implements HasForms
                                     ])
                                     ->columns(2),
                             ]),
-                        Tab::make('Page content')
-                            ->icon('heroicon-o-document-text')
+                        Tab::make('Overview & routes')
+                            ->icon('heroicon-o-map')
                             ->schema([
-                                Tabs::make('Section headings and introductions')
-                                    ->tabs([
-                                        Tab::make('Overview & routes')
-                                            ->schema([
-                                                $this->copyFields('overview', 'Programme overview'),
-                                                $this->richEditor('content.overview.secondary')->label('Programme overview — additional paragraph')->maxLength(1400)->columnSpanFull(),
-                                                $this->copyFields('partners', 'Universities and providers'),
-                                                $this->copyFields('destinations', 'Study location and delivery'),
-                                                $this->copyFields('programmes', 'Programme options'),
-                                                $this->copyFields('catalogue', 'Programme directory'),
-                                            ]),
-                                        Tab::make('Advice & requirements')
-                                            ->schema([
-                                                $this->copyFields('questions', 'Route questions'),
-                                                $this->copyFields('benefits', 'Benefits'),
-                                                $this->copyFields('audience', 'Audience'),
-                                                $this->copyFields('process', 'Application steps'),
-                                                $this->copyFields('documents', 'Admission documents'),
-                                                $this->copyFields('value', 'Cost and duration'),
-                                                $this->copyFields('fees', 'Fees'),
-                                                $this->copyFields('checklist', 'Route checklist'),
-                                            ]),
-                                        Tab::make('Support & next steps')
-                                            ->schema([
-                                                $this->copyFields('counsellor', 'Admissions support'),
-                                                $this->richEditor('content.counsellor.secondary')->label('Admissions support — additional paragraph')->maxLength(1000)->columnSpanFull(),
-                                                $this->copyFields('faq', 'FAQ'),
-                                                $this->copyFields('final', 'Final call to action'),
-                                            ]),
-                                    ])
-                                    ->columnSpanFull(),
+                                $this->copyFields('overview', 'Programme overview'),
+                                $this->richEditor('content.overview.secondary')->label('Programme overview — additional paragraph')->maxLength(1400)->columnSpanFull(),
+                                $this->copyFields('partners', 'Universities and providers'),
+                                $this->copyFields('destinations', 'Study location and delivery'),
+                                $this->copyFields('programmes', 'Programme options'),
+                                $this->copyFields('catalogue', 'Programme directory'),
                                 Section::make('Institution cards')
                                     ->description('Keep descriptions aligned with the current public route information.')
                                     ->schema([
@@ -255,11 +230,16 @@ class ManageContent extends Page implements HasForms
                                             ])
                                             ->columns(2)->defaultItems(0)->reorderable()->collapsible()->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
                                             ->addActionLabel('Add audience card')->columnSpanFull(),
-                                    ]),
+                                    ])
                             ]),
-                        Tab::make('Admissions & fees')
-                            ->icon('heroicon-o-banknotes')
+                        Tab::make('Advice & requirements')
+                            ->icon('heroicon-o-clipboard-document-check')
                             ->schema([
+                                $this->copyFields('questions', 'Route questions'),
+                                $this->copyFields('benefits', 'Benefits'),
+                                $this->copyFields('audience', 'Audience'),
+                                $this->copyFields('process', 'Application steps'),
+                                $this->copyFields('documents', 'Admission documents'),
                                 Section::make('Benefits and callout')
                                     ->schema([
                                         Repeater::make('content.benefits.cards')
@@ -316,7 +296,14 @@ class ManageContent extends Page implements HasForms
                                             ->columns(2)->defaultItems(0)->reorderable()->collapsible()->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
                                             ->addActionLabel('Add document group')->columnSpanFull(),
                                         $this->richEditor('content.documents.note')->label('Closing note')->maxLength(500)->columnSpanFull(),
-                                    ]),
+                                    ])
+                            ]),
+                        Tab::make('Fees & preparation')
+                            ->icon('heroicon-o-banknotes')
+                            ->schema([
+                                $this->copyFields('value', 'Cost and duration'),
+                                $this->copyFields('fees', 'Fees'),
+                                $this->copyFields('checklist', 'Route checklist'),
                                 Section::make('Cost and duration cards')
                                     ->schema([
                                         Repeater::make('content.value.cards')
@@ -373,39 +360,15 @@ class ManageContent extends Page implements HasForms
                                             ])
                                             ->columns(2)->defaultItems(0)->reorderable()->collapsible()->itemLabel(fn (array $state): ?string => $state['text'] ?? null)
                                             ->addActionLabel('Add reassurance point')->columnSpanFull(),
-                                    ]),
+                                    ])
                             ]),
-                        Tab::make('FAQ & catalogue')
+                        Tab::make('Support & FAQs')
                             ->icon('heroicon-o-question-mark-circle')
                             ->schema([
-                                Section::make('Programme catalogue')
-                                    ->description('This directory is populated automatically from active Bachelor programmes with public slugs. Add, edit, activate or delete programmes in the programme management area; the landing page updates from those records.')
-                                    ->schema([
-                                        Placeholder::make('catalogue_source')
-                                            ->label('Directory source')
-                                            ->content('Active programmes in the Bachelor and Bachelors categories. Inactive drafts and records without a public slug are not displayed.'),
-                                    ]),
-                                Section::make('Programme catalogue interface copy')
-                                    ->description('Subject filters are a fixed taxonomy used by the catalogue. Edit their wording only through the reviewed taxonomy, not arbitrary filter values.')
-                                    ->schema([
-                                        TextInput::make('content.ui.catalogue_ui.index_aria_label')->label('Listing count accessibility label')->required()->maxLength(80),
-                                        TextInput::make('content.ui.catalogue_ui.index_first_line')->label('Listing count first line')->required()->maxLength(40),
-                                        TextInput::make('content.ui.catalogue_ui.index_second_line')->label('Listing count second line')->required()->maxLength(40),
-                                        TextInput::make('content.ui.catalogue_ui.browse_subjects')->label('Filter heading')->required()->maxLength(100),
-                                        TextInput::make('content.ui.catalogue_ui.select_hint')->label('Filter hint')->required()->maxLength(100),
-                                        TextInput::make('content.ui.catalogue_ui.all_subjects')->label('All subjects label')->required()->maxLength(100),
-                                        $this->richEditor('content.ui.catalogue_ui.availability_note')->label('Availability note')->required()->maxLength(300)->columnSpanFull(),
-                                        TextInput::make('content.ui.catalogue_ui.browse_listings')->label('Results eyebrow')->required()->maxLength(100),
-                                        TextInput::make('content.ui.catalogue_ui.table_title')->label('Results heading')->required()->maxLength(140),
-                                        TextInput::make('content.ui.catalogue_ui.count_prefix')->label('Count prefix')->required()->maxLength(40),
-                                        TextInput::make('content.ui.catalogue_ui.count_singular')->label('Singular count label')->required()->maxLength(40),
-                                        TextInput::make('content.ui.catalogue_ui.count_plural')->label('Plural count label')->required()->maxLength(40),
-                                        TextInput::make('content.ui.catalogue_ui.programme_column')->label('Programme column heading')->required()->maxLength(80),
-                                        TextInput::make('content.ui.catalogue_ui.institution_column')->label('Institution column heading')->required()->maxLength(80),
-                                        TextInput::make('content.ui.catalogue_ui.subject_column')->label('Subject column heading')->required()->maxLength(80),
-                                        $this->richEditor('content.ui.catalogue_ui.footnote')->label('Catalogue footnote')->required()->maxLength(400)->columnSpanFull(),
-                                    ])
-                                    ->columns(2),
+                                $this->copyFields('counsellor', 'Admissions support'),
+                                                $this->richEditor('content.counsellor.secondary')->label('Admissions support — additional paragraph')->maxLength(1000)->columnSpanFull(),
+                                $this->copyFields('faq', 'FAQ'),
+                                $this->copyFields('final', 'Final call to action'),
                                 Section::make('Route questions')
                                     ->schema([
                                         Repeater::make('content.questions.items')
@@ -441,7 +404,39 @@ class ManageContent extends Page implements HasForms
                                             ->itemLabel(fn (array $state): ?string => $state['question'] ?? null)
                                             ->addActionLabel('Add FAQ')
                                             ->columnSpanFull(),
+                                    ])
+                            ]),
+                        Tab::make('Programme catalogue')
+                            ->icon('heroicon-o-rectangle-stack')
+                            ->schema([
+                                Section::make('Programme catalogue')
+                                    ->description('This directory is populated automatically from active Bachelor programmes with public slugs. Add, edit, activate or delete programmes in the programme management area; the landing page updates from those records.')
+                                    ->schema([
+                                        Placeholder::make('catalogue_source')
+                                            ->label('Directory source')
+                                            ->content('Active programmes in the Bachelor and Bachelors categories. Inactive drafts and records without a public slug are not displayed.'),
                                     ]),
+                                Section::make('Programme catalogue interface copy')
+                                    ->description('Subject filters are a fixed taxonomy used by the catalogue. Edit their wording only through the reviewed taxonomy, not arbitrary filter values.')
+                                    ->schema([
+                                        TextInput::make('content.ui.catalogue_ui.index_aria_label')->label('Listing count accessibility label')->required()->maxLength(80),
+                                        TextInput::make('content.ui.catalogue_ui.index_first_line')->label('Listing count first line')->required()->maxLength(40),
+                                        TextInput::make('content.ui.catalogue_ui.index_second_line')->label('Listing count second line')->required()->maxLength(40),
+                                        TextInput::make('content.ui.catalogue_ui.browse_subjects')->label('Filter heading')->required()->maxLength(100),
+                                        TextInput::make('content.ui.catalogue_ui.select_hint')->label('Filter hint')->required()->maxLength(100),
+                                        TextInput::make('content.ui.catalogue_ui.all_subjects')->label('All subjects label')->required()->maxLength(100),
+                                        $this->richEditor('content.ui.catalogue_ui.availability_note')->label('Availability note')->required()->maxLength(300)->columnSpanFull(),
+                                        TextInput::make('content.ui.catalogue_ui.browse_listings')->label('Results eyebrow')->required()->maxLength(100),
+                                        TextInput::make('content.ui.catalogue_ui.table_title')->label('Results heading')->required()->maxLength(140),
+                                        TextInput::make('content.ui.catalogue_ui.count_prefix')->label('Count prefix')->required()->maxLength(40),
+                                        TextInput::make('content.ui.catalogue_ui.count_singular')->label('Singular count label')->required()->maxLength(40),
+                                        TextInput::make('content.ui.catalogue_ui.count_plural')->label('Plural count label')->required()->maxLength(40),
+                                        TextInput::make('content.ui.catalogue_ui.programme_column')->label('Programme column heading')->required()->maxLength(80),
+                                        TextInput::make('content.ui.catalogue_ui.institution_column')->label('Institution column heading')->required()->maxLength(80),
+                                        TextInput::make('content.ui.catalogue_ui.subject_column')->label('Subject column heading')->required()->maxLength(80),
+                                        $this->richEditor('content.ui.catalogue_ui.footnote')->label('Catalogue footnote')->required()->maxLength(400)->columnSpanFull(),
+                                    ])
+                                    ->columns(2)
                             ]),
                         Tab::make('Page labels & navigation')
                             ->icon('heroicon-o-bars-3')
@@ -519,7 +514,7 @@ class ManageContent extends Page implements HasForms
                             ->icon('heroicon-o-photo')
                             ->schema([
                                 Section::make('Page images')
-                                    ->description('Choose images for existing slots. Leave a field empty to use the page’s current default image.')
+                                    ->description('Choose an image from the library or upload a new one. Save this page to publish the change; clearing a slot restores its built-in default image.')
                                     ->schema([
                                         TextInput::make('content.media.hero_background')->hidden(),
                                         MediaPicker::forField('content.media.hero_background', 'bachelor-landing/hero')->label('Hero background image'),
@@ -554,6 +549,18 @@ class ManageContent extends Page implements HasForms
         }
 
         $content = $data['content'] ?? [];
+        $content['media'] = is_array($content['media'] ?? null) ? $content['media'] : [];
+        foreach ([
+            'hero_background',
+            'counsellor_image',
+            'final_cta_background',
+            'audience_one',
+            'audience_two',
+            'audience_three',
+        ] as $mediaField) {
+            $content['media'] = MediaPicker::syncFieldFromAsset($content['media'], $mediaField);
+        }
+
         $savedContent = safe_settings(BachelorLandingPageSettings::class)->content ?? [];
         $fixedFormCopy = data_get($savedContent, 'ui.form_copy');
         if (is_array($fixedFormCopy)) {

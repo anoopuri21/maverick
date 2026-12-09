@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Pages\BachelorLandingPage\ManageContent;
 use App\Models\GupPartnerUniversity;
+use App\Models\MediaAsset;
 use App\Models\OurStoryTestimonial;
 use App\Models\PartnerLogo;
 use App\Models\Program;
@@ -228,6 +229,36 @@ class BachelorLandingPageTest extends TestCase
             ->assertSee('src="https://example.test/bachelor-hero.webp"', false);
     }
 
+    public function test_admin_media_library_selection_is_saved_as_frontend_image_url(): void
+    {
+        $asset = MediaAsset::query()->create([
+            'hash' => str_repeat('b', 64),
+            'original_name' => 'bachelor-hero.webp',
+            'mime_type' => 'image/webp',
+            'url' => 'https://cdn.example.test/bachelor-hero.webp',
+            'folder' => 'bachelor-landing/hero',
+            'disk_env' => 'testing',
+        ]);
+
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        Livewire::actingAs($admin)
+            ->test(ManageContent::class)
+            ->set('data.content.media.hero_background_asset_id', $asset->id)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+        $content = app(BachelorLandingPageSettings::class)->content;
+
+        $this->assertSame($asset->id, $content['media']['hero_background_asset_id']);
+        $this->assertSame('https://cdn.example.test/bachelor-hero.webp', $content['media']['hero_background']);
+
+        $this->get(route('bachelor-landing-page'))
+            ->assertOk()
+            ->assertSee('src="https://cdn.example.test/bachelor-hero.webp"', false);
+    }
+
     public function test_admin_content_form_is_prefilled_when_database_copy_is_empty(): void
     {
         $page = app(BachelorLandingPageSettings::class);
@@ -243,8 +274,13 @@ class BachelorLandingPageTest extends TestCase
             ->assertSet('data.content.documents.groups.0.items.0.text', 'Passport copy')
             ->assertSet('data.content.ui.form_copy.name_label', 'Full name')
             ->assertSee('Hero & overview')
-            ->assertSee('Page content')
-            ->assertSee('Page images')
+            ->assertSee('Overview & routes')
+            ->assertSee('Advice & requirements')
+            ->assertSee('Fees & preparation')
+            ->assertSee('Support & FAQs')
+            ->assertSee('Programme catalogue')
+            ->assertSee('Images & media')
+            ->assertDontSee('Section headings and introductions')
             ->assertDontSee('Enquiry form labels and options');
     }
 
