@@ -30,6 +30,24 @@ class BachelorLandingPageTest extends TestCase
             'type' => 'accreditation',
             'is_active' => true,
         ]);
+        UniversityPartner::create([
+            'name' => 'Rushford Business School, Switzerland',
+            'country' => 'Switzerland',
+            'logo_url' => 'https://example.test/rushford.svg',
+            'is_active' => true,
+        ]);
+        UniversityPartner::create([
+            'name' => 'Girne American University (GAU)',
+            'country' => 'North Cyprus',
+            'logo_url' => 'https://example.test/gau.svg',
+            'is_active' => true,
+        ]);
+        UniversityPartner::create([
+            'name' => 'University of the West of Scotland (UWS)',
+            'country' => 'United Kingdom',
+            'logo_url' => 'https://example.test/uws.svg',
+            'is_active' => true,
+        ]);
         OurStoryTestimonial::create([
             'name' => 'Bachelor page testimonial',
             'testimonial' => 'A test quote for the shared testimonial component.',
@@ -72,6 +90,11 @@ class BachelorLandingPageTest extends TestCase
         $response->assertSee('assets/js/voices-testimonials.js', false);
         $response->assertSee('id="accreditations"', false);
         $response->assertSee('data-bachelor-logo-slider', false);
+        $response->assertSee('src="https://example.test/rushford.svg" alt="Rushford Business School logo"', false);
+        $response->assertSee('src="https://example.test/gau.svg" alt="Girne American University logo"', false);
+        $response->assertSee('src="https://example.test/uws.svg" alt="University of the West of Scotland logo"', false);
+        $response->assertSee('partner-university-card', false);
+        $response->assertDontSee('accred-card reveal card-3d', false);
         $response->assertSee('A test quote for the shared testimonial component.', false);
         $response->assertSee('id="programmes"', false);
         $response->assertSee('id="mlp-testimonials"', false);

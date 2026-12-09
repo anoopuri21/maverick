@@ -16,7 +16,7 @@
   document.body.classList.add('motion-enhanced');
 
   const staggerGroups = [
-    '.accred-grid', '.routes-grid', '.checker-grid', '.benefits-grid',
+    '.partners-university-grid', '.routes-grid', '.checker-grid', '.benefits-grid',
     '.testimonial-grid', '.audience-grid', '.stats-strip', '.roles-grid',
     '.pf-grid', '.study-route-cards', '.timeline'
   ];

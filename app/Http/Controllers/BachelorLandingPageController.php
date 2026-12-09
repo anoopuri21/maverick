@@ -3,11 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\PartnerLogo;
+use App\Models\UniversityPartner;
 use App\Services\BachelorLandingPageContentSanitizer;
 use App\Services\BachelorProgrammeDirectory;
 use App\Settings\BachelorLandingPageSettings;
-use App\Settings\MbaMastersTestimonialsSettings;
 use App\Settings\BachelorLandingSeoSettings;
+use App\Settings\MbaMastersTestimonialsSettings;
 use App\Support\BachelorLandingPageContentDefaults;
 use Illuminate\View\View;
 
@@ -31,6 +32,10 @@ class BachelorLandingPageController extends Controller
         $catalogueFilters = $directoryData['filters'];
         $seo = $sanitizer->sanitizeSeo(safe_settings(BachelorLandingSeoSettings::class));
         $testimonials = safe_settings(MbaMastersTestimonialsSettings::class);
+        $universityPartners = UniversityPartner::query()
+            ->listedInPartnerWall()
+            ->orderBy('sort_order')
+            ->get(['id', 'name', 'logo_url', 'logo_url_asset_id']);
         $accreditationLogos = PartnerLogo::query()
             ->select('id', 'name', 'logo_url', 'sort_order')
             ->whereIn('type', ['accreditation', 'recognition'])
@@ -45,6 +50,7 @@ class BachelorLandingPageController extends Controller
             'faqItems' => array_values($faqItems),
             'seo' => $seo,
             'accreditationLogos' => $accreditationLogos,
+            'universityPartners' => $universityPartners,
             'testimonials' => $testimonials,
         ]);
     }
