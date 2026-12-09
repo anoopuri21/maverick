@@ -1,15 +1,15 @@
 /* Content additions for the bachelor landing page; primary visual language comes from the page's existing theme. */
-/* Bachelor Fees: shared GBP comparison data in a dreamlike surrealist card system. */
+/* Bachelor Fees: softly sculpted clay cards with tactile, embossed depth. */
 #fees.gbp-comparison--bachelor {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   padding-block: var(--section-padding, clamp(42px, 7vw, 72px));
-  color: #fff;
+  color: #202947;
   background:
-    radial-gradient(ellipse at 8% 12%, rgba(46, 78, 170, .52), transparent 36%),
-    radial-gradient(ellipse at 92% 84%, rgba(178, 2, 2, .32), transparent 34%),
-    linear-gradient(135deg, #071444 0%, #10275f 56%, #09163b 100%);
+    radial-gradient(ellipse at 3% 10%, rgba(196, 185, 239, .54), transparent 34%),
+    radial-gradient(ellipse at 96% 90%, rgba(246, 198, 181, .52), transparent 36%),
+    linear-gradient(135deg, #f3f1fa 0%, #f8f5f1 54%, #edf2f8 100%);
 }
 #fees.gbp-comparison--bachelor::before,
 #fees.gbp-comparison--bachelor::after {
@@ -17,21 +17,22 @@
   z-index: 0;
   width: clamp(220px, 35vw, 480px);
   aspect-ratio: 1;
-  border: 1px solid rgba(255, 255, 255, .11);
+  border: 0;
   border-radius: 50%;
   content: "";
+  opacity: .58;
   pointer-events: none;
+  filter: blur(8px);
 }
 #fees.gbp-comparison--bachelor::before {
   top: -42%;
   right: -8%;
-  box-shadow: 0 0 0 24px rgba(15, 41, 131, .07), 0 0 0 56px rgba(255, 255, 255, .025);
+  background: radial-gradient(circle, rgba(193, 184, 237, .46), rgba(193, 184, 237, 0) 68%);
 }
 #fees.gbp-comparison--bachelor::after {
   bottom: -58%;
   left: -11%;
-  border-color: rgba(178, 2, 2, .22);
-  box-shadow: 0 0 0 28px rgba(178, 2, 2, .04), 0 0 0 64px rgba(255, 255, 255, .02);
+  background: radial-gradient(circle, rgba(244, 186, 173, .4), rgba(244, 186, 173, 0) 68%);
 }
 #fees.gbp-comparison--bachelor > .container { position: relative; z-index: 1; max-width: 1400px; }
 #fees.gbp-comparison--bachelor .gbp-comparison__header {
@@ -41,7 +42,7 @@
 }
 #fees.gbp-comparison--bachelor .gbp-comparison__heading {
   margin: 0;
-  color: #fff;
+  color: #202947;
   font-family: var(--font-display, "PP Neue Montreal", sans-serif);
   font-size: clamp(2rem, 4.5vw, 3.65rem);
   font-weight: 600;
@@ -49,7 +50,7 @@
   letter-spacing: -.035em;
 }
 #fees.gbp-comparison--bachelor .gbp-comparison__heading p { margin: 0; }
-#fees.gbp-comparison--bachelor .gbp-comparison__heading em { color: #c6d2ff; font-style: normal; }
+#fees.gbp-comparison--bachelor .gbp-comparison__heading em { color: #7865a4; font-style: normal; }
 #fees.gbp-comparison--bachelor .gbp-comparison__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -64,225 +65,137 @@
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  border: 1px solid rgba(190, 202, 255, .44);
-  border-radius: 28px 20px 30px 22px;
-  color: #fff;
-  background: linear-gradient(152deg, #202d69 0%, #172252 46%, #10183f 100%);
-  box-shadow: 15px 19px 0 rgba(4, 12, 43, .34), 0 30px 48px rgba(0, 0, 0, .27), inset 1px 1px 0 rgba(255, 255, 255, .22);
-  transform-style: preserve-3d;
-  transition: transform .45s cubic-bezier(.16, 1, .3, 1), border-color .35s ease, box-shadow .35s ease;
+  border: 1px solid rgba(255, 255, 255, .96);
+  border-radius: 28px;
+  color: #26304e;
+  background: #f0eef8;
+  box-shadow: 12px 14px 28px rgba(117, 112, 151, .2), -10px -10px 24px rgba(255, 255, 255, .96), inset 2px 2px 5px rgba(255, 255, 255, .95), inset -2px -2px 6px rgba(128, 120, 161, .1);
+  transition: transform .3s ease, box-shadow .3s ease;
 }
-#fees.gbp-comparison--bachelor .gbp-comparison-card::before {
-  position: absolute;
-  z-index: 0;
-  top: -28px;
-  right: -20px;
-  width: clamp(112px, 13vw, 164px);
-  aspect-ratio: 1;
-  border-radius: 46% 54% 63% 37% / 50% 39% 61% 50%;
-  background: radial-gradient(circle at 31% 27%, #fff 0 2%, #d8e0ff 5%, #8c9df7 17%, #4558c6 48%, #a64d9d 72%, #40265f 100%);
-  box-shadow: inset 11px 12px 20px rgba(255, 255, 255, .48), inset -17px -19px 24px rgba(6, 12, 43, .52), 0 16px 30px rgba(7, 12, 50, .35);
-  content: "";
-  opacity: .86;
-  pointer-events: none;
-  transform: rotate(14deg);
-  animation: bachelor-fee-orb-float 8s ease-in-out infinite alternate;
-}
-#fees.gbp-comparison--bachelor .gbp-comparison-card::after {
-  position: absolute;
-  z-index: 0;
-  top: 22px;
-  right: -46px;
-  width: clamp(170px, 19vw, 232px);
-  height: 74px;
-  border: 1px solid rgba(228, 234, 255, .68);
-  border-radius: 50%;
-  box-shadow: 0 0 16px rgba(152, 174, 255, .24), inset 0 0 14px rgba(152, 174, 255, .14);
-  content: "";
-  opacity: .64;
-  pointer-events: none;
-  transform: rotate(-27deg) perspective(280px) rotateX(52deg);
-}
-#fees.gbp-comparison--bachelor .gbp-comparison-card__body,
-#fees.gbp-comparison--bachelor .gbp-comparison-card__footer { position: relative; z-index: 1; }
+#fees.gbp-comparison--bachelor .gbp-comparison-card::before,
+#fees.gbp-comparison--bachelor .gbp-comparison-card::after { content: none; }
 #fees.gbp-comparison--bachelor .gbp-comparison-card--recommended {
-  border-color: rgba(255, 163, 177, .78);
-  background: linear-gradient(152deg, #52295f 0%, #2d285f 44%, #151b48 100%);
-  box-shadow: 15px 19px 0 rgba(4, 12, 43, .34), 0 32px 58px rgba(7, 8, 49, .38), inset 1px 1px 0 rgba(255, 255, 255, .26);
+  background: #fff0ed;
+  box-shadow: 13px 16px 30px rgba(173, 123, 129, .2), -10px -10px 24px rgba(255, 255, 255, .98), inset 2px 2px 5px rgba(255, 255, 255, .98), inset -2px -2px 6px rgba(179, 125, 133, .1);
 }
-#fees.gbp-comparison--bachelor .gbp-comparison-card:nth-child(2)::before {
-  background: radial-gradient(circle at 31% 27%, #fff5d8 0 2%, #ffc7b8 6%, #f06b83 24%, #c73570 52%, #55306e 79%, #262358 100%);
-  box-shadow: inset 11px 12px 20px rgba(255, 255, 255, .55), inset -17px -19px 24px rgba(43, 11, 61, .5), 0 16px 30px rgba(91, 18, 86, .3);
-}
-#fees.gbp-comparison--bachelor .gbp-comparison-card:nth-child(3)::before {
-  background: radial-gradient(circle at 31% 27%, #f4fff1 0 2%, #c9f0dd 6%, #72c7bb 24%, #397fa9 52%, #5150a5 79%, #252453 100%);
-  box-shadow: inset 11px 12px 20px rgba(255, 255, 255, .5), inset -17px -19px 24px rgba(6, 24, 57, .5), 0 16px 30px rgba(15, 47, 93, .3);
-}
-#fees.gbp-comparison--bachelor .gbp-comparison-card:nth-child(2)::after { border-color: rgba(255, 211, 226, .78); }
-#fees.gbp-comparison--bachelor .gbp-comparison-card:nth-child(3)::after { border-color: rgba(192, 245, 233, .75); }
+#fees.gbp-comparison--bachelor .gbp-comparison-card:nth-child(3) { background: #edf6f2; }
 #fees.gbp-comparison--bachelor .gbp-comparison-card__badge-notch {
   position: absolute;
   z-index: 2;
-  top: 0;
-  right: 0;
-  width: 42px;
-  height: 42px;
-  background: linear-gradient(135deg, #b20202, #f06a77);
-  clip-path: polygon(100% 0, 0 0, 100% 100%);
+  top: 18px;
+  right: 18px;
+  width: 17px;
+  height: 17px;
+  border: 0;
+  border-radius: 50%;
+  clip-path: none;
+  background: linear-gradient(145deg, #e8e4f7, #cbc6e3);
+  box-shadow: 3px 3px 7px rgba(115, 107, 149, .24), -3px -3px 7px rgba(255, 255, 255, .96), inset 1px 1px 2px rgba(255, 255, 255, .95);
 }
 #fees.gbp-comparison--bachelor .gbp-comparison-card--recommended .gbp-comparison-card__badge-notch {
-  background: linear-gradient(135deg, #3d5bb4, #b20202);
+  background: linear-gradient(145deg, #f6c6c1, #e7a5a5);
+  box-shadow: 3px 3px 7px rgba(173, 103, 111, .23), -3px -3px 7px rgba(255, 255, 255, .96), inset 1px 1px 2px rgba(255, 255, 255, .95);
 }
-#fees.gbp-comparison--bachelor .gbp-comparison-card__body { padding: clamp(1.3rem, 2.7vw, 2rem); }
+#fees.gbp-comparison--bachelor .gbp-comparison-card__body { padding: clamp(1.4rem, 2.7vw, 2rem); }
 #fees.gbp-comparison--bachelor .gbp-comparison-card__title {
-  margin: 0 0 .55rem;
-  color: #fff;
+  margin: 0 1.25rem .55rem 0;
+  color: #202947;
   font-family: var(--font-display, "PP Neue Montreal", sans-serif);
   font-size: clamp(1.25rem, 2vw, 1.65rem);
-  font-weight: 600;
+  font-weight: 650;
   line-height: 1.2;
 }
-#fees.gbp-comparison--bachelor .gbp-comparison-card__duration {
-  display: block;
-  color: #ff9aa4;
-  font-size: .88rem;
-  font-weight: 600;
-}
+#fees.gbp-comparison--bachelor .gbp-comparison-card__duration { display: block; color: #755f9e; font-size: .88rem; font-weight: 650; }
 #fees.gbp-comparison--bachelor .gbp-comparison-card__divider {
   width: 48px;
-  height: 2px;
+  height: 4px;
   margin: 1.2rem 0;
-  background: linear-gradient(90deg, #b20202, #758ee5);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c17d91, #9588c6);
+  box-shadow: 2px 2px 4px rgba(112, 102, 145, .2), -1px -1px 3px rgba(255, 255, 255, .95);
 }
-#fees.gbp-comparison--bachelor .gbp-comparison-card__bullets {
-  display: grid;
-  gap: .8rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+#fees.gbp-comparison--bachelor .gbp-comparison-card__bullets { display: grid; gap: .8rem; margin: 0; padding: 0; list-style: none; }
 #fees.gbp-comparison--bachelor .gbp-comparison-card__bullets li {
   display: flex;
   align-items: flex-start;
   gap: .7rem;
-  color: rgba(255, 255, 255, .86);
+  color: #4d5670;
   font-size: .88rem;
   line-height: 1.6;
 }
 #fees.gbp-comparison--bachelor .gbp-comparison-card__bullets .bullet-dot {
-  width: 7px;
-  height: 7px;
-  flex: 0 0 7px;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
   margin-top: .48rem;
   border-radius: 50%;
-  background: #ff717d;
-  box-shadow: 0 0 0 4px rgba(255, 113, 125, .14);
+  background: #bf8497;
+  box-shadow: 2px 2px 4px rgba(125, 92, 112, .24), -1px -1px 3px rgba(255, 255, 255, .9);
 }
-#fees.gbp-comparison--bachelor .gbp-comparison-card__footer {
-  display: flex;
-  flex-direction: column;
-  background: rgba(7, 20, 68, .2);
-}
+#fees.gbp-comparison--bachelor .gbp-comparison-card__footer { display: flex; flex-direction: column; padding: 0 clamp(1.4rem, 2.7vw, 2rem); background: transparent; }
 #fees.gbp-comparison--bachelor .gbp-comparison-card__tagline-wrapper {
-  border-block: 1px solid rgba(255, 255, 255, .12);
-  background: rgba(255, 255, 255, .055);
+  border: 0;
+  border-radius: 13px;
+  background: #e8e5f1;
+  box-shadow: inset 3px 3px 6px rgba(133, 125, 160, .13), inset -3px -3px 6px rgba(255, 255, 255, .92);
 }
-#fees.gbp-comparison--bachelor .gbp-comparison-card__tagline {
-  padding: .7rem clamp(1.3rem, 2.7vw, 2rem);
-  color: #ff9aa4;
-  font-size: .68rem;
-  font-weight: 700;
-  letter-spacing: .12em;
-}
+#fees.gbp-comparison--bachelor .gbp-comparison-card__tagline { padding: .7rem 1rem; color: #766184; font-size: .68rem; font-weight: 750; letter-spacing: .12em; }
 #fees.gbp-comparison--bachelor .gbp-comparison-card__price-panel {
   display: flex;
   flex-direction: column;
   gap: .5rem;
-  padding: 1.3rem clamp(1.3rem, 2.7vw, 2rem) 1.6rem;
-  background: rgba(255, 255, 255, .075);
+  margin: 12px 0 20px;
+  padding: 1.2rem 1rem 1.35rem;
+  border: 1px solid rgba(255, 255, 255, .94);
+  border-radius: 20px;
+  color: #26304e;
+  background: #eceaf4;
+  box-shadow: inset 4px 4px 9px rgba(129, 123, 155, .15), inset -4px -4px 9px rgba(255, 255, 255, .95);
 }
-#fees.gbp-comparison--bachelor .gbp-comparison-card__price-label {
-  color: rgba(255, 255, 255, .68);
-  font-size: .68rem;
-  font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
+#fees.gbp-comparison--bachelor .gbp-comparison-card__price-label { color: #646d82; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 #fees.gbp-comparison--bachelor .gbp-comparison-card__price-value,
 #fees.gbp-comparison--bachelor .gbp-comparison-card__price-amount {
-  color: #fff;
+  color: #202947;
   font-family: var(--font-display, "PP Neue Montreal", sans-serif);
   font-size: clamp(1.35rem, 2vw, 1.75rem);
-  font-weight: 700;
+  font-weight: 750;
   line-height: 1.2;
 }
 #fees.gbp-comparison--bachelor .gbp-comparison-card__price-list { display: grid; gap: .8rem; }
 #fees.gbp-comparison--bachelor .gbp-comparison-card__price-row { display: grid; gap: .2rem; }
-#fees.gbp-comparison--bachelor .gbp-comparison-card__price-country { color: rgba(255, 255, 255, .72); font-size: .68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+#fees.gbp-comparison--bachelor .gbp-comparison-card__price-country { color: #687187; font-size: .68rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
 #fees.gbp-comparison--bachelor .gbp-comparison-callout {
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-items: center;
-  overflow: hidden;
   padding: clamp(1.25rem, 3vw, 2rem);
-  border: 1px solid rgba(202, 212, 255, .42);
-  border-left: 5px solid #fa8b8f;
-  border-radius: 22px 30px 24px 28px;
-  background: linear-gradient(118deg, #263a7e 0%, #222653 56%, #452044 100%);
-  box-shadow: 11px 13px 0 rgba(4, 12, 43, .27), 0 22px 42px rgba(0, 0, 0, .2), inset 1px 1px 0 rgba(255, 255, 255, .2);
+  border: 1px solid rgba(255, 255, 255, .96);
+  border-top: 5px solid #c78392;
+  border-radius: 26px;
+  color: #29324f;
+  background: #eeebf7;
+  box-shadow: 12px 14px 28px rgba(117, 112, 151, .19), -10px -10px 24px rgba(255, 255, 255, .96), inset 2px 2px 5px rgba(255, 255, 255, .95), inset -2px -2px 6px rgba(128, 120, 161, .1);
 }
-#fees.gbp-comparison--bachelor .gbp-comparison-callout::before {
-  position: absolute;
-  top: -78px;
-  right: 12%;
-  width: 156px;
-  aspect-ratio: 1;
-  border-radius: 38% 62% 49% 51% / 57% 43% 57% 43%;
-  background: radial-gradient(circle at 33% 28%, #fff8dd 0 3%, #f6c3a4 8%, #f4858b 32%, #9c447e 68%, #38316f 100%);
-  box-shadow: inset 10px 11px 17px rgba(255, 255, 255, .45), inset -15px -17px 22px rgba(28, 15, 57, .46), 0 12px 26px rgba(0, 0, 0, .25);
-  content: "";
-  opacity: .62;
-  pointer-events: none;
-}
-#fees.gbp-comparison--bachelor .gbp-comparison-callout::after {
-  position: absolute;
-  top: -9px;
-  right: 7%;
-  width: 230px;
-  height: 80px;
-  border: 1px solid rgba(255, 231, 226, .48);
-  border-radius: 50%;
-  content: "";
-  opacity: .55;
-  pointer-events: none;
-  transform: rotate(-23deg) perspective(260px) rotateX(52deg);
-}
-#fees.gbp-comparison--bachelor .gbp-comparison-callout__left,
-#fees.gbp-comparison--bachelor .gbp-comparison-callout__right { position: relative; z-index: 1; }
+#fees.gbp-comparison--bachelor .gbp-comparison-callout::before,
+#fees.gbp-comparison--bachelor .gbp-comparison-callout::after { content: none; }
 #fees.gbp-comparison--bachelor .gbp-comparison-callout__left { display: grid; gap: .45rem; }
-#fees.gbp-comparison--bachelor .gbp-comparison-callout__label { color: #ff9aa4; font-size: .7rem; font-weight: 700; letter-spacing: .14em; }
+#fees.gbp-comparison--bachelor .gbp-comparison-callout__label { color: #80617f; font-size: .7rem; font-weight: 750; letter-spacing: .14em; }
 #fees.gbp-comparison--bachelor .gbp-comparison-callout__value {
-  color: #fff;
+  color: #202947;
   font-family: var(--font-display, "PP Neue Montreal", sans-serif);
   font-size: clamp(1.35rem, 3vw, 1.9rem);
-  font-weight: 600;
+  font-weight: 650;
   line-height: 1.2;
 }
-#fees.gbp-comparison--bachelor .gbp-comparison-callout__description { color: rgba(255, 255, 255, .78); font-size: .9rem; line-height: 1.65; }
+#fees.gbp-comparison--bachelor .gbp-comparison-callout__description { color: #515b74; font-size: .9rem; line-height: 1.65; }
 #fees.gbp-comparison--bachelor .gbp-comparison-callout__description p { margin: 0; }
-@keyframes bachelor-fee-orb-float {
-  from { transform: rotate(14deg) translate3d(0, 0, 0); }
-  to { transform: rotate(5deg) translate3d(-5px, 9px, 0); }
-}
 @media (hover: hover) and (pointer: fine) {
   #fees.gbp-comparison--bachelor .gbp-comparison-card:hover {
-    transform: translateY(-8px) rotate(-.35deg);
-    border-color: rgba(255, 210, 223, .9);
-    box-shadow: 17px 23px 0 rgba(4, 12, 43, .3), 0 36px 58px rgba(0, 0, 0, .32), inset 1px 1px 0 rgba(255, 255, 255, .3);
+    transform: translateY(-5px);
+    box-shadow: 14px 18px 32px rgba(117, 112, 151, .23), -10px -10px 24px rgba(255, 255, 255, .98), inset 2px 2px 5px rgba(255, 255, 255, .98), inset -2px -2px 6px rgba(128, 120, 161, .12);
   }
-  #fees.gbp-comparison--bachelor .gbp-comparison-card--recommended:hover { transform: translateY(-12px) rotate(.35deg); }
+  #fees.gbp-comparison--bachelor .gbp-comparison-card--recommended:hover { transform: translateY(-10px); }
 }
 @media (min-width: 600px) {
   #fees.gbp-comparison--bachelor .gbp-comparison__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -290,15 +203,15 @@
 }
 @media (min-width: 900px) {
   #fees.gbp-comparison--bachelor .gbp-comparison__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #fees.gbp-comparison--bachelor .gbp-comparison-card--recommended { transform: translateY(-8px); }
+  #fees.gbp-comparison--bachelor .gbp-comparison-card--recommended { transform: translateY(-6px); }
 }
 @media (max-width: 599px) {
   #fees.gbp-comparison--bachelor .gbp-comparison-card__body { padding-top: 1.5rem; }
+  #fees.gbp-comparison--bachelor .gbp-comparison-card__footer { padding-inline: clamp(1.4rem, 2.7vw, 2rem); }
   #fees.gbp-comparison--bachelor .gbp-comparison-callout__right { min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   #fees.gbp-comparison--bachelor .gbp-comparison-card { transition: none; }
-  #fees.gbp-comparison--bachelor .gbp-comparison-card::before { animation: none; }
 }
 
 /* University wall: isolated from the shared accreditation-slider card styles. */
