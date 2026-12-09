@@ -4,6 +4,7 @@ namespace App\Filament\Pages\BachelorLandingPage;
 
 use App\Filament\Concerns\SavesSettingsGroups;
 use App\Settings\BachelorLandingPageSettings;
+use App\Support\BachelorLandingPageOptions;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Section;
@@ -85,6 +86,115 @@ class ManageContent extends Page implements HasForms
                     ->columns(2)
                     ->collapsed()
                     ->collapsible(),
+                Section::make('Hero highlights')
+                    ->description('Keep these points consistent with the currently reviewed route information.')
+                    ->schema([
+                        TextInput::make('content.ui.hero_form_kicker')->label('Enquiry panel kicker')->required()->maxLength(100),
+                        TextInput::make('content.ui.hero_points.one')->label('Highlight 1')->required()->maxLength(180),
+                        TextInput::make('content.ui.hero_points.two')->label('Highlight 2')->required()->maxLength(180),
+                        TextInput::make('content.ui.hero_points.three')->label('Highlight 3')->required()->maxLength(180),
+                        TextInput::make('content.ui.hero_points.four')->label('Highlight 4')->required()->maxLength(180),
+                    ])
+                    ->columns(2)->collapsed()->collapsible(),
+                Section::make('Study overview guide and route cards')
+                    ->description('Copy only. The graphic, card count, order, iconography and layout stay fixed; confirm provider details before changing route wording.')
+                    ->schema([
+                        TextInput::make('content.ui.overview_graphic.overline')->label('Graphic overline')->required()->maxLength(100),
+                        TextInput::make('content.ui.overview_graphic.credential_top')->label('Graphic credential line 1')->required()->maxLength(30),
+                        TextInput::make('content.ui.overview_graphic.credential_bottom')->label('Graphic credential line 2')->required()->maxLength(30),
+                        TextInput::make('content.ui.overview_graphic.issuer')->label('Graphic issuer prompt')->required()->maxLength(140),
+                        TextInput::make('content.ui.overview_graphic.issuer_note')->label('Graphic detail prompt')->required()->maxLength(140),
+                        Textarea::make('content.ui.overview_graphic.caption')->label('Graphic caption')->required()->rows(2)->maxLength(300)->columnSpanFull(),
+                        TextInput::make('content.ui.overview_graphic.city_one')->label('Graphic city 1')->required()->maxLength(24),
+                        TextInput::make('content.ui.overview_graphic.city_two')->label('Graphic city 2')->required()->maxLength(24),
+                        TextInput::make('content.ui.overview_graphic.city_three')->label('Graphic city 3')->required()->maxLength(24),
+                        TextInput::make('content.ui.overview_graphic.city_four')->label('Graphic city 4')->required()->maxLength(24),
+                        TextInput::make('content.ui.overview_guide.kicker')->label('Guide kicker')->required()->maxLength(100),
+                        TextInput::make('content.ui.overview_guide.heading')->label('Guide heading')->required()->maxLength(180)->columnSpanFull(),
+                        Textarea::make('content.ui.overview_guide.intro')->label('Guide introduction')->required()->rows(2)->maxLength(400)->columnSpanFull(),
+                        TextInput::make('content.ui.overview_guide.award_label')->label('Question 1 label')->required()->maxLength(80),
+                        Textarea::make('content.ui.overview_guide.award_text')->label('Question 1 text')->required()->rows(2)->maxLength(300),
+                        TextInput::make('content.ui.overview_guide.format_label')->label('Question 2 label')->required()->maxLength(80),
+                        Textarea::make('content.ui.overview_guide.format_text')->label('Question 2 text')->required()->rows(2)->maxLength(300),
+                        TextInput::make('content.ui.overview_guide.entry_label')->label('Question 3 label')->required()->maxLength(80),
+                        Textarea::make('content.ui.overview_guide.entry_text')->label('Question 3 text')->required()->rows(2)->maxLength(300),
+                        TextInput::make('content.ui.overview_guide.cost_label')->label('Question 4 label')->required()->maxLength(80),
+                        Textarea::make('content.ui.overview_guide.cost_text')->label('Question 4 text')->required()->rows(2)->maxLength(300),
+                        TextInput::make('content.ui.overview_routes.bba_title')->label('BBA route card title')->required()->maxLength(160),
+                        Textarea::make('content.ui.overview_routes.bba_text')->label('BBA route card copy')->required()->rows(3)->maxLength(700)->columnSpanFull(),
+                        TextInput::make('content.ui.overview_routes.bba_link')->label('BBA route link label')->required()->maxLength(100),
+                        TextInput::make('content.ui.overview_routes.gau_title')->label('GAU route card title')->required()->maxLength(160),
+                        Textarea::make('content.ui.overview_routes.gau_text')->label('GAU route card copy')->required()->rows(3)->maxLength(700)->columnSpanFull(),
+                        TextInput::make('content.ui.overview_routes.gau_link')->label('GAU route link label')->required()->maxLength(100),
+                        TextInput::make('content.ui.overview_routes.additional_title')->label('Additional route card title')->required()->maxLength(180),
+                        Textarea::make('content.ui.overview_routes.additional_text')->label('Additional route card copy')->required()->rows(4)->maxLength(1000)->columnSpanFull(),
+                        TextInput::make('content.ui.overview_routes.additional_link')->label('Additional route link label')->required()->maxLength(100),
+                        TextInput::make('content.ui.overview_footer.lead')->label('Overview footer lead')->required()->maxLength(180)->columnSpanFull(),
+                        Textarea::make('content.ui.overview_footer.text')->label('Overview footer copy')->required()->rows(2)->maxLength(400)->columnSpanFull(),
+                    ])
+                    ->columns(2)->collapsed()->collapsible(),
+                Section::make('Prior study copy')
+                    ->description('Keep eligibility and credit-transfer decisions institution-specific; do not imply guaranteed entry or advanced standing.')
+                    ->schema([
+                        TextInput::make('content.ui.prior_study.heading')->label('Section heading')->required()->maxLength(180)->columnSpanFull(),
+                        TextInput::make('content.ui.prior_study.diploma_title')->label('Diploma card title')->required()->maxLength(120),
+                        Textarea::make('content.ui.prior_study.diploma_text')->label('Diploma card copy')->required()->rows(3)->maxLength(600),
+                        TextInput::make('content.ui.prior_study.credits_title')->label('University credits card title')->required()->maxLength(120),
+                        Textarea::make('content.ui.prior_study.credits_text')->label('University credits card copy')->required()->rows(3)->maxLength(600),
+                        TextInput::make('content.ui.prior_study.before_title')->label('Before proceeding card title')->required()->maxLength(120),
+                        Textarea::make('content.ui.prior_study.before_text')->label('Before proceeding card copy')->required()->rows(3)->maxLength(600),
+                    ])
+                    ->columns(2)->collapsed()->collapsible(),
+                Section::make('Programme catalogue interface copy')
+                    ->description('Subject filters are a fixed taxonomy used by the catalogue. Edit their wording only through the reviewed taxonomy, not arbitrary filter values.')
+                    ->schema([
+                        TextInput::make('content.ui.catalogue_ui.index_aria_label')->label('Listing count accessibility label')->required()->maxLength(80),
+                        TextInput::make('content.ui.catalogue_ui.index_first_line')->label('Listing count first line')->required()->maxLength(40),
+                        TextInput::make('content.ui.catalogue_ui.index_second_line')->label('Listing count second line')->required()->maxLength(40),
+                        TextInput::make('content.ui.catalogue_ui.browse_subjects')->label('Filter heading')->required()->maxLength(100),
+                        TextInput::make('content.ui.catalogue_ui.select_hint')->label('Filter hint')->required()->maxLength(100),
+                        TextInput::make('content.ui.catalogue_ui.all_subjects')->label('All subjects label')->required()->maxLength(100),
+                        Textarea::make('content.ui.catalogue_ui.availability_note')->label('Availability note')->required()->rows(2)->maxLength(300)->columnSpanFull(),
+                        TextInput::make('content.ui.catalogue_ui.browse_listings')->label('Results eyebrow')->required()->maxLength(100),
+                        TextInput::make('content.ui.catalogue_ui.table_title')->label('Results heading')->required()->maxLength(140),
+                        TextInput::make('content.ui.catalogue_ui.count_prefix')->label('Count prefix')->required()->maxLength(40),
+                        TextInput::make('content.ui.catalogue_ui.count_singular')->label('Singular count label')->required()->maxLength(40),
+                        TextInput::make('content.ui.catalogue_ui.count_plural')->label('Plural count label')->required()->maxLength(40),
+                        TextInput::make('content.ui.catalogue_ui.programme_column')->label('Programme column heading')->required()->maxLength(80),
+                        TextInput::make('content.ui.catalogue_ui.institution_column')->label('Institution column heading')->required()->maxLength(80),
+                        TextInput::make('content.ui.catalogue_ui.subject_column')->label('Subject column heading')->required()->maxLength(80),
+                        Textarea::make('content.ui.catalogue_ui.footnote')->label('Catalogue footnote')->required()->rows(2)->maxLength(400)->columnSpanFull(),
+                    ])
+                    ->columns(2)->collapsed()->collapsible(),
+                Section::make('Page navigation and footer copy')
+                    ->description('Link targets and order stay fixed to preserve the page navigation and layout.')
+                    ->schema([
+                        TextInput::make('content.ui.chrome.marquee')->label('Top message')->required()->maxLength(180)->columnSpanFull(),
+                        TextInput::make('content.ui.chrome.nav_partners')->label('Navigation: partners')->required()->maxLength(50),
+                        TextInput::make('content.ui.chrome.nav_study_mode')->label('Navigation: study mode')->required()->maxLength(50),
+                        TextInput::make('content.ui.chrome.nav_courses')->label('Navigation: courses')->required()->maxLength(50),
+                        TextInput::make('content.ui.chrome.nav_documents')->label('Navigation: documents')->required()->maxLength(50),
+                        TextInput::make('content.ui.chrome.nav_fees')->label('Navigation: fees')->required()->maxLength(50),
+                        TextInput::make('content.ui.chrome.nav_checklist')->label('Navigation: checklist')->required()->maxLength(50),
+                        TextInput::make('content.ui.chrome.nav_faq')->label('Navigation: FAQ')->required()->maxLength(50),
+                        TextInput::make('content.ui.chrome.nav_cta')->label('Navigation action')->required()->maxLength(50),
+                        Textarea::make('content.ui.chrome.footer_description')->label('Footer description')->required()->rows(3)->maxLength(400)->columnSpanFull(),
+                        TextInput::make('content.ui.chrome.footer_programmes')->label('Footer: programmes heading')->required()->maxLength(80),
+                        TextInput::make('content.ui.chrome.footer_bba')->label('Footer: BBA link')->required()->maxLength(80),
+                        TextInput::make('content.ui.chrome.footer_bsc')->label('Footer: BSc link')->required()->maxLength(80),
+                        TextInput::make('content.ui.chrome.footer_ba')->label('Footer: BA listing link')->required()->maxLength(100),
+                        TextInput::make('content.ui.chrome.footer_topup')->label('Footer: top-up link')->required()->maxLength(80),
+                        TextInput::make('content.ui.chrome.footer_company')->label('Footer: company heading')->required()->maxLength(80),
+                        TextInput::make('content.ui.chrome.footer_universities')->label('Footer: universities link')->required()->maxLength(80),
+                        TextInput::make('content.ui.chrome.footer_fees')->label('Footer: fees link')->required()->maxLength(80),
+                        TextInput::make('content.ui.chrome.footer_before_apply')->label('Footer: checklist link')->required()->maxLength(80),
+                        TextInput::make('content.ui.chrome.footer_faq')->label('Footer: FAQ link')->required()->maxLength(80),
+                        TextInput::make('content.ui.chrome.footer_contact')->label('Footer: contact heading')->required()->maxLength(80),
+                        TextInput::make('content.ui.chrome.footer_contact_options')->label('Footer: contact options link')->required()->maxLength(100),
+                        TextInput::make('content.ui.chrome.footer_call')->label('Footer: admissions call link')->required()->maxLength(100),
+                        TextInput::make('content.ui.chrome.footer_question')->label('Footer: programme question link')->required()->maxLength(100),
+                    ])
+                    ->columns(2)->collapsed()->collapsible(),
                 Section::make('Hero and enquiry panel')
                     ->schema([
                         TextInput::make('content.hero.heading')->label('Hero heading')->required()->maxLength(180)->columnSpanFull(),
@@ -418,7 +528,7 @@ class ManageContent extends Page implements HasForms
         $allowedIcons = array_keys($this->iconOptions());
         foreach ($content['partners']['cards'] as &$card) {
             $card['icon'] = in_array($card['icon'] ?? null, $allowedIcons, true) ? $card['icon'] : 'briefcase';
-            $card['link_url'] = in_array($card['link_url'] ?? null, ['#programmes', '#admission-documents', '#fees', '#faq'], true)
+            $card['link_url'] = in_array($card['link_url'] ?? null, array_keys(BachelorLandingPageOptions::partnerAnchors()), true)
                 ? $card['link_url']
                 : '#programmes';
         }
@@ -428,7 +538,7 @@ class ManageContent extends Page implements HasForms
         }
         unset($route);
         foreach ($content['faq']['items'] as &$item) {
-            $item['link_url'] = in_array($item['link_url'] ?? null, ['', '#admission-documents', '#fees'], true)
+            $item['link_url'] = in_array($item['link_url'] ?? null, array_keys(BachelorLandingPageOptions::faqAnchors()), true)
                 ? $item['link_url']
                 : '';
         }
@@ -524,47 +634,18 @@ class ManageContent extends Page implements HasForms
     /** @return array<string, string> */
     private function anchorOptions(): array
     {
-        return [
-            '' => 'No link',
-            '#programmes' => 'Programme options',
-            '#admission-documents' => 'Admission documents',
-            '#cost-time-advantage' => 'Cost and duration',
-            '#fees' => 'Fees',
-            '#route-checklist' => 'Route checklist',
-            '#faq' => 'FAQ',
-        ];
+        return BachelorLandingPageOptions::anchors();
     }
 
     /** @return array<string, string> */
     private function iconOptions(): array
     {
-        return [
-            'briefcase' => 'Briefcase',
-            'book' => 'Book',
-            'award' => 'Award',
-            'layers' => 'Layers',
-            'laptop' => 'Laptop',
-            'calendar' => 'Calendar',
-            'file-check' => 'Document check',
-            'message' => 'Message',
-            'coins' => 'Coins',
-            'rocket' => 'Rocket',
-            'phone' => 'Phone',
-            'doc-stack' => 'Document stack',
-        ];
+        return BachelorLandingPageOptions::icons();
     }
 
     /** @return array<string, string> */
     private function subjectOptions(): array
     {
-        return [
-            'Business management' => 'Business management',
-            'Marketing' => 'Marketing',
-            'Finance & accounting' => 'Finance & accounting',
-            'Economics' => 'Economics',
-            'Human resources' => 'Human resources',
-            'IT & information systems' => 'IT & information systems',
-            'Hospitality & tourism' => 'Hospitality & tourism',
-        ];
+        return BachelorLandingPageOptions::subjectFilters();
     }
 }

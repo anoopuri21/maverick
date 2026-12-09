@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\BachelorLandingPage\ManageContent;
+use App\Models\User;
 use App\Settings\BachelorLandingPageSettings;
 use App\Settings\BachelorLandingSeoSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class BachelorLandingPageTest extends TestCase
@@ -44,6 +47,11 @@ class BachelorLandingPageTest extends TestCase
         $content['catalogue']['rows'][0]['name'] = 'Managed catalogue listing';
         $content['ui']['eyebrows']['overview'] = 'Managed overview eyebrow';
         $content['ui']['actions']['hero_primary'] = 'Managed hero action';
+        $content['ui']['hero_points']['one'] = 'Managed hero highlight';
+        $content['ui']['overview_guide']['heading'] = 'Managed route checklist heading';
+        $content['ui']['overview_routes']['bba_title'] = 'Managed overview route';
+        $content['ui']['catalogue_ui']['table_title'] = 'Managed catalogue title';
+        $content['ui']['chrome']['nav_courses'] = 'Managed navigation label';
         $page->content = $content;
         $page->save();
 
@@ -65,6 +73,50 @@ class BachelorLandingPageTest extends TestCase
         $response->assertSee('Managed catalogue listing', false);
         $response->assertSee('Managed overview eyebrow', false);
         $response->assertSee('Managed hero action', false);
+        $response->assertSee('Managed hero highlight', false);
+        $response->assertSee('Managed route checklist heading', false);
+        $response->assertSee('Managed overview route', false);
+        $response->assertSee('Managed catalogue title', false);
+        $response->assertSee('Managed navigation label', false);
+    }
+
+    public function test_admin_can_save_remaining_copy_through_the_filament_content_page(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        Livewire::actingAs($admin)
+            ->test(ManageContent::class)
+            ->set('data.content.ui.overview_routes.bba_text', 'Updated reviewed BBA summary.')
+            ->set('data.content.ui.chrome.nav_courses', 'Study options')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+        $content = app(BachelorLandingPageSettings::class)->content;
+
+        $this->assertSame('Updated reviewed BBA summary.', $content['ui']['overview_routes']['bba_text']);
+        $this->assertSame('Study options', $content['ui']['chrome']['nav_courses']);
+    }
+
+    public function test_catalogue_counts_are_server_rendered_from_the_managed_rows(): void
+    {
+        $page = app(BachelorLandingPageSettings::class);
+        $content = $page->content ?? [];
+        $content['catalogue']['rows'] = [
+            ['name' => 'BBA Business Administration', 'institution' => 'Rushford Business School', 'subject' => 'Business management', 'filter' => 'Business management'],
+            ['name' => 'BSc Marketing', 'institution' => 'Girne American University', 'subject' => 'Marketing', 'filter' => 'Marketing'],
+        ];
+        $page->content = $content;
+        $page->save();
+
+        $response = $this->get(route('bachelor-landing-page'));
+
+        $response->assertOk();
+        $response->assertSee('data-count="all">2', false);
+        $response->assertSee('data-count="Business management">1', false);
+        $response->assertSee('data-count="Marketing">1', false);
+        $response->assertSee('data-count="Economics">0', false);
+        $response->assertSee('Showing 2 programmes', false);
     }
 
     public function test_public_page_neutralizes_unsafe_stored_links_icons_and_social_metadata(): void
@@ -74,6 +126,7 @@ class BachelorLandingPageTest extends TestCase
         $content['partners']['cards'][0]['link_url'] = 'javascript:alert(1)';
         $content['partners']['cards'][0]['icon'] = 'x" onload="alert(1)';
         $content['benefits']['callout_link_url'] = 'data:text/html,<script>alert(1)</script>';
+        $content['ui']['overview_guide']['heading'] = '<script>alert(1)</script>Unsafe title';
         $page->content = $content;
         $page->save();
 
@@ -91,6 +144,8 @@ class BachelorLandingPageTest extends TestCase
         $response->assertDontSee('data:text/html', false);
         $response->assertDontSee('data:image/svg+xml', false);
         $response->assertDontSee('onload="alert(1)', false);
+        $response->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;Unsafe title', false);
+        $response->assertDontSee('<script>alert(1)</script>Unsafe title', false);
         $response->assertSee('content="index, follow"', false);
         $response->assertSee('name="twitter:card" content="summary"', false);
     }

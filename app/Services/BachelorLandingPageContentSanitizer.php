@@ -1,0 +1,135 @@
+<?php
+
+namespace App\Services;
+
+use App\Settings\BachelorLandingSeoSettings;
+use App\Support\BachelorLandingPageOptions;
+
+class BachelorLandingPageContentSanitizer
+{
+    public function sanitizeContent(array $content): array
+    {
+        $anchors = array_keys(BachelorLandingPageOptions::anchors());
+        $partnerAnchors = array_keys(BachelorLandingPageOptions::partnerAnchors());
+        $faqAnchors = array_keys(BachelorLandingPageOptions::faqAnchors());
+        $icons = array_keys(BachelorLandingPageOptions::icons());
+
+        foreach ([
+            'catalogue.rows', 'faq.items', 'questions.items', 'partners.cards', 'destinations.items',
+            'programmes.routes', 'benefits.cards', 'audience.cards', 'process.steps',
+            'process.audience_cards', 'documents.groups', 'value.cards', 'fees.items',
+            'checklist.items', 'final.reassurance',
+        ] as $path) {
+            $items = data_get($content, $path, []);
+            data_set($content, $path, is_array($items)
+                ? array_values(array_filter($items, 'is_array'))
+                : []);
+        }
+
+        $subjectFilters = array_keys(BachelorLandingPageOptions::subjectFilters());
+        $catalogueRows = data_get($content, 'catalogue.rows', []);
+
+        foreach ($catalogueRows as &$row) {
+            if (! in_array($row['filter'] ?? null, $subjectFilters, true)) {
+                $row['filter'] = in_array($row['subject'] ?? null, $subjectFilters, true)
+                    ? $row['subject']
+                    : '';
+            }
+        }
+        unset($row);
+        data_set($content, 'catalogue.rows', $catalogueRows);
+
+        foreach ([
+            'partners.cards' => [$partnerAnchors, '#programmes'],
+            'faq.items' => [$faqAnchors, ''],
+            'questions.items' => [$anchors, ''],
+            'benefits.cards' => [$anchors, ''],
+            'audience.cards' => [$anchors, '#programmes'],
+            'value.cards' => [$anchors, ''],
+        ] as $path => [$allowed, $fallback]) {
+            $items = data_get($content, $path, []);
+
+            foreach ($items as &$item) {
+                if (! in_array($item['link_url'] ?? null, $allowed, true)) {
+                    $item['link_url'] = $fallback;
+                }
+            }
+            unset($item);
+
+            data_set($content, $path, $items);
+        }
+
+        foreach ([
+            'destinations.items' => 'points',
+            'programmes.routes' => 'tags',
+            'documents.groups' => 'items',
+        ] as $parentPath => $childKey) {
+            $items = data_get($content, $parentPath, []);
+
+            foreach ($items as &$item) {
+                $children = $item[$childKey] ?? [];
+                $item[$childKey] = is_array($children)
+                    ? array_values(array_filter($children, 'is_array'))
+                    : [];
+            }
+            unset($item);
+
+            data_set($content, $parentPath, $items);
+        }
+
+        foreach ([
+            'partners.cards',
+            'programmes.routes',
+            'benefits.cards',
+            'process.steps',
+            'fees.items',
+            'final.reassurance',
+            'questions.items',
+        ] as $path) {
+            $items = data_get($content, $path, []);
+
+            foreach ($items as &$item) {
+                if (! in_array($item['icon'] ?? null, $icons, true)) {
+                    $item['icon'] = 'message';
+                }
+            }
+            unset($item);
+
+            data_set($content, $path, $items);
+        }
+
+        $benefitLink = data_get($content, 'benefits.callout_link_url');
+        if (! in_array($benefitLink, $anchors, true)) {
+            data_set($content, 'benefits.callout_link_url', '#route-checklist');
+        }
+
+        return $content;
+    }
+
+    public function sanitizeSeo(BachelorLandingSeoSettings $settings): BachelorLandingSeoSettings
+    {
+        $seo = clone $settings;
+        $seo->og_image_url = $this->httpsUrl($seo->og_image_url);
+        $seo->twitter_image_url = $this->httpsUrl($seo->twitter_image_url);
+        $seo->robots = in_array($seo->robots, [
+            'index, follow',
+            'noindex, follow',
+            'index, nofollow',
+            'noindex, nofollow',
+        ], true) ? $seo->robots : 'index, follow';
+        $seo->twitter_card = in_array($seo->twitter_card, ['summary', 'summary_large_image'], true)
+            ? $seo->twitter_card
+            : 'summary';
+
+        return $seo;
+    }
+
+    private function httpsUrl(?string $url): ?string
+    {
+        if (! is_string($url) || filter_var($url, FILTER_VALIDATE_URL) === false) {
+            return null;
+        }
+
+        return strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https' ? $url : null;
+    }
+}

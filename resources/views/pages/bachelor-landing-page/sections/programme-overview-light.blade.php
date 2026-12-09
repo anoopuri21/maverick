@@ -29,11 +29,11 @@
       @endforeach
     </div>
 
-    <h3 class="section-title reveal" style="font-size:var(--fs-card-title); margin-top:60px;">Prior study and top-up enquiries</h3>
+    <h3 class="section-title reveal" style="font-size:var(--fs-card-title); margin-top:60px;">{{ data_get($pageContent, 'ui.prior_study.heading', 'Prior study and top-up enquiries') }}</h3>
     <div class="checker-grid">
-      <div class="checker-card reveal card-3d"><h4>Diploma or HND</h4><p>Share your award certificate, transcript and course details. The relevant institution must confirm whether your qualification fits a listed route.</p></div>
-      <div class="checker-card reveal card-3d"><h4>University credits</h4><p>Provide official transcripts and module information for individual review. Any credit transfer or advanced entry must be confirmed in writing by the awarding institution.</p></div>
-      <div class="checker-card reveal card-3d"><h4>Before you proceed</h4><p>Ask for the exact qualification title, awarding institution, remaining study requirements, fees and refund terms in writing.</p></div>
+      <div class="checker-card reveal card-3d"><h4>{{ data_get($pageContent, 'ui.prior_study.diploma_title', 'Diploma or HND') }}</h4><p>{{ data_get($pageContent, 'ui.prior_study.diploma_text', 'Share your award certificate, transcript and course details. The relevant institution must confirm whether your qualification fits a listed route.') }}</p></div>
+      <div class="checker-card reveal card-3d"><h4>{{ data_get($pageContent, 'ui.prior_study.credits_title', 'University credits') }}</h4><p>{{ data_get($pageContent, 'ui.prior_study.credits_text', 'Provide official transcripts and module information for individual review. Any credit transfer or advanced entry must be confirmed in writing by the awarding institution.') }}</p></div>
+      <div class="checker-card reveal card-3d"><h4>{{ data_get($pageContent, 'ui.prior_study.before_title', 'Before you proceed') }}</h4><p>{{ data_get($pageContent, 'ui.prior_study.before_text', 'Ask for the exact qualification title, awarding institution, remaining study requirements, fees and refund terms in writing.') }}</p></div>
     </div>
 
   </div>

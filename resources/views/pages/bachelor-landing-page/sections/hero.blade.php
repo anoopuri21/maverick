@@ -24,10 +24,10 @@
         <div class="mask"><h1 class="mask__inner">{{ data_get($pageContent, 'hero.heading', 'Bachelor’s degree routes for students in the UAE and GCC') }}</h1></div>
         <p class="hero__sub">{{ data_get($pageContent, 'hero.subheading', 'Explore Rushford’s online BBA and selected BSc programmes listed by Girne American University. Compare subject areas, study arrangements and entry information, then speak with admissions about the details that matter to you.') }}</p>
         <ul class="hero__points" aria-label="What you can compare">
-          <li><span class="hero-point-icon"><svg class="icon"><use href="#i-laptop"/></svg></span><span>Online BBA with live lectures</span></li>
-          <li><span class="hero-point-icon"><svg class="icon"><use href="#i-book"/></svg></span><span>Five GAU BSc titles to explore</span></li>
-          <li><span class="hero-point-icon"><svg class="icon"><use href="#i-calendar"/></svg></span><span>Programme-specific entry and study details</span></li>
-          <li><span class="hero-point-icon"><svg class="icon"><use href="#i-file-check"/></svg></span><span>Current fees and application documents</span></li>
+          <li><span class="hero-point-icon"><svg class="icon"><use href="#i-laptop"/></svg></span><span>{{ data_get($pageContent, 'ui.hero_points.one', 'Online BBA with live lectures') }}</span></li>
+          <li><span class="hero-point-icon"><svg class="icon"><use href="#i-book"/></svg></span><span>{{ data_get($pageContent, 'ui.hero_points.two', 'Five GAU BSc titles to explore') }}</span></li>
+          <li><span class="hero-point-icon"><svg class="icon"><use href="#i-calendar"/></svg></span><span>{{ data_get($pageContent, 'ui.hero_points.three', 'Programme-specific entry and study details') }}</span></li>
+          <li><span class="hero-point-icon"><svg class="icon"><use href="#i-file-check"/></svg></span><span>{{ data_get($pageContent, 'ui.hero_points.four', 'Current fees and application documents') }}</span></li>
         </ul>
         <div class="hero__actions">
           <a href="#hero-enquiry" class="btn btn-primary hover-target">{{ data_get($pageContent, 'ui.actions.hero_primary', 'Ask about a programme') }}</a>
@@ -36,7 +36,7 @@
       </div>
 
       <div class="hero-enquiry form-panel card-3d" id="hero-enquiry">
-        <span class="hero-form-kicker">Talk with admissions</span>
+        <span class="hero-form-kicker">{{ data_get($pageContent, 'ui.hero_form_kicker', 'Talk with admissions') }}</span>
         <h2>{{ data_get($pageContent, 'hero.form_heading', 'Get guidance on your bachelor’s options') }}</h2>
         <p class="small">{{ data_get($pageContent, 'hero.form_intro', 'Tell us what you’re looking for. An admissions adviser can help you identify the right questions about programme details, entry and fees.') }}</p>
         <form id="heroEnquiryForm" action="{{ route('bachelor-enquiry.submit') }}" method="post">

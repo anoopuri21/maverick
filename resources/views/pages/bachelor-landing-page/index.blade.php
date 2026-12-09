@@ -672,8 +672,8 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
 
 <div class="topbar">
   <div class="topbar__track">
-    <span>Compare online and on-campus bachelor’s routes for the UAE and GCC.</span>
-    <span>Compare online and on-campus bachelor’s routes for the UAE and GCC.</span>
+    <span>{{ data_get($pageContent, 'ui.chrome.marquee', 'Compare online and on-campus bachelor’s routes for the UAE and GCC.') }}</span>
+    <span>{{ data_get($pageContent, 'ui.chrome.marquee', 'Compare online and on-campus bachelor’s routes for the UAE and GCC.') }}</span>
   </div>
 </div>
 
@@ -684,15 +684,15 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
         class="navbar__logo-img regular-logo" width="1360" height="363" decoding="async" />
   </a>
     <div class="nav-links">
-      <a href="#partners" class="hover-target">Partners</a>
-      <a href="#study-destinations" class="hover-target">Study mode</a>
-      <a href="#programmes" class="hover-target">Courses</a>
-      <a href="#admission-documents" class="hover-target">Documents</a>
-      <a href="#fees" class="hover-target">Fees</a>
-      <a href="#route-checklist" class="hover-target">Checklist</a>
-      <a href="#faq" class="hover-target">FAQ</a>
+      <a href="#partners" class="hover-target">{{ data_get($pageContent, 'ui.chrome.nav_partners', 'Partners') }}</a>
+      <a href="#study-destinations" class="hover-target">{{ data_get($pageContent, 'ui.chrome.nav_study_mode', 'Study mode') }}</a>
+      <a href="#programmes" class="hover-target">{{ data_get($pageContent, 'ui.chrome.nav_courses', 'Courses') }}</a>
+      <a href="#admission-documents" class="hover-target">{{ data_get($pageContent, 'ui.chrome.nav_documents', 'Documents') }}</a>
+      <a href="#fees" class="hover-target">{{ data_get($pageContent, 'ui.chrome.nav_fees', 'Fees') }}</a>
+      <a href="#route-checklist" class="hover-target">{{ data_get($pageContent, 'ui.chrome.nav_checklist', 'Checklist') }}</a>
+      <a href="#faq" class="hover-target">{{ data_get($pageContent, 'ui.chrome.nav_faq', 'FAQ') }}</a>
     </div>
-    <a href="#hero-enquiry" class="btn btn-primary nav-cta hover-target">Enquire</a>
+    <a href="#hero-enquiry" class="btn btn-primary nav-cta hover-target">{{ data_get($pageContent, 'ui.chrome.nav_cta', 'Enquire') }}</a>
     <div class="burger hover-target" id="burger"><span></span><span></span><span></span></div>
   </div>
 </nav>
@@ -720,10 +720,10 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
 <footer class="theme-dark">
   <div class="container">
     <div class="footer-grid">
-      <div><div class="logo" style="margin-bottom:16px; color:#fff;">MAVERICK<span>.</span></div><p>Maverick Business Academy — programme information and admissions guidance for students comparing bachelor’s routes in the UAE and GCC.</p></div>
-      <div><h5>Programmes</h5><ul><li><a href="#programmes">BBA</a></li><li><a href="#programmes">BSc</a></li><li><a href="#programmes">BA Global Business listing</a></li><li><a href="#programmes">Top-up route</a></li></ul></div>
-      <div><h5>Company</h5><ul><li><a href="#partners">Universities</a></li><li><a href="#fees">Fees</a></li><li><a href="#route-checklist">Before you apply</a></li><li><a href="#faq">FAQ</a></li></ul></div>
-      <div><h5>Contact</h5><ul><li><a href="/contact">Contact options</a></li><li><a href="/contact">Request an admissions call</a></li><li><a href="/contact">Send a programme question</a></li></ul></div>
+      <div><div class="logo" style="margin-bottom:16px; color:#fff;">MAVERICK<span>.</span></div><p>{{ data_get($pageContent, 'ui.chrome.footer_description', 'Maverick Business Academy — programme information and admissions guidance for students comparing bachelor’s routes in the UAE and GCC.') }}</p></div>
+      <div><h5>{{ data_get($pageContent, 'ui.chrome.footer_programmes', 'Programmes') }}</h5><ul><li><a href="#programmes">{{ data_get($pageContent, 'ui.chrome.footer_bba', 'BBA') }}</a></li><li><a href="#programmes">{{ data_get($pageContent, 'ui.chrome.footer_bsc', 'BSc') }}</a></li><li><a href="#programmes">{{ data_get($pageContent, 'ui.chrome.footer_ba', 'BA Global Business listing') }}</a></li><li><a href="#programmes">{{ data_get($pageContent, 'ui.chrome.footer_topup', 'Top-up route') }}</a></li></ul></div>
+      <div><h5>{{ data_get($pageContent, 'ui.chrome.footer_company', 'Company') }}</h5><ul><li><a href="#partners">{{ data_get($pageContent, 'ui.chrome.footer_universities', 'Universities') }}</a></li><li><a href="#fees">{{ data_get($pageContent, 'ui.chrome.footer_fees', 'Fees') }}</a></li><li><a href="#route-checklist">{{ data_get($pageContent, 'ui.chrome.footer_before_apply', 'Before you apply') }}</a></li><li><a href="#faq">{{ data_get($pageContent, 'ui.chrome.footer_faq', 'FAQ') }}</a></li></ul></div>
+      <div><h5>{{ data_get($pageContent, 'ui.chrome.footer_contact', 'Contact') }}</h5><ul><li><a href="/contact">{{ data_get($pageContent, 'ui.chrome.footer_contact_options', 'Contact options') }}</a></li><li><a href="/contact">{{ data_get($pageContent, 'ui.chrome.footer_call', 'Request an admissions call') }}</a></li><li><a href="/contact">{{ data_get($pageContent, 'ui.chrome.footer_question', 'Send a programme question') }}</a></li></ul></div>
     </div>
     <div class="footer-bottom"><span>© <span id="currentYear">2026</span> Maverick Business Academy.</span><span>.</span></div>
   </div>
@@ -888,7 +888,10 @@ if (catalogueRows.length && catalogueFilters.length) {
         if (visible) visibleCount += 1;
       });
 
-      catalogueCount.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? 'programme' : 'programmes'}`;
+      const countPrefix = catalogueCount.dataset.countPrefix || 'Showing';
+      const singularLabel = catalogueCount.dataset.countSingular || 'programme';
+      const pluralLabel = catalogueCount.dataset.countPlural || 'programmes';
+      catalogueCount.textContent = `${countPrefix} ${visibleCount} ${visibleCount === 1 ? singularLabel : pluralLabel}`;
     });
   });
 }
