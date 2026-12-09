@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\GupPartnerUniversity;
+use App\Models\MediaAsset;
 use App\Models\PartnerLogo;
-use App\Models\UniversityPartner;
 use App\Services\BachelorLandingPageContentSanitizer;
 use App\Services\BachelorProgrammeDirectory;
 use App\Settings\BachelorLandingPageSettings;
@@ -32,10 +33,19 @@ class BachelorLandingPageController extends Controller
         $catalogueFilters = $directoryData['filters'];
         $seo = $sanitizer->sanitizeSeo(safe_settings(BachelorLandingSeoSettings::class));
         $testimonials = safe_settings(MbaMastersTestimonialsSettings::class);
-        $universityPartners = UniversityPartner::query()
-            ->listedInPartnerWall()
+        $universityPartners = GupPartnerUniversity::query()
+            ->where('is_active', true)
+            ->hasPublicSlug()
+            ->where(function ($query): void {
+                $query->whereNotNull('logo_url')
+                    ->where('logo_url', '<>', '')
+                    ->orWhereIn('logo_url_asset_id', MediaAsset::query()
+                        ->select('id')
+                        ->whereNotNull('url')
+                        ->where('url', '<>', ''));
+            })
             ->orderBy('sort_order')
-            ->get(['id', 'name', 'logo_url', 'logo_url_asset_id']);
+            ->get(['id', 'name', 'abbreviation', 'logo_url', 'logo_url_asset_id']);
         $accreditationLogos = PartnerLogo::query()
             ->select('id', 'name', 'logo_url', 'sort_order')
             ->whereIn('type', ['accreditation', 'recognition'])

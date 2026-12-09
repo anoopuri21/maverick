@@ -75,6 +75,10 @@ main img, main svg, main video { max-width: 100%; }
 
 #partners .partners-university-grid,
 #catalogue .catalogue-shell { grid-template-columns: minmax(0, 1fr); }
+#partners .partners-university-grid {
+  display: grid;
+  margin-top: clamp(28px, 4vw, 48px);
+}
 #partners .partner-university-card { min-height: 0; }
 #partners .partner-university-card__logo { min-height: 100px; }
 
@@ -165,7 +169,7 @@ main img, main svg, main video { max-width: 100%; }
   .audience-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .roles-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .study-route-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #partners .partners-university-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #partners .partners-university-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   #catalogue .filters { grid-template-columns: minmax(0, 1fr); }
   .footer-grid { grid-template-columns: 2fr repeat(3, minmax(0, 1fr)); }
 }

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\BachelorLandingPage\ManageContent;
+use App\Models\GupPartnerUniversity;
 use App\Models\OurStoryTestimonial;
 use App\Models\PartnerLogo;
 use App\Models\Program;
@@ -30,20 +31,26 @@ class BachelorLandingPageTest extends TestCase
             'type' => 'accreditation',
             'is_active' => true,
         ]);
-        UniversityPartner::create([
-            'name' => 'Rushford Business School, Switzerland',
+        GupPartnerUniversity::create([
+            'slug' => 'rbs',
+            'name' => 'Rushford Business School',
+            'abbreviation' => 'RBS',
             'country' => 'Switzerland',
             'logo_url' => 'https://example.test/rushford.svg',
             'is_active' => true,
         ]);
-        UniversityPartner::create([
-            'name' => 'Girne American University (GAU)',
+        GupPartnerUniversity::create([
+            'slug' => 'gau',
+            'name' => 'Girne American University',
+            'abbreviation' => 'GAU',
             'country' => 'North Cyprus',
             'logo_url' => 'https://example.test/gau.svg',
             'is_active' => true,
         ]);
-        UniversityPartner::create([
-            'name' => 'University of the West of Scotland (UWS)',
+        GupPartnerUniversity::create([
+            'slug' => 'uws',
+            'name' => 'University of the West of Scotland',
+            'abbreviation' => 'UWS',
             'country' => 'United Kingdom',
             'logo_url' => 'https://example.test/uws.svg',
             'is_active' => true,
@@ -94,7 +101,8 @@ class BachelorLandingPageTest extends TestCase
         $response->assertSee('src="https://example.test/rushford.svg" alt="Rushford Business School logo"', false);
         $response->assertSee('src="https://example.test/gau.svg" alt="Girne American University logo"', false);
         $response->assertSee('src="https://example.test/uws.svg" alt="University of the West of Scotland logo"', false);
-        $response->assertSee('partner-university-card', false);
+        $response->assertSee('partners-university-grid', false);
+        $response->assertSame(4, substr_count($response->getContent(), 'partner-university-card reveal card-3d'));
         $response->assertDontSee('accred-card reveal card-3d', false);
         $response->assertSee('A test quote for the shared testimonial component.', false);
         $response->assertSee('id="programmes"', false);
