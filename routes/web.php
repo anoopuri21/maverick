@@ -4,6 +4,12 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\PublicMediaController;
+
+// Serve uploaded media through Laravel when the public/storage symlink is absent.
+Route::get('/storage/{path}', [PublicMediaController::class, 'show'])
+    ->where('path', '.*')
+    ->name('public-media.storage');
 
 // Homepage
 Route::get('/', [PageController::class, 'home'])->name('home');
