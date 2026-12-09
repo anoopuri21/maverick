@@ -93,7 +93,8 @@ class BachelorLandingPageTest extends TestCase
         $response->assertDontSee('name="qualification"', false);
         $response->assertSee('assets/css/bachelor-landing-motion.css', false);
         $response->assertSee('assets/js/bachelor-landing-motion.js', false);
-        $response->assertSee('assets/css/main.css', false);
+        $response->assertDontSee('assets/css/main.css', false);
+        $response->assertSee('assets/css/bachelor-landing-shared.css', false);
         $response->assertSee('assets/css/voices-testimonials.css', false);
         $response->assertSee('assets/css/bachelor-landing-responsive.css', false);
         $response->assertSee('assets/js/voices-testimonials.js', false);

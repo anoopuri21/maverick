@@ -36,10 +36,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ cached_asset('assets/css/main.css') }}">
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-motion.css') }}">
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-hero-form.css') }}">
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-sections.css') }}">
+<link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-shared.css') }}">
 <link rel="stylesheet" href="{{ cached_asset('assets/css/voices-testimonials.css') }}">
 <script src="{{ cached_asset('assets/js/bachelor-landing-motion.js') }}" defer></script>
 <script src="{{ cached_asset('assets/js/voices-testimonials.js') }}" defer></script>
