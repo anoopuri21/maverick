@@ -19,7 +19,9 @@
     <div class="route-callout reveal card-3d">
       <div class="date-badge" style="background:var(--color-mba-blue);"><svg class="icon"><use href="#i-check"/></svg></div>
       <p><strong>{{ data_get($pageContent, 'benefits.callout_title', 'Compare like with like.') }}</strong> {{ data_get($pageContent, 'benefits.callout_text', 'Check the exact award, study schedule, entry requirements and full fee for your chosen programme and intake.') }}</p>
+      @if(filled(data_get($pageContent, 'benefits.callout_link_url', '#route-checklist')))
       <a class="btn btn-outline hover-target" href="{{ data_get($pageContent, 'benefits.callout_link_url', '#route-checklist') }}">{{ data_get($pageContent, 'benefits.callout_link_label', 'See what to confirm') }}</a>
+      @endif
     </div>
   </div>
 </section>

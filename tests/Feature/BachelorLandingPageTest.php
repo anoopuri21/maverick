@@ -67,6 +67,34 @@ class BachelorLandingPageTest extends TestCase
         $response->assertSee('Managed hero action', false);
     }
 
+    public function test_public_page_neutralizes_unsafe_stored_links_icons_and_social_metadata(): void
+    {
+        $page = app(BachelorLandingPageSettings::class);
+        $content = $page->content ?? [];
+        $content['partners']['cards'][0]['link_url'] = 'javascript:alert(1)';
+        $content['partners']['cards'][0]['icon'] = 'x" onload="alert(1)';
+        $content['benefits']['callout_link_url'] = 'data:text/html,<script>alert(1)</script>';
+        $page->content = $content;
+        $page->save();
+
+        $seo = app(BachelorLandingSeoSettings::class);
+        $seo->og_image_url = 'javascript:alert(1)';
+        $seo->twitter_image_url = 'data:image/svg+xml,<svg onload=alert(1)>';
+        $seo->robots = 'index, follow" onload="alert(1)';
+        $seo->twitter_card = 'not-a-card';
+        $seo->save();
+
+        $response = $this->get(route('bachelor-landing-page'));
+
+        $response->assertOk();
+        $response->assertDontSee('javascript:alert(1)', false);
+        $response->assertDontSee('data:text/html', false);
+        $response->assertDontSee('data:image/svg+xml', false);
+        $response->assertDontSee('onload="alert(1)', false);
+        $response->assertSee('content="index, follow"', false);
+        $response->assertSee('name="twitter:card" content="summary"', false);
+    }
+
     public function test_legacy_static_asset_url_redirects_permanently_to_the_canonical_page(): void
     {
         $this->get('/assets/bachelor-landing-page.html')
