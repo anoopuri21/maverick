@@ -1,5 +1,13 @@
 <!-- ============ PARTNERS (LIGHT) ============ -->
 <section class="theme-light" id="partners">
+  <div class="partners-orbit" aria-hidden="true">
+    <span class="partners-orbit__ring partners-orbit__ring--blue"></span>
+    <span class="partners-orbit__ring partners-orbit__ring--red"></span>
+    <span class="partners-orbit__ring partners-orbit__ring--fine"></span>
+    <span class="partners-orbit__core"></span>
+    <span class="partners-orbit__satellite partners-orbit__satellite--blue"></span>
+    <span class="partners-orbit__satellite partners-orbit__satellite--red"></span>
+  </div>
   <div class="bg-decor"><div class="dot-grid" style="width:300px;height:300px;top:-50px;right:-50px;color:var(--color-mba-blue);"></div></div>
   <div class="container">
     <span class="eyebrow reveal">{{ data_get($pageContent, 'ui.eyebrows.partners', 'Named study routes') }}</span>

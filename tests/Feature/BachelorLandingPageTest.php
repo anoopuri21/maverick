@@ -102,6 +102,8 @@ class BachelorLandingPageTest extends TestCase
         $response->assertSee('src="https://example.test/gau.svg" alt="Girne American University logo"', false);
         $response->assertSee('src="https://example.test/uws.svg" alt="University of the West of Scotland logo"', false);
         $response->assertSee('partners-university-grid', false);
+        $response->assertSee('partners-orbit__ring--blue', false);
+        $response->assertSee('partners-orbit__ring--red', false);
         $response->assertSame(4, substr_count($response->getContent(), 'partner-university-card reveal card-3d'));
         $response->assertDontSee('accred-card reveal card-3d', false);
         $response->assertSee('A test quote for the shared testimonial component.', false);

@@ -1,10 +1,110 @@
 /* Content additions for the bachelor landing page; primary visual language comes from the page's existing theme. */
 /* University wall: isolated from the shared accreditation-slider card styles. */
 #partners {
+  isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(145deg, #f2efe9 0%, #f8f6f2 48%, #eeeff4 100%);
+  background:
+    radial-gradient(ellipse at 5% 92%, rgba(178, 2, 2, .09), transparent 32%),
+    radial-gradient(ellipse at 90% 12%, rgba(15, 41, 131, .13), transparent 34%),
+    linear-gradient(145deg, #f2efe9 0%, #f8f6f2 48%, #eeeff4 100%);
 }
 #partners .bg-decor { opacity: .18; }
+#partners .eyebrow { color: var(--color-mba-blue); }
+#partners .eyebrow::before { background: var(--color-mba-red); }
+#partners .section-title { color: var(--color-mba-dark-blue); }
+#partners .section-lede { color: rgba(7, 20, 68, .7); }
+
+/* A quiet animated 3D orbit motif adds dimensional depth without distracting from partner marks. */
+#partners .partners-orbit {
+  position: absolute;
+  z-index: 0;
+  top: -8rem;
+  right: -6rem;
+  width: clamp(300px, 39vw, 520px);
+  aspect-ratio: 1;
+  opacity: .62;
+  pointer-events: none;
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+#partners .partners-orbit__ring {
+  position: absolute;
+  inset: 12%;
+  border: 1px solid rgba(15, 41, 131, .22);
+  border-radius: 50%;
+  transform-style: preserve-3d;
+  box-shadow: 0 0 28px rgba(15, 41, 131, .06);
+}
+#partners .partners-orbit__ring--blue {
+  border-color: rgba(15, 41, 131, .28);
+  animation: partnersOrbitBlue 30s linear infinite;
+}
+#partners .partners-orbit__ring--red {
+  inset: 20%;
+  border-color: rgba(178, 2, 2, .32);
+  animation: partnersOrbitRed 23s linear infinite reverse;
+}
+#partners .partners-orbit__ring--fine {
+  inset: 5%;
+  border-style: dashed;
+  border-color: rgba(15, 41, 131, .16);
+  animation: partnersOrbitFine 48s linear infinite;
+}
+#partners .partners-orbit__core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 25%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, .8);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff 0 5%, #8e9fe0 20%, #15337f 58%, #071444 100%);
+  box-shadow: 14px 20px 42px rgba(7, 20, 68, .24), inset -10px -12px 22px rgba(7, 20, 68, .28), inset 7px 7px 14px rgba(255, 255, 255, .55);
+  transform: translate3d(-50%, -50%, 24px);
+  animation: partnersCoreFloat 5.5s ease-in-out infinite;
+}
+#partners .partners-orbit__satellite {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 13px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px rgba(15, 41, 131, .08), 0 8px 20px rgba(7, 20, 68, .22);
+}
+#partners .partners-orbit__satellite--blue {
+  background: linear-gradient(145deg, #91a9ff, #0f2983 72%);
+  animation: partnersSatelliteBlue 12s linear infinite;
+}
+#partners .partners-orbit__satellite--red {
+  width: 10px;
+  background: linear-gradient(145deg, #ff9d9d, #b20202 72%);
+  animation: partnersSatelliteRed 9s linear infinite reverse;
+}
+@keyframes partnersOrbitBlue {
+  from { transform: rotateX(67deg) rotateZ(-18deg) rotateZ(0deg); }
+  to { transform: rotateX(67deg) rotateZ(-18deg) rotateZ(360deg); }
+}
+@keyframes partnersOrbitRed {
+  from { transform: rotateY(64deg) rotateX(20deg) rotateZ(0deg); }
+  to { transform: rotateY(64deg) rotateX(20deg) rotateZ(360deg); }
+}
+@keyframes partnersOrbitFine {
+  from { transform: rotateX(78deg) rotateZ(0deg); }
+  to { transform: rotateX(78deg) rotateZ(360deg); }
+}
+@keyframes partnersCoreFloat {
+  0%, 100% { transform: translate3d(-50%, -50%, 24px) scale(1); }
+  50% { transform: translate3d(-50%, -54%, 42px) scale(1.04); }
+}
+@keyframes partnersSatelliteBlue {
+  from { transform: translate(-50%, -50%) rotate(0deg) translateX(clamp(110px, 15vw, 190px)) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg) translateX(clamp(110px, 15vw, 190px)) rotate(-360deg); }
+}
+@keyframes partnersSatelliteRed {
+  from { transform: translate(-50%, -50%) rotate(0deg) translateX(clamp(74px, 10vw, 128px)) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg) translateX(clamp(74px, 10vw, 128px)) rotate(-360deg); }
+}
 #partners .partners-university-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: clamp(1rem, 2.1vw, 1.75rem);
@@ -20,9 +120,42 @@
   padding: clamp(1.2rem, 2.1vw, 1.8rem);
   border: 1px solid rgba(255, 255, 255, .86);
   border-radius: 26px;
-  background: #f3f1ec;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(145deg, #fbfaf7 0%, #f0eef0 100%);
   box-shadow: 11px 11px 25px rgba(7, 20, 68, .10), -9px -9px 23px rgba(255, 255, 255, .96);
-  transition: transform .35s cubic-bezier(.16, 1, .3, 1), box-shadow .35s ease, border-color .35s ease;
+  transform-style: preserve-3d;
+  transition: transform .45s cubic-bezier(.16, 1, .3, 1), box-shadow .45s ease, border-color .35s ease;
+}
+#partners .partner-university-card::before {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-mba-red), #d9838f 44%, var(--color-mba-blue));
+  content: "";
+}
+#partners .partner-university-card::after {
+  position: absolute;
+  z-index: -1;
+  top: -5rem;
+  right: -5rem;
+  width: 12rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(15, 41, 131, .13), rgba(178, 2, 2, .05) 42%, transparent 72%);
+  content: "";
+  pointer-events: none;
+}
+#partners .partner-university-card__logo,
+#partners .partner-university-card > .icon-badge,
+#partners .partner-university-card h3 {
+  position: relative;
+  z-index: 2;
+  transform: translateZ(22px);
 }
 #partners .partner-university-card:hover {
   border-color: rgba(15, 41, 131, .14);
@@ -37,7 +170,10 @@
   padding: 1rem 1.25rem;
   border: 1px solid rgba(255, 255, 255, .82);
   border-radius: 18px;
-  background: #f3f1ec;
+  background:
+    radial-gradient(ellipse at 15% 90%, rgba(178, 2, 2, .08), transparent 42%),
+    radial-gradient(ellipse at 88% 10%, rgba(15, 41, 131, .10), transparent 44%),
+    linear-gradient(145deg, #f8f7f4, #eeedf1);
   box-shadow: inset 5px 5px 11px rgba(7, 20, 68, .08), inset -5px -5px 11px rgba(255, 255, 255, .96);
 }
 #partners .partner-university-card__logo img {
@@ -46,6 +182,8 @@
   max-height: 78px;
   object-fit: contain;
   filter: none;
+  transform: translateZ(16px);
+  transition: transform .45s cubic-bezier(.16, 1, .3, 1);
 }
 #partners .partner-university-card h3 {
   margin: 0 0 .65rem;
@@ -78,9 +216,9 @@
   padding: .55rem .85rem;
   border: 1px solid rgba(255, 255, 255, .9);
   border-radius: 999px;
-  color: var(--color-mba-blue, #0f2983);
-  background: #f3f1ec;
-  box-shadow: 4px 4px 8px rgba(7, 20, 68, .08), -4px -4px 8px rgba(255, 255, 255, .92);
+  color: #fff;
+  background: linear-gradient(110deg, var(--color-mba-blue, #0f2983), #344d9f 58%, var(--color-mba-red, #b20202));
+  box-shadow: 5px 7px 14px rgba(7, 20, 68, .16), inset 0 1px 0 rgba(255, 255, 255, .25);
   font-size: .69rem;
   font-weight: 600;
   letter-spacing: .04em;
@@ -91,15 +229,27 @@
   background: var(--color-mba-blue, #0f2983);
   box-shadow: inset 3px 3px 7px rgba(0, 0, 0, .18), 0 0 0 3px rgba(15, 41, 131, .12);
 }
+@media (hover: hover) and (pointer: fine) {
+  #partners .partner-university-card:hover {
+    transform: perspective(1100px) translate3d(0, -8px, 18px) rotateX(3deg) rotateY(-2deg);
+  }
+  #partners .partner-university-card:hover .partner-university-card__logo img {
+    transform: translateZ(28px) scale(1.04);
+  }
+}
 @media (max-width: 620px) {
   #partners .partners-university-grid { margin-top: 2rem; }
   #partners .partner-university-card { border-radius: 22px; }
   #partners .partner-university-card__logo { min-height: 100px; }
+  #partners .partners-orbit { top: -5rem; right: -7rem; width: 260px; opacity: .3; }
 }
 @media (prefers-reduced-motion: reduce) {
   #partners .partner-university-card,
   #partners .partner-university-card .tag { transition: none; }
   #partners .partner-university-card:hover { transform: none; }
+  #partners .partners-orbit__ring,
+  #partners .partners-orbit__core,
+  #partners .partners-orbit__satellite { animation: none; }
 }
 
 @keyframes bachelorAccreditationLoop {
