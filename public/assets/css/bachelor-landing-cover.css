@@ -33,9 +33,9 @@
 
 #hero .hero-bg::after {
   background:
-    linear-gradient(90deg, rgba(7, 20, 68, .86) 0%, rgba(7, 20, 68, .68) 46%, rgba(7, 20, 68, .38) 100%),
-    radial-gradient(circle at 77% 42%, rgba(190, 175, 255, .20), transparent 34%),
-    linear-gradient(155deg, rgba(15, 41, 131, .14), var(--color-mba-dark-blue));
+    linear-gradient(90deg, rgba(7, 20, 68, .82) 0%, rgba(7, 20, 68, .58) 46%, rgba(7, 20, 68, .30) 100%),
+    radial-gradient(circle at 77% 42%, rgba(190, 175, 255, .12), transparent 34%),
+    linear-gradient(155deg, rgba(15, 41, 131, .08), rgba(7, 20, 68, .34));
 }
 
 #hero .hero__grid {
