@@ -114,6 +114,8 @@ class BachelorLandingPageTest extends TestCase
         $response->assertSee('data-testimonial-toggle', false);
         $response->assertSee('id="catalogue"', false);
         $response->assertSee('data-testid="gbp-comparison"', false);
+        $response->assertSee('Bachelor&#039;s Degree Fees in UAE &amp; GCC: Compare Study Costs', false);
+        $response->assertDontSee("Compare the Traditional Route with Maverick's Smart Bachelor's Pathway", false);
         $response->assertSee('data-testid="gbp-comparison-card-1"', false);
         $response->assertSee('Traditional Route', false);
         $response->assertSee('Maverick Hybrid / Online Route', false);
