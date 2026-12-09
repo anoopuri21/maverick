@@ -68,7 +68,7 @@
 
   --fw-light: 300; --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
 
-  --section-padding: clamp(80px, 10vh, 140px);
+  --section-padding: clamp(40px, 4.5vw, 64px);
   --container-padding: clamp(24px, 5vw, 80px);
   --grid-gap: 32px; --grid-gap-tight: 24px; --grid-gap-loose: 48px;
 
@@ -420,13 +420,12 @@ footer { padding-block: 56px 28px; }
   --motion-smooth: cubic-bezier(.22,1,.36,1);
   --radius-card: 20px;
   --shadow-blue: 0 24px 64px rgba(7,20,68,.14);
-  --section-padding: clamp(88px, 11vw, 152px);
   --grid-gap: clamp(18px, 2.3vw, 32px);
 }
 html { scroll-behavior:smooth; scroll-padding-top:calc(var(--navbar-height) + 18px); }
 body { background:var(--color-warm-white); color:var(--color-near-black); }
 section { border-radius:0; transition: background-color 1s var(--motion-expo), border-radius 1s var(--motion-expo); }
-#partners { border-radius:28px 28px 0 0; margin-top:-18px; z-index:3; box-shadow:0 -18px 50px rgba(7,20,68,.12); }
+#partners { border-radius:28px 28px 0 0; z-index:3; box-shadow:0 -18px 50px rgba(7,20,68,.12); }
 #audience, #process, #faq { background:var(--color-white)!important; }
 #questions { background:radial-gradient(circle at 12% 18%,rgba(190,175,255,.26),transparent 26%),radial-gradient(circle at 92% 78%,rgba(232,174,139,.2),transparent 28%),linear-gradient(145deg,#f5f2fb,#efeff7 58%,#f8f3f0); }
 #stats { background:linear-gradient(135deg,var(--color-mba-blue),var(--color-mba-dark-blue)); }
@@ -564,11 +563,11 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
   .hero__grid { grid-template-columns:1fr; }
   .orbit-wrap { max-width:460px; margin-inline:auto; }
   .hero h1 { font-size:clamp(38px,8vw,62px); }
-  #partners { margin-top:-10px; border-radius:22px 22px 0 0; }
+  #partners { border-radius:22px 22px 0 0; }
   .route-card:nth-child(even),.route-card:nth-child(even).is-visible { transform:none; }
 }
 @media (max-width:600px) {
-  :root { --section-padding:clamp(72px,14vw,104px); --container-padding:22px; }
+  :root { --container-padding:22px; }
   .hero { padding-block:72px 96px; }
   .hero h1 { font-size:clamp(35px,10vw,50px); }
   .hero__points { grid-template-columns:1fr; }
@@ -618,6 +617,10 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
   .degree-model__orbit--one { transform:rotateX(67deg) rotateZ(-18deg) translateZ(40px); }
   .degree-model__orbit--two { transform:rotateY(64deg) rotateX(18deg) translateZ(-20px); }
 }
+
+/* Keep the vertical breathing room consistent across every primary section. */
+main > section { padding-block: var(--section-padding); }
+footer { padding-block: var(--section-padding) 28px; }
 
 </style>
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-cover.css') }}">

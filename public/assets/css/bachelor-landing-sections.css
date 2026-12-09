@@ -203,7 +203,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-block: clamp(76px, 9vw, 124px);
+  padding-block: var(--section-padding, clamp(40px, 4.5vw, 64px));
   background:
     radial-gradient(ellipse at 82% 8%, rgba(61, 91, 170, .32), transparent 34%),
     linear-gradient(135deg, #081436 0%, #101f4b 58%, #0b1739 100%) !important;
@@ -482,7 +482,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-block: clamp(76px, 9vw, 124px);
+  padding-block: var(--section-padding, clamp(40px, 4.5vw, 64px));
 }
 #questions .bg-decor { z-index: 0; }
 #questions .bg-decor .blob {
