@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\BachelorLandingPage\ManageContent;
+use App\Models\OurStoryTestimonial;
 use App\Models\PartnerLogo;
 use App\Models\Program;
 use App\Models\ProgramCategory;
@@ -10,6 +11,9 @@ use App\Models\UniversityPartner;
 use App\Models\User;
 use App\Settings\BachelorLandingPageSettings;
 use App\Settings\BachelorLandingSeoSettings;
+use App\Settings\MbaMastersTestimonialsSettings;
+use App\Settings\VoicesTestimonialsSettings;
+use App\Support\TestimonialPages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -26,6 +30,18 @@ class BachelorLandingPageTest extends TestCase
             'type' => 'accreditation',
             'is_active' => true,
         ]);
+        OurStoryTestimonial::create([
+            'name' => 'Bachelor page testimonial',
+            'testimonial' => 'A test quote for the shared testimonial component.',
+            'pages' => [TestimonialPages::MBA_MASTERS_LANDING],
+            'is_active' => true,
+        ]);
+        $mbaTestimonials = app(MbaMastersTestimonialsSettings::class);
+        $mbaTestimonials->show_section = true;
+        $mbaTestimonials->save();
+        $globalTestimonials = app(VoicesTestimonialsSettings::class);
+        $globalTestimonials->show_section = true;
+        $globalTestimonials->save();
 
         $response = $this->get(route('bachelor-landing-page'));
 
@@ -46,7 +62,14 @@ class BachelorLandingPageTest extends TestCase
         $response->assertSee('assets/css/bachelor-landing-motion.css', false);
         $response->assertSee('assets/js/bachelor-landing-motion.js', false);
         $response->assertSee('assets/css/main.css', false);
+        $response->assertSee('assets/css/voices-testimonials.css', false);
+        $response->assertSee('assets/js/voices-testimonials.js', false);
         $response->assertSee('id="accreditations"', false);
+        $response->assertSee('data-bachelor-logo-slider', false);
+        $response->assertSee('A test quote for the shared testimonial component.', false);
+        $response->assertSee('id="programmes"', false);
+        $response->assertSee('id="mlp-testimonials"', false);
+        $response->assertSee('id="catalogue"', false);
         $response->assertDontSee('id="mlp-partners"', false);
         $response->assertDontSee('mba-partners.css', false);
         $response->assertDontSee('archive-partners.js', false);
@@ -56,14 +79,24 @@ class BachelorLandingPageTest extends TestCase
         $overviewEnd = strpos($html, '</section>', $overviewStart);
         $accreditationsStart = strpos($html, 'id="accreditations"');
         $existingCardsStart = strpos($html, 'id="partners"');
+        $programmesStart = strpos($html, 'id="programmes"');
+        $testimonialsStart = strpos($html, 'id="mlp-testimonials"');
+        $catalogueStart = strpos($html, 'id="catalogue"');
 
         $this->assertNotFalse($overviewStart);
         $this->assertNotFalse($overviewEnd);
         $this->assertNotFalse($accreditationsStart);
         $this->assertNotFalse($existingCardsStart);
+        $this->assertNotFalse($programmesStart);
+        $this->assertNotFalse($testimonialsStart);
+        $this->assertNotFalse($catalogueStart);
         $this->assertGreaterThan($overviewEnd, $accreditationsStart);
         $this->assertLessThan($existingCardsStart, $accreditationsStart);
+        $this->assertGreaterThan($accreditationsStart, $programmesStart);
+        $this->assertGreaterThan($programmesStart, $testimonialsStart);
+        $this->assertGreaterThan($testimonialsStart, $catalogueStart);
         $this->assertSame(1, substr_count($html, 'id="accreditations"'));
+        $this->assertSame(1, substr_count($html, 'id="mlp-testimonials"'));
     }
 
     public function test_settings_drive_public_copy_and_seo_and_output_is_escaped(): void

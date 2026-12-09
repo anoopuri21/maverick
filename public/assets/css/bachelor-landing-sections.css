@@ -1,4 +1,22 @@
 /* Content additions for the bachelor landing page; primary visual language comes from the page's existing theme. */
+@keyframes bachelorAccreditationLoop {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+#accreditations [data-bachelor-logo-slider].bachelor-logo-slider--moving {
+  width: max-content;
+  animation: bachelorAccreditationLoop 40s linear infinite;
+}
+#accreditations .accred-slider-wrapper:hover [data-bachelor-logo-slider],
+#accreditations .accred-slider-wrapper:focus-within [data-bachelor-logo-slider] {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  #accreditations [data-bachelor-logo-slider].bachelor-logo-slider--moving {
+    animation: none;
+    transform: none;
+  }
+}
 .bachelor-europe-crosslink {
   margin-top: 28px;
   padding: 18px 22px;

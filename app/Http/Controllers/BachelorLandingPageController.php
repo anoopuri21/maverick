@@ -6,6 +6,7 @@ use App\Models\PartnerLogo;
 use App\Services\BachelorLandingPageContentSanitizer;
 use App\Services\BachelorProgrammeDirectory;
 use App\Settings\BachelorLandingPageSettings;
+use App\Settings\MbaMastersTestimonialsSettings;
 use App\Settings\BachelorLandingSeoSettings;
 use App\Support\BachelorLandingPageContentDefaults;
 use Illuminate\View\View;
@@ -29,6 +30,7 @@ class BachelorLandingPageController extends Controller
         $faqItems = data_get($pageContent, 'faq.items', []);
         $catalogueFilters = $directoryData['filters'];
         $seo = $sanitizer->sanitizeSeo(safe_settings(BachelorLandingSeoSettings::class));
+        $testimonials = safe_settings(MbaMastersTestimonialsSettings::class);
         $accreditationLogos = PartnerLogo::query()
             ->select('id', 'name', 'logo_url', 'sort_order')
             ->whereIn('type', ['accreditation', 'recognition'])
@@ -43,6 +45,7 @@ class BachelorLandingPageController extends Controller
             'faqItems' => array_values($faqItems),
             'seo' => $seo,
             'accreditationLogos' => $accreditationLogos,
+            'testimonials' => $testimonials,
         ]);
     }
 }

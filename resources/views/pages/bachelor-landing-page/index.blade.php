@@ -621,7 +621,8 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
 
 /* Keep the vertical breathing room consistent across every primary section. */
 main > section { padding-block: var(--section-padding); }
-main > section#accreditations { padding-block: var(--section-padding); }
+main > section#accreditations,
+main > section#mlp-testimonials { padding-block: var(--section-padding); }
 footer { padding-block: var(--section-padding) 28px; }
 
 </style>
@@ -705,10 +706,11 @@ footer { padding-block: var(--section-padding) 28px; }
 <main>
 @include('pages.bachelor-landing-page.sections.hero')
 @include('pages.bachelor-landing-page.sections.online-bachelor-s-routes-seo-overview')
-@include('sections.accreditations')
+@include('sections.accreditations', ['bachelorLanding' => true])
 @include('pages.bachelor-landing-page.sections.partners-light')
 @include('pages.bachelor-landing-page.sections.study-destinations')
 @include('pages.bachelor-landing-page.sections.programme-overview-light')
+@include('pages.mba-masters-landing.testimonials')
 @include('pages.bachelor-landing-page.sections.programme-directory')
 @include('pages.bachelor-landing-page.sections.route-questions-light')
 @include('pages.bachelor-landing-page.sections.benefits-dark')
