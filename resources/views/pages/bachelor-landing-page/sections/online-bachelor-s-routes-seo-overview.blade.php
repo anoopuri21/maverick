@@ -39,7 +39,7 @@
       <ul>
         <li><span>01</span><p><strong>{{ data_get($pageContent, 'ui.overview_guide.award_label', 'Award and university') }}:</strong> {{ data_get($pageContent, 'ui.overview_guide.award_text', 'confirm the awarding institution and exact degree title.') }}</p></li>
         <li><span>02</span><p><strong>{{ data_get($pageContent, 'ui.overview_guide.format_label', 'Study format') }}:</strong> {{ data_get($pageContent, 'ui.overview_guide.format_text', 'ask about live classes, weekly workload, assessments and student support.') }}</p></li>
-        <li><span>03</span><p><strong>{{ data_get($pageContent, 'ui.overview_guide.entry_label', 'Entry route') }}:</strong> {{ data_get($pageContent, 'ui.overview_guide.entry_text', 'have diplomas, HNDs or previous credits checked against the university's requirements.') }}</p></li>
+        <li><span>03</span><p><strong>{{ data_get($pageContent, 'ui.overview_guide.entry_label', 'Entry route') }}:</strong> {{ data_get($pageContent, 'ui.overview_guide.entry_text', 'have diplomas, HNDs or previous credits checked against the university\'s requirements.') }}</p></li>
         <li><span>04</span><p><strong>{{ data_get($pageContent, 'ui.overview_guide.cost_label', 'Total cost') }}:</strong> {{ data_get($pageContent, 'ui.overview_guide.cost_text', 'request the full fee and instalment plan in writing before you enrol.') }}</p></li>
       </ul>
     </div>
