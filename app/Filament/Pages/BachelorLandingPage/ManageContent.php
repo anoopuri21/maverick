@@ -4,6 +4,7 @@ namespace App\Filament\Pages\BachelorLandingPage;
 
 use App\Filament\Concerns\SavesSettingsGroups;
 use App\Settings\BachelorLandingPageSettings;
+use App\Support\BachelorLandingPageContentDefaults;
 use App\Support\BachelorLandingPageOptions;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
@@ -38,7 +39,10 @@ class ManageContent extends Page implements HasForms
     public function mount(): void
     {
         $content = safe_settings(BachelorLandingPageSettings::class)->content ?? [];
-        $content = is_array($content) ? $content : [];
+        $content = BachelorLandingPageContentDefaults::merge(
+            BachelorLandingPageContentDefaults::all(),
+            is_array($content) ? $content : [],
+        );
         $this->normalizeContentLists($content);
 
         $this->form->fill(['content' => $content]);
@@ -89,6 +93,8 @@ class ManageContent extends Page implements HasForms
                 Section::make('Hero highlights')
                     ->description('Keep these points consistent with the currently reviewed route information.')
                     ->schema([
+                        TextInput::make('content.ui.hero_graphic.title')->label('Hero graphic title')->required()->maxLength(60),
+                        TextInput::make('content.ui.hero_graphic.location_line')->label('Hero graphic location line')->required()->maxLength(80),
                         TextInput::make('content.ui.hero_form_kicker')->label('Enquiry panel kicker')->required()->maxLength(100),
                         TextInput::make('content.ui.hero_points.one')->label('Highlight 1')->required()->maxLength(180),
                         TextInput::make('content.ui.hero_points.two')->label('Highlight 2')->required()->maxLength(180),
@@ -169,6 +175,13 @@ class ManageContent extends Page implements HasForms
                 Section::make('Page navigation and footer copy')
                     ->description('Link targets and order stay fixed to preserve the page navigation and layout.')
                     ->schema([
+                        TextInput::make('content.ui.chrome.preloader_brand')->label('Preloader brand name')->required()->maxLength(80),
+                        TextInput::make('content.ui.chrome.preloader_line_one')->label('Preloader line 1')->required()->maxLength(80),
+                        TextInput::make('content.ui.chrome.preloader_line_two')->label('Preloader line 2')->required()->maxLength(80),
+                        TextInput::make('content.ui.chrome.logo_alt')->label('Logo alternative text')->required()->maxLength(140),
+                        TextInput::make('content.ui.chrome.footer_brand')->label('Footer brand name')->required()->maxLength(80),
+                        TextInput::make('content.ui.chrome.copyright_name')->label('Copyright name')->required()->maxLength(120),
+                        TextInput::make('content.ui.chrome.floating_form_label')->label('Floating enquiry link accessible label')->required()->maxLength(140),
                         TextInput::make('content.ui.chrome.marquee')->label('Top message')->required()->maxLength(180)->columnSpanFull(),
                         TextInput::make('content.ui.chrome.nav_partners')->label('Navigation: partners')->required()->maxLength(50),
                         TextInput::make('content.ui.chrome.nav_study_mode')->label('Navigation: study mode')->required()->maxLength(50),
@@ -205,6 +218,39 @@ class ManageContent extends Page implements HasForms
                     ->columns(2)
                     ->collapsed()
                     ->collapsible(),
+                Section::make('Enquiry form labels and options')
+                    ->description('Edit visible form copy only. Field names, option values, required fields, validation, CAPTCHA, privacy link target and honeypot behavior remain fixed.')
+                    ->schema([
+                        TextInput::make('content.ui.form_copy.name_label')->label('Name label')->required()->maxLength(80),
+                        TextInput::make('content.ui.form_copy.name_placeholder')->label('Name placeholder')->required()->maxLength(100),
+                        TextInput::make('content.ui.form_copy.phone_label')->label('Phone label')->required()->maxLength(80),
+                        TextInput::make('content.ui.form_copy.phone_placeholder')->label('Phone placeholder')->required()->maxLength(80),
+                        TextInput::make('content.ui.form_copy.email_label')->label('Email label')->required()->maxLength(80),
+                        TextInput::make('content.ui.form_copy.email_placeholder')->label('Email placeholder')->required()->maxLength(100),
+                        TextInput::make('content.ui.form_copy.country_label')->label('Country label')->required()->maxLength(80),
+                        TextInput::make('content.ui.form_copy.country_placeholder')->label('Country placeholder')->required()->maxLength(120),
+                        TextInput::make('content.ui.form_copy.programme_label')->label('Programme label')->required()->maxLength(80),
+                        TextInput::make('content.ui.form_copy.select_placeholder')->label('Programme placeholder')->required()->maxLength(80),
+                        TextInput::make('content.ui.form_copy.programme_bba')->label('BBA option label')->required()->maxLength(100),
+                        TextInput::make('content.ui.form_copy.programme_bsc')->label('BSc option label')->required()->maxLength(100),
+                        TextInput::make('content.ui.form_copy.programme_uws')->label('BA option label')->required()->maxLength(140),
+                        TextInput::make('content.ui.form_copy.programme_topup')->label('Top-up option label')->required()->maxLength(100),
+                        TextInput::make('content.ui.form_copy.programme_unsure')->label('Undecided option label')->required()->maxLength(100),
+                        TextInput::make('content.ui.form_copy.timeline_label')->label('Start timeline label')->required()->maxLength(120)->columnSpanFull(),
+                        TextInput::make('content.ui.form_copy.timeline_not_decided')->label('Undecided timeline option')->required()->maxLength(80),
+                        TextInput::make('content.ui.form_copy.timeline_one_to_three')->label('1–3 months option')->required()->maxLength(80),
+                        TextInput::make('content.ui.form_copy.timeline_three_to_six')->label('3–6 months option')->required()->maxLength(80),
+                        TextInput::make('content.ui.form_copy.timeline_over_six')->label('More than 6 months option')->required()->maxLength(80),
+                        TextInput::make('content.ui.form_copy.honeypot_label')->label('Honeypot label')->required()->maxLength(100),
+                        Textarea::make('content.ui.form_copy.privacy_text')->label('Privacy notice')->required()->rows(2)->maxLength(300)->columnSpanFull(),
+                        TextInput::make('content.ui.form_copy.privacy_link_label')->label('Privacy link text')->required()->maxLength(80),
+                        Textarea::make('content.ui.form_copy.wait_message')->label('Form loading message')->required()->rows(2)->maxLength(180),
+                        Textarea::make('content.ui.form_copy.captcha_load_error')->label('CAPTCHA load error')->required()->rows(2)->maxLength(180),
+                        Textarea::make('content.ui.form_copy.captcha_required')->label('CAPTCHA required message')->required()->rows(2)->maxLength(180),
+                        TextInput::make('content.ui.form_copy.sending_label')->label('Sending button label')->required()->maxLength(80),
+                        Textarea::make('content.ui.form_copy.submit_error')->label('Submission error message')->required()->rows(2)->maxLength(180),
+                    ])
+                    ->columns(2)->collapsed()->collapsible(),
                 Section::make('Section headings and introductions')
                     ->schema([
                         $this->copyFields('overview', 'Programme overview'),

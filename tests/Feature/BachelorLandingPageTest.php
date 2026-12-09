@@ -91,6 +91,7 @@ class BachelorLandingPageTest extends TestCase
             ->test(ManageContent::class)
             ->set('data.content.ui.overview_routes.bba_text', 'Updated reviewed BBA summary.')
             ->set('data.content.ui.chrome.nav_courses', 'Study options')
+            ->set('data.content.ui.form_copy.name_label', 'Applicant name')
             ->call('save')
             ->assertHasNoErrors();
 
@@ -99,6 +100,53 @@ class BachelorLandingPageTest extends TestCase
 
         $this->assertSame('Updated reviewed BBA summary.', $content['ui']['overview_routes']['bba_text']);
         $this->assertSame('Study options', $content['ui']['chrome']['nav_courses']);
+        $this->assertSame('Applicant name', $content['ui']['form_copy']['name_label']);
+
+        $this->get(route('bachelor-landing-page'))
+            ->assertOk()
+            ->assertSee('Applicant name');
+    }
+
+    public function test_admin_content_form_is_prefilled_when_database_copy_is_empty(): void
+    {
+        $page = app(BachelorLandingPageSettings::class);
+        $page->content = [];
+        $page->save();
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        Livewire::actingAs($admin)
+            ->test(ManageContent::class)
+            ->assertSet('data.content.hero.heading', 'Bachelor’s degree routes for students in the UAE and GCC')
+            ->assertSet('data.content.documents.groups.0.items.0.text', 'Passport copy')
+            ->assertSet('data.content.ui.form_copy.name_label', 'Full name');
+    }
+
+    public function test_missing_settings_copy_falls_back_to_the_full_editable_page_content(): void
+    {
+        $page = app(BachelorLandingPageSettings::class);
+        $page->content = [];
+        $page->save();
+
+        $response = $this->get(route('bachelor-landing-page'));
+
+        $response->assertOk();
+        foreach ([
+            'hero', 'online-degrees-uae', 'partners', 'study-destinations', 'programmes',
+            'catalogue', 'questions', 'benefits', 'audience', 'process',
+            'admission-documents', 'cost-time-advantage', 'fees', 'route-checklist',
+            'counsellor', 'faq', 'cta',
+        ] as $sectionId) {
+            $response->assertSee('id="'.$sectionId.'"', false);
+        }
+
+        $response->assertSee('BBA, Rushford Business School (Switzerland)');
+        $response->assertSee('United Arab Emirates · online study');
+        $response->assertSee('Share your route preference');
+        $response->assertSee('Passport copy');
+        $response->assertSee('Can previous diploma or university study be reviewed?');
+        $response->assertSee('Request programme, awarding body and payment terms in writing.');
     }
 
     public function test_programme_directory_uses_public_bachelor_records_and_reflects_admin_changes(): void

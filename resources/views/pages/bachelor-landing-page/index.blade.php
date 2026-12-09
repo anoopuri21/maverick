@@ -664,7 +664,7 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
 <div class="cursor ring" id="cursorRing"></div>
 
 <div class="preloader" id="preloader">
-  <div class="preloader__word"><span>MAVERICK</span> <span>BUSINESS</span> <span>ACADEMY</span></div>
+  <div class="preloader__word"><span>{{ data_get($pageContent, 'ui.chrome.preloader_brand', 'MAVERICK') }}</span> <span>{{ data_get($pageContent, 'ui.chrome.preloader_line_one', 'BUSINESS') }}</span> <span>{{ data_get($pageContent, 'ui.chrome.preloader_line_two', 'ACADEMY') }}</span></div>
   <div class="preloader__bar"><i></i></div>
 </div>
 
@@ -680,7 +680,7 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
 <nav class="navbar" id="navbar">
   <div class="container">
     <a href="#hero" class="logo hover-target">
-      <img src="{{ asset('assets/images/logo.png') }}" alt="Maverick Business Academy Logo"
+      <img src="{{ asset('assets/images/logo.png') }}" alt="{{ data_get($pageContent, 'ui.chrome.logo_alt', 'Maverick Business Academy Logo') }}"
         class="navbar__logo-img regular-logo" width="1360" height="363" decoding="async" />
   </a>
     <div class="nav-links">
@@ -720,16 +720,16 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
 <footer class="theme-dark">
   <div class="container">
     <div class="footer-grid">
-      <div><div class="logo" style="margin-bottom:16px; color:#fff;">MAVERICK<span>.</span></div><p>{{ data_get($pageContent, 'ui.chrome.footer_description', 'Maverick Business Academy — programme information and admissions guidance for students comparing bachelor’s routes in the UAE and GCC.') }}</p></div>
+      <div><div class="logo" style="margin-bottom:16px; color:#fff;">{{ data_get($pageContent, 'ui.chrome.footer_brand', 'MAVERICK') }}<span>.</span></div><p>{{ data_get($pageContent, 'ui.chrome.footer_description', 'Maverick Business Academy — programme information and admissions guidance for students comparing bachelor’s routes in the UAE and GCC.') }}</p></div>
       <div><h5>{{ data_get($pageContent, 'ui.chrome.footer_programmes', 'Programmes') }}</h5><ul><li><a href="#programmes">{{ data_get($pageContent, 'ui.chrome.footer_bba', 'BBA') }}</a></li><li><a href="#programmes">{{ data_get($pageContent, 'ui.chrome.footer_bsc', 'BSc') }}</a></li><li><a href="#programmes">{{ data_get($pageContent, 'ui.chrome.footer_ba', 'BA Global Business listing') }}</a></li><li><a href="#programmes">{{ data_get($pageContent, 'ui.chrome.footer_topup', 'Top-up route') }}</a></li></ul></div>
       <div><h5>{{ data_get($pageContent, 'ui.chrome.footer_company', 'Company') }}</h5><ul><li><a href="#partners">{{ data_get($pageContent, 'ui.chrome.footer_universities', 'Universities') }}</a></li><li><a href="#fees">{{ data_get($pageContent, 'ui.chrome.footer_fees', 'Fees') }}</a></li><li><a href="#route-checklist">{{ data_get($pageContent, 'ui.chrome.footer_before_apply', 'Before you apply') }}</a></li><li><a href="#faq">{{ data_get($pageContent, 'ui.chrome.footer_faq', 'FAQ') }}</a></li></ul></div>
       <div><h5>{{ data_get($pageContent, 'ui.chrome.footer_contact', 'Contact') }}</h5><ul><li><a href="/contact">{{ data_get($pageContent, 'ui.chrome.footer_contact_options', 'Contact options') }}</a></li><li><a href="/contact">{{ data_get($pageContent, 'ui.chrome.footer_call', 'Request an admissions call') }}</a></li><li><a href="/contact">{{ data_get($pageContent, 'ui.chrome.footer_question', 'Send a programme question') }}</a></li></ul></div>
     </div>
-    <div class="footer-bottom"><span>© <span id="currentYear">2026</span> Maverick Business Academy.</span><span>.</span></div>
+    <div class="footer-bottom"><span>© <span id="currentYear">2026</span> {{ data_get($pageContent, 'ui.chrome.copyright_name', 'Maverick Business Academy') }}.</span><span>.</span></div>
   </div>
 </footer>
 
-<a href="#hero-enquiry" class="wa-float hover-target" aria-label="Open the bachelor programme enquiry form"><svg class="icon"><use href="#i-message"/></svg></a>
+<a href="#hero-enquiry" class="wa-float hover-target" aria-label="{{ data_get($pageContent, 'ui.chrome.floating_form_label', 'Open the bachelor programme enquiry form') }}"><svg class="icon"><use href="#i-message"/></svg></a>
 
 <script>
 const bachelorEnquiryForm = document.getElementById('heroEnquiryForm');
@@ -779,20 +779,20 @@ if (bachelorEnquiryForm) {
   bachelorEnquiryForm.addEventListener('submit', async event => {
     event.preventDefault();
     if (!enquiryFormReady) {
-      setFormStatus('Please wait while the enquiry form is prepared.');
+      setFormStatus(bachelorEnquiryForm.dataset.waitMessage);
       return;
     }
     if (recaptchaEnabled && (!window.grecaptcha || recaptchaWidget === null)) {
-      setFormStatus('The security check could not load. Refresh the page and try again.', 'error');
+      setFormStatus(bachelorEnquiryForm.dataset.captchaLoadError, 'error');
       return;
     }
     if (recaptchaEnabled && !window.grecaptcha.getResponse(recaptchaWidget)) {
-      setFormStatus('Complete the security check before sending your enquiry.', 'error');
+      setFormStatus(bachelorEnquiryForm.dataset.captchaRequired, 'error');
       return;
     }
 
     submitButton.disabled = true;
-    submitButton.querySelector('span').textContent = 'Sending…';
+    submitButton.querySelector('span').textContent = bachelorEnquiryForm.dataset.sendingLabel;
     setFormStatus('');
 
     try {
@@ -812,7 +812,7 @@ if (bachelorEnquiryForm) {
       bachelorEnquiryForm.reset();
       if (recaptchaEnabled) window.grecaptcha.reset(recaptchaWidget);
     } catch (error) {
-      setFormStatus(error.message || 'We could not send your enquiry. Please try again.', 'error');
+      setFormStatus(error.message || bachelorEnquiryForm.dataset.submitError, 'error');
       if (recaptchaEnabled) window.grecaptcha.reset(recaptchaWidget);
     } finally {
       submitButton.disabled = false;

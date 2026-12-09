@@ -6,6 +6,7 @@ use App\Services\BachelorLandingPageContentSanitizer;
 use App\Services\BachelorProgrammeDirectory;
 use App\Settings\BachelorLandingPageSettings;
 use App\Settings\BachelorLandingSeoSettings;
+use App\Support\BachelorLandingPageContentDefaults;
 use Illuminate\View\View;
 
 class BachelorLandingPageController extends Controller
@@ -17,7 +18,10 @@ class BachelorLandingPageController extends Controller
     {
         $settings = safe_settings(BachelorLandingPageSettings::class);
         $pageContent = $sanitizer->sanitizeContent(
-            is_array($settings->content ?? null) ? $settings->content : []
+            BachelorLandingPageContentDefaults::merge(
+                BachelorLandingPageContentDefaults::all(),
+                is_array($settings->content ?? null) ? $settings->content : [],
+            )
         );
         $directoryData = $directory->get();
         $catalogueRows = $directoryData['rows'];
