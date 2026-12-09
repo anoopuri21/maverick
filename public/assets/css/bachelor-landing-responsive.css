@@ -1,0 +1,182 @@
+/*
+ * Bachelor landing responsive system.
+ * Mobile is the baseline; wider layouts are progressively enhanced at 600px,
+ * 900px and 1120px. Loaded after page-specific styles to keep these rules
+ * authoritative across the full page.
+ */
+:root {
+  --container-padding: clamp(16px, 5vw, 28px);
+  --section-padding: clamp(40px, 8vw, 60px);
+  --grid-gap: clamp(16px, 3vw, 24px);
+  --grid-gap-loose: clamp(24px, 5vw, 40px);
+}
+
+html { scroll-padding-top: calc(var(--navbar-height, 72px) + 14px); }
+body { min-width: 320px; }
+main > section { padding-block: var(--section-padding); }
+main .container { width: 100%; min-width: 0; }
+main section, main section * { min-width: 0; }
+main img, main svg, main video { max-width: 100%; }
+
+/* Compact screens: single-column content and comfortable touch targets. */
+.navbar { min-height: 64px; height: auto; }
+.navbar .container { min-height: 64px; gap: 12px; }
+.navbar__logo-img.regular-logo { width: auto; max-width: min(48vw, 190px); height: auto; max-height: 42px; }
+.burger { min-width: 44px; min-height: 44px; align-items: center; justify-content: center; flex: 0 0 44px; }
+.nav-links { display: none; }
+
+#hero .hero__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.study-overview__container { grid-template-columns: minmax(0, 1fr); column-gap: var(--grid-gap); row-gap: 30px; align-items: start; }
+.study-overview__intro, .degree-model-wrap { grid-column: 1 / -1; }
+.study-overview__guide ul { grid-template-columns: minmax(0, 1fr); }
+.degree-model { min-height: 330px; }
+.degree-model__node { width: 56px; height: 56px; font-size: 8px; }
+.bachelor-destinations__grid,
+.bachelor-value__grid,
+.bachelor-documents__grid { grid-template-columns: minmax(0, 1fr); }
+#questions .questions-grid { grid-template-columns: minmax(0, 1fr); }
+#hero .hero-copy-frame, #hero .hero-enquiry { width: 100%; max-width: none; min-width: 0; }
+#hero .hero h1 { max-width: 16ch; font-size: clamp(2.1rem, 9.8vw, 3.1rem); line-height: 1.05; }
+#hero .hero__sub { max-width: 58ch; font-size: clamp(.95rem, 4vw, 1.05rem); }
+#hero .hero__points { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+#hero .hero__actions { gap: 10px; }
+#hero .hero__actions .btn { min-height: 46px; white-space: normal; }
+.btn, .filter-btn, .route-toggle { min-height: 44px; }
+.route-toggle { width: 44px; height: 44px; }
+#partners .partner-university-card .tag { display: inline-flex; align-items: center; min-height: 44px; }
+#hero .orbit-wrap { width: min(100%, 390px); margin-inline: auto; }
+#hero .cert-float { max-width: min(220px, 70vw); }
+#hero .hero-enquiry { padding: clamp(18px, 5vw, 24px); border-radius: 18px; }
+#hero .hero-enquiry .field input,
+#hero .hero-enquiry .field select { min-height: 46px; font-size: 16px; }
+#hero .hero-form-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+#hero .hero-form-submit { width: 100%; min-height: 48px; }
+
+.routes-grid,
+.checker-grid,
+.questions-grid,
+.benefits-grid,
+.benefits-list,
+.pf-grid,
+.audience-grid,
+.fees-grid,
+.roles-grid,
+.counsellor-grid,
+.reassure-grid,
+.footer-grid,
+.study-route-cards { grid-template-columns: minmax(0, 1fr); }
+.route-card { padding: clamp(18px, 5vw, 24px); }
+.route-card__top { gap: 10px; }
+.route-toggle { width: 40px; height: 40px; }
+.route-flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; padding: 18px 12px; }
+.flow-node { min-width: 0; }
+.route-callout { grid-template-columns: minmax(0, 1fr); padding: 22px; gap: 16px; text-align: left; }
+.route-callout .date-badge { justify-self: start; }
+
+#partners .partners-university-grid,
+#catalogue .catalogue-shell { grid-template-columns: minmax(0, 1fr); }
+#partners .partner-university-card { min-height: 0; }
+#partners .partner-university-card__logo { min-height: 100px; }
+
+#catalogue .catalogue-heading { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+#catalogue .catalogue-heading__copy { min-width: 0; }
+#catalogue .catalogue-heading__index { justify-self: start; min-width: 0; }
+#catalogue .catalogue-sidebar,
+#catalogue .catalogue-results { min-width: 0; padding: clamp(14px, 4vw, 20px); }
+#catalogue .filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+#catalogue .filter-btn { min-width: 0; min-height: 44px; justify-content: space-between; text-align: left; }
+#catalogue .table-wrap { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+#catalogue table { min-width: 590px; }
+
+.counsellor-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+.counsellor-actions { gap: 10px; }
+.counsellor-actions .btn,
+#faq .btn,
+.footer-grid a { min-height: 44px; }
+.reassure-grid { grid-template-columns: minmax(0, 1fr); }
+.footer-grid { gap: 24px; }
+.footer-bottom { align-items: flex-start; flex-direction: column; }
+
+/* Small tablets: use two-column cards where the content remains readable. */
+@media (min-width: 600px) {
+  :root { --container-padding: clamp(22px, 4vw, 36px); --section-padding: clamp(48px, 7vw, 68px); }
+  .degree-model { min-height: 380px; }
+  .degree-model__node { width: 62px; height: 62px; font-size: 9px; }
+  #hero .hero__points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #hero .hero-form-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .routes-grid,
+  .checker-grid,
+  .bachelor-destinations__grid,
+  .bachelor-value__grid,
+  .bachelor-documents__grid,
+  .benefits-grid,
+  .pf-grid,
+  .audience-grid,
+  .roles-grid,
+  .reassure-grid,
+  .footer-grid,
+  .study-route-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .benefits-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .route-flow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #partners .partners-university-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #catalogue .catalogue-heading { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  #catalogue .catalogue-heading__index { justify-self: end; }
+  #catalogue .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .counsellor-grid { grid-template-columns: minmax(0, 1fr); }
+  .reassure-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Tablets and compact laptops. */
+@media (min-width: 900px) {
+  :root { --container-padding: clamp(32px, 4.4vw, 64px); --section-padding: clamp(56px, 6vw, 76px); }
+  .study-overview__guide ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .degree-model { min-height: 410px; }
+  .degree-model__node { width: 66px; height: 66px; font-size: 9px; }
+  #hero .hero__grid { grid-template-columns: minmax(0, 1fr) minmax(320px, .9fr); gap: clamp(28px, 4vw, 56px); }
+  #hero .hero h1 { font-size: clamp(2.6rem, 5vw, 4.3rem); }
+  #hero .hero__points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .questions-grid,
+  .counsellor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #questions .questions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fees-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #partners .partners-university-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #catalogue .catalogue-shell { grid-template-columns: minmax(190px, .34fr) minmax(0, 1fr); }
+  #catalogue .filters { grid-template-columns: minmax(0, 1fr); }
+  .reassure-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .footer-grid { grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr)); }
+}
+
+/* Wide desktop enhancements. */
+@media (min-width: 1120px) {
+  :root { --container-padding: clamp(48px, 5vw, 80px); --section-padding: clamp(60px, 5vw, 78px); }
+  .study-overview__container { grid-template-columns: repeat(12, minmax(0, 1fr)); row-gap: 54px; align-items: center; }
+  .study-overview__intro { grid-column: span 7; }
+  .degree-model-wrap { grid-column: span 5; }
+  .degree-model { min-height: 440px; }
+  .degree-model__node { width: 70px; height: 70px; font-size: 10px; }
+  #hero .hero__grid { grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr); gap: clamp(48px, 6vw, 92px); }
+  #hero .hero__points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .checker-grid,
+  .bachelor-destinations__grid,
+  .bachelor-value__grid,
+  .bachelor-documents__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .benefits-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .audience-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .roles-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .study-route-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #partners .partners-university-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #catalogue .filters { grid-template-columns: minmax(0, 1fr); }
+  .footer-grid { grid-template-columns: 2fr repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1200px) {
+  .navbar .container { min-height: 80px; }
+  .nav-links { display: flex; }
+  .burger { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

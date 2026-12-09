@@ -87,6 +87,7 @@ class BachelorLandingPageTest extends TestCase
         $response->assertSee('assets/js/bachelor-landing-motion.js', false);
         $response->assertSee('assets/css/main.css', false);
         $response->assertSee('assets/css/voices-testimonials.css', false);
+        $response->assertSee('assets/css/bachelor-landing-responsive.css', false);
         $response->assertSee('assets/js/voices-testimonials.js', false);
         $response->assertSee('id="accreditations"', false);
         $response->assertSee('data-bachelor-logo-slider', false);

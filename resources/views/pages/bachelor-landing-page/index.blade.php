@@ -631,6 +631,7 @@ footer { padding-block: var(--section-padding) 28px; }
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-cover.css') }}">
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-surreal.css') }}">
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-cards-3d.css') }}">
+<link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-responsive.css') }}">
 </head>
 <body>
 
