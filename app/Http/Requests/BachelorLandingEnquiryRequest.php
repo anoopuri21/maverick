@@ -21,8 +21,9 @@ class BachelorLandingEnquiryRequest extends FormRequest
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:150',
             'phone' => 'required|string|max:30',
-            'programme' => [
-                'required',
+            'country' => 'nullable|string|max:100',
+            'program' => [
+                'nullable',
                 'string',
                 Rule::in([
                     'BBA (Rushford)',
@@ -32,30 +33,10 @@ class BachelorLandingEnquiryRequest extends FormRequest
                     'Help me choose',
                 ]),
             ],
-            'country' => [
-                'required',
-                'string',
-                Rule::in([
-                    'United Arab Emirates',
-                    'Saudi Arabia',
-                    'Qatar',
-                    'Oman',
-                    'Kuwait',
-                    'Bahrain',
-                    'Other / outside the GCC',
-                ]),
-            ],
-            'qualification' => [
+            'start_timeline' => [
                 'nullable',
                 'string',
-                Rule::in([
-                    'High school / secondary',
-                    'Diploma',
-                    'HND',
-                    'Bachelor’s degree',
-                    'University credits',
-                    'Other',
-                ]),
+                Rule::in(['1-3-months', '3-6-months', 'more-than-6-months', 'not-decided']),
             ],
             'website' => 'nullable|string|max:100',
             'g-recaptcha-response' => 'nullable|string|max:5000',

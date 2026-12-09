@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bachelor’s Degrees in UAE &amp; GCC | Maverick Business Academy</title>
 <meta name="description" content="Compare UAE and GCC bachelor’s routes: Rushford’s online BBA, GAU’s North Cyprus BSc options, entry guidance, documents and fee details.">
-<link rel="canonical" href="https://mbalondon.org.uk/assets/bachelor-landing-page.html">
-<meta property="og:url" content="https://mbalondon.org.uk/assets/bachelor-landing-page.html">
+<link rel="canonical" href="{{ route('bachelor-landing-page') }}">
+<meta property="og:url" content="{{ route('bachelor-landing-page') }}">
 <meta property="og:image" content="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&amp;q=80&amp;auto=format&amp;fit=crop">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Maverick Business Academy">
@@ -22,7 +22,7 @@
   "@type": "WebPage",
   "name": "Bachelor’s Degrees in UAE & GCC | Maverick Business Academy",
   "description": "Compare UAE and GCC bachelor’s routes: Rushford’s online BBA, GAU’s North Cyprus BSc options, entry guidance, documents and fee details.",
-  "url": "https://mbalondon.org.uk/assets/bachelor-landing-page.html",
+  "url": "{{ route('bachelor-landing-page') }}",
   "inLanguage": "en"
 }
 </script>
@@ -31,18 +31,18 @@
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
-    {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mbalondon.org.uk/"},
-    {"@type": "ListItem", "position": 2, "name": "Bachelor’s Degrees UAE & GCC", "item": "https://mbalondon.org.uk/assets/bachelor-landing-page.html"}
+    {"@type": "ListItem", "position": 1, "name": "Home", "item": "{{ route('home') }}"},
+    {"@type": "ListItem", "position": 2, "name": "Bachelor’s Degrees UAE & GCC", "item": "{{ route('bachelor-landing-page') }}"}
   ]
 }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/bachelor-landing-motion.css?v=2">
-<link rel="stylesheet" href="css/bachelor-landing-hero-form.css?v=enquiry-form-20261207">
-<link rel="stylesheet" href="css/bachelor-landing-sections.css?v=questions-fusion-20261207">
-<script src="js/bachelor-landing-motion.js?v=2" defer></script>
+<link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-motion.css') }}">
+<link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-hero-form.css') }}">
+<link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-sections.css') }}">
+<script src="{{ cached_asset('assets/js/bachelor-landing-motion.js') }}" defer></script>
 
 <style>
 :root {
@@ -623,9 +623,9 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
 }
 
 </style>
-<link rel="stylesheet" href="css/bachelor-landing-cover.css?v=guide-3d-20261207">
-<link rel="stylesheet" href="css/bachelor-landing-surreal.css?v=surreal-20261207">
-<link rel="stylesheet" href="css/bachelor-landing-cards-3d.css?v=cards-3d-20261207">
+<link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-cover.css') }}">
+<link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-surreal.css') }}">
+<link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-cards-3d.css') }}">
 </head>
 <body>
 
@@ -683,7 +683,7 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
 <nav class="navbar" id="navbar">
   <div class="container">
     <a href="#hero" class="logo hover-target">
-      <img src="images/logo.png?v=logo-20261207" alt="Maverick Business Academy Logo"
+      <img src="{{ asset('assets/images/logo.png') }}" alt="Maverick Business Academy Logo"
         class="navbar__logo-img regular-logo" width="1360" height="363" decoding="async" />
   </a>
     <div class="nav-links">
@@ -701,523 +701,23 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
 </nav>
 
 <main>
-
-<!-- ============ HERO ============ -->
-<section id="hero">
-  <div class="hero-bg">
-    <!-- <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1600&q=80&auto=format&fit=crop" alt="Dubai skyline" /> -->
-    <img src="https://plus.unsplash.com/premium_photo-1682075199514-0cf57960bfa5?q=80&w=1057&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Dubai skyline" />
-  </div>
-  <div class="hero">
-    <div class="hero-surreal" aria-hidden="true">
-      <div class="hero-surreal__halo"></div>
-      <div class="hero-surreal__orbit hero-surreal__orbit--wide"></div>
-      <div class="hero-surreal__orbit hero-surreal__orbit--tilt"></div>
-      <div class="hero-surreal__eclipse"></div>
-      <div class="hero-surreal__folio">
-        <div class="hero-surreal__seal"><svg class="icon"><use href="#i-cert"/></svg></div>
-        <span class="hero-surreal__folio-title">BACHELOR'S</span>
-        <span class="hero-surreal__folio-rule"></span>
-        <span class="hero-surreal__folio-foot">UAE <i></i> GCC <i></i> ONLINE</span>
-      </div>
-      <span class="hero-surreal__spark hero-surreal__spark--one"></span>
-      <span class="hero-surreal__spark hero-surreal__spark--two"></span>
-    </div>
-    <div class="container hero__grid">
-      <div class="hero-copy-frame">
-        <div class="mask"><h1 class="mask__inner">Bachelor’s degree routes for students in the UAE and GCC</h1></div>
-        <p class="hero__sub">Explore Rushford’s online BBA and selected BSc programmes listed by Girne American University. Compare subject areas, study arrangements and entry information, then speak with admissions about the details that matter to you.</p>
-        <ul class="hero__points" aria-label="What you can compare">
-          <li><span class="hero-point-icon"><svg class="icon"><use href="#i-laptop"/></svg></span><span>Online BBA with live lectures</span></li>
-          <li><span class="hero-point-icon"><svg class="icon"><use href="#i-book"/></svg></span><span>Five GAU BSc titles to explore</span></li>
-          <li><span class="hero-point-icon"><svg class="icon"><use href="#i-calendar"/></svg></span><span>Programme-specific entry and study details</span></li>
-          <li><span class="hero-point-icon"><svg class="icon"><use href="#i-file-check"/></svg></span><span>Current fees and application documents</span></li>
-        </ul>
-        <div class="hero__actions">
-          <a href="#hero-enquiry" class="btn btn-primary hover-target">Ask about a programme</a>
-          <a href="#programmes" class="btn btn-outline hover-target" style="border-color:rgba(255,255,255,0.3); color:#fff;">Compare programmes</a>
-        </div>
-      </div>
-
-      <div class="hero-enquiry form-panel card-3d" id="hero-enquiry">
-        <span class="hero-form-kicker">Talk with admissions</span>
-        <h2>Get guidance on your bachelor’s options</h2>
-        <p class="small">Tell us what you’re looking for. An admissions adviser can help you identify the right questions about programme details, entry and fees.</p>
-        <form id="heroEnquiryForm" action="/bachelor-enquiry" method="post">
-          <div class="field"><label for="heroName">Full name</label><input id="heroName" name="name" type="text" autocomplete="name" placeholder="Your name" maxlength="100" required></div>
-          <div class="hero-form-row">
-            <div class="field"><label for="heroPhone">Phone or WhatsApp</label><input id="heroPhone" name="phone" type="tel" autocomplete="tel" placeholder="+971…" maxlength="30" required></div>
-            <div class="field"><label for="heroEmail">Email</label><input id="heroEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="150" required></div>
-          </div>
-          <div class="hero-form-row">
-            <div class="field"><label for="heroProgramme">Programme of interest</label><select id="heroProgramme" name="programme" required><option value="">Choose a programme</option><option>BBA (Rushford)</option><option>BSc (GAU)</option><option>BA Global Business (UWS listing)</option><option>Top-up route</option><option>Help me choose</option></select></div>
-            <div class="field"><label for="heroCountry">Country</label><select id="heroCountry" name="country" required><option value="">Choose a country</option><option>United Arab Emirates</option><option>Saudi Arabia</option><option>Qatar</option><option>Oman</option><option>Kuwait</option><option>Bahrain</option><option>Other / outside the GCC</option></select></div>
-          </div>
-          <div class="field"><label for="heroQualification">Highest qualification <span>(optional)</span></label><select id="heroQualification" name="qualification"><option value="">Choose an option</option><option>High school / secondary</option><option>Diploma</option><option>HND</option><option>Bachelor’s degree</option><option>University credits</option><option>Other</option></select></div>
-          <div class="hero-captcha" id="heroCaptcha"></div>
-          <div class="form-honeypot" aria-hidden="true"><label for="heroWebsite">Leave this field empty</label><input id="heroWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-          <button type="submit" class="btn btn-primary hero-form-submit"><span>Send my enquiry</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-          <p class="hero-form-privacy">We’ll use your details to respond to this enquiry. Read our <a href="/privacy-policy">Privacy Policy</a>.</p>
-          <p class="hero-form-status" id="heroFormStatus" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ ONLINE BACHELOR'S ROUTES: SEO OVERVIEW ============ -->
-<section class="study-overview theme-light" id="online-degrees-uae" aria-labelledby="study-overview-title">
-  <div class="bg-decor"><div class="ring-decor" style="width:420px;height:420px;right:-180px;top:10%;color:var(--color-mba-blue);"></div></div>
-  <div class="container study-overview__container">
-    <div class="study-overview__intro">
-      <span class="eyebrow reveal">Explore your options</span>
-      <div class="mask"><h2 class="section-title mask__inner" id="study-overview-title">Bachelor’s degree options for UAE and GCC students</h2></div>
-      <p class="section-lede reveal">Explore an online BBA from Rushford alongside selected BSc programmes listed by Girne American University (GAU) in North Cyprus. Compare subject options, study arrangements and entry information, then confirm the current details for your preferred programme directly with its awarding institution.</p>
-      <p class="study-overview__copy reveal">Your best-fit route depends on your academic background, interests and plans. A UWS partner listing also names BA Global Business (Level 9), while applicants with previous study can ask about top-up eligibility. Confirm the award, delivery arrangements and entry decision with the relevant institution before applying.</p>
-    </div>
-
-    <div class="degree-model-wrap reveal--scale">
-      <div class="degree-model" role="img" aria-label="Three-dimensional illustration of a university degree credential connected to study destinations across the Gulf">
-        <div class="degree-model__orbit degree-model__orbit--one"></div>
-        <div class="degree-model__orbit degree-model__orbit--two"></div>
-        <div class="degree-model__credential">
-          <div class="degree-model__seal"><svg class="icon"><use href="#i-cap"/></svg></div>
-          <span class="degree-model__overline">A degree journey, made clear</span>
-          <strong>YOUR<br>DEGREE</strong>
-          <span class="degree-model__rule"></span>
-          <span class="degree-model__issuer">Compare the awarding institution<br><b>Check programme-specific details</b></span>
-        </div>
-        <span class="degree-model__node degree-model__node--dubai">Dubai</span>
-        <span class="degree-model__node degree-model__node--riyadh">Riyadh</span>
-        <span class="degree-model__node degree-model__node--doha">Doha</span>
-        <span class="degree-model__node degree-model__node--muscat">Muscat</span>
-        <span class="degree-model__spark degree-model__spark--one"></span>
-        <span class="degree-model__spark degree-model__spark--two"></span>
-      </div>
-      <p class="degree-model-caption"><span></span> Explore bachelor’s routes available to students in the UAE and GCC.</p>
-    </div>
-
-    <div class="study-overview__guide reveal" aria-labelledby="study-guide-title">
-      <div class="study-overview__guide-heading">
-        <span class="study-overview__guide-kicker">Your degree checklist</span>
-        <h3 id="study-guide-title">What to compare before choosing a bachelor’s programme</h3>
-        <p>Use these four questions to assess which route best fits your goals, schedule and academic background.</p>
-      </div>
-      <ul>
-        <li><span>01</span><p><strong>Award and university:</strong> confirm the awarding institution and exact degree title.</p></li>
-        <li><span>02</span><p><strong>Study format:</strong> ask about live classes, weekly workload, assessments and student support.</p></li>
-        <li><span>03</span><p><strong>Entry route:</strong> have diplomas, HNDs or previous credits checked against the university's requirements.</p></li>
-        <li><span>04</span><p><strong>Total cost:</strong> request the full fee and instalment plan in writing before you enrol.</p></li>
-      </ul>
-    </div>
-
-    <div class="study-overview__cta reveal">
-      <a class="btn btn-primary hover-target" href="#programmes">Compare degree routes <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      <a class="study-overview__text-link" href="#route-checklist">Review route details</a>
-    </div>
-
-    <div class="study-route-cards">
-      <article class="study-route-card reveal card-3d">
-        <span class="study-route-card__number">01</span>
-        <div class="icon-badge"><svg class="icon"><use href="#i-briefcase"/></svg></div>
-        <h3>Online BBA in the UAE</h3>
-        <p>Explore Rushford Business School’s online BBA, delivered with live lectures and listed at 20–24 months. Ask Rushford or admissions to confirm the current specialisation choices, programme length and entry requirements for your intake.</p>
-        <a href="#programmes">View the BBA route <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="study-route-card reveal card-3d">
-        <span class="study-route-card__number">02</span>
-        <div class="icon-badge"><svg class="icon"><use href="#i-book"/></svg></div>
-        <h3>GAU BSc programmes</h3>
-        <p>Review the GAU BSc titles in the catalogue. Business &amp; Economics faculty programmes require classroom attendance; confirm location, duration, entry and intake availability for your chosen degree with GAU.</p>
-        <a href="#catalogue">Browse the programme catalogue <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="study-route-card reveal card-3d">
-        <span class="study-route-card__number">03</span>
-        <div class="icon-badge"><svg class="icon"><use href="#i-layers"/></svg></div>
-        <h3>Additional award and top-up enquiries</h3>
-        <p>A UWS partner listing names BA Global Business (Level 9), but does not establish it as a BA (Hons) route or confirm current delivery details. Ask UWS to verify the exact award and arrangement. Diploma, HND and university-credit holders can also request an individual top-up review.</p>
-        <a href="#programmes">Check routes and entry points <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-    </div>
-
-    <div class="study-overview__footer reveal">
-      <svg class="icon"><use href="#i-shield"/></svg>
-      <p><strong>Comparing a bachelor’s route in the UAE or GCC?</strong> Check the awarding institution, exact programme, study format, entry requirements, full fee and refund terms in writing before you decide.</p>
-      <a href="#route-checklist">Review route details <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-    </div>
-  </div>
-</section>
-
-<!-- ============ PARTNERS (LIGHT) ============ -->
-<section class="theme-light" id="partners">
-  <div class="bg-decor"><div class="dot-grid" style="width:300px;height:300px;top:-50px;right:-50px;color:var(--color-mba-blue);"></div></div>
-  <div class="container">
-    <span class="eyebrow reveal">Named study routes</span>
-    <div class="mask"><h2 class="section-title mask__inner">Universities and programme providers</h2></div>
-    <p class="section-lede reveal">These institutions are associated with the routes featured here. Before applying, confirm the awarding body, exact qualification and current delivery arrangements for your chosen programme.</p>
-    <div class="accred-grid">
-      <article class="accred-card reveal card-3d"><div class="icon-badge"><svg class="icon"><use href="#i-briefcase"/></svg></div><h3>Rushford Business School</h3><p>Online BBA route. Review its study format, specialisations and entry details in the programme section.</p><a class="tag" href="#programmes">Review the BBA route</a></article>
-      <article class="accred-card reveal card-3d"><div class="icon-badge"><svg class="icon"><use href="#i-book"/></svg></div><h3>Girne American University</h3><p>BSc titles listed by GAU in North Cyprus. Confirm each programme’s delivery, duration, attendance and entry details with the university.</p><a class="tag" href="#programmes">Review the BSc route</a></article>
-      <article class="accred-card reveal card-3d"><div class="icon-badge"><svg class="icon"><use href="#i-award"/></svg></div><h3>University of the West of Scotland</h3><p>A partner listing names BA Global Business (Level 9). It does not confirm this as a BA (Hons) award or establish the current delivery arrangement. Verify the exact qualification with UWS before applying.</p><a class="tag" href="#programmes">Review the award note</a></article>
-      <article class="accred-card reveal card-3d"><div class="icon-badge"><svg class="icon"><use href="#i-layers"/></svg></div><h3>Diploma and top-up pathways</h3><p>Previous diploma, HND and university-credit holders can ask for an individual document and entry review before applying.</p><a class="tag" href="#admission-documents">See document checklist</a></article>
-    </div>
-  </div>
-</section>
-
-<!-- ============ STUDY DESTINATIONS ============ -->
-<section class="theme-light bachelor-destinations" id="study-destinations" aria-labelledby="destinations-title">
-  <div class="bg-decor"><div class="ring-decor" style="width:360px;height:360px;right:-150px;top:8%;color:var(--color-mba-blue);"></div></div>
-  <div class="container">
-    <span class="eyebrow reveal">Study destinations</span>
-    <div class="mask"><h2 class="section-title mask__inner" id="destinations-title">Study location and delivery</h2></div>
-    <p class="section-lede reveal">Study arrangements differ by institution and programme. Use these summaries as a starting point and confirm the details for your chosen route before applying.</p>
-    <div class="bachelor-destinations__grid">
-      <article class="bachelor-destination-card reveal card-3d">
-        <span class="bachelor-destination-card__code" aria-hidden="true">AE</span>
-        <h3>United Arab Emirates · online study</h3>
-        <ul><li>The Rushford BBA route is online and can be studied from the UAE/GCC.</li><li>Live lectures.</li><li>Ask admissions about the available support channels.</li></ul>
-        <p class="bachelor-destination-card__note">The GAU BSc is not delivered in the UAE.</p>
-      </article>
-      <article class="bachelor-destination-card reveal card-3d">
-        <span class="bachelor-destination-card__code" aria-hidden="true">CY</span>
-        <h3>North Cyprus · GAU</h3>
-        <ul><li>GAU is based in North Cyprus; confirm the study location for your chosen programme.</li><li>Business &amp; Economics faculty rules require classroom attendance.</li><li>Plan travel and visa requirements directly with the university and relevant authorities.</li><li>Request an individual entry decision and current study plan.</li></ul>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ============ PROGRAMME OVERVIEW (LIGHT) ============ -->
-<section class="theme-light" id="programmes">
-  <div class="bg-decor"><div class="blob" style="width:400px;height:400px;top:10%;left:-10%;background:var(--color-mba-blue);"></div></div>
-  <div class="container">
-    <span class="eyebrow reveal">Programme options</span>
-    <div class="mask"><h2 class="section-title mask__inner">Compare bachelor’s and top-up options</h2></div>
-    <p class="section-lede reveal">Start with the Rushford BBA and GAU BSc options, then explore the additional BA listing and top-up enquiries. Programme availability, entry criteria and delivery arrangements vary, so confirm the current specification with the awarding institution.</p>
-
-    <div class="route-flow reveal card-3d" aria-label="Separate programme and enquiry options">
-      <div class="flow-node card-3d"><div class="icon-badge"><svg class="icon"><use href="#i-briefcase"/></svg></div><span>Online BBA</span></div>
-      <div class="flow-node card-3d"><div class="icon-badge"><svg class="icon"><use href="#i-book"/></svg></div><span>GAU BSc</span></div>
-      <div class="flow-node card-3d"><div class="icon-badge"><svg class="icon"><use href="#i-award"/></svg></div><span>BA listing</span></div>
-      <div class="flow-node card-3d"><div class="icon-badge"><svg class="icon"><use href="#i-layers"/></svg></div><span>Top-up enquiry</span></div>
-    </div>
-
-    <div class="routes-grid">
-      <div class="route-card reveal open card-3d">
-        <div class="route-card__top" data-toggle-route>
-          <div><div class="route-icon"><svg class="icon"><use href="#i-briefcase"/></svg></div><h3>BBA, Rushford Business School (Switzerland)</h3><div class="uni">Online with live lectures · listed at 20–24 months</div></div>
-          <div class="route-toggle">+</div>
-        </div>
-        <p class="desc">Study the Rushford BBA online from the UAE, with live lectures. The route is listed at 20–24 months; ask Rushford or admissions to confirm the current duration, specialisation options and entry requirements for your intake.</p>
-        <div class="route-body"><div class="route-tags"><span>Business Administration</span><span>Marketing</span><span>Finance</span><span>Human Resource Management</span><span>Management Information Systems</span><span>Hospitality &amp; Tourism Management</span><span>Project Management</span></div></div>
-      </div>
-
-      <div class="route-card reveal open card-3d">
-        <div class="route-card__top" data-toggle-route>
-          <div><div class="route-icon"><svg class="icon"><use href="#i-book"/></svg></div><h3>BSc, Girne American University (North Cyprus)</h3><div class="uni">GAU programmes · confirm study location and format</div></div>
-          <div class="route-toggle">+</div>
-        </div>
-        <p class="desc">GAU’s BSc options are campus-based in North Cyprus. Programme title, duration, attendance and entry terms depend on the specific degree; request the current programme specification and written entry decision from GAU before planning your application.</p>
-        <div class="route-body"><div class="route-tags"><span>Programme-specific format</span><span>Confirm with GAU</span></div></div>
-      </div>
-
-      <div class="route-card reveal open card-3d">
-        <div class="route-card__top" data-toggle-route>
-          <div><div class="route-icon"><svg class="icon"><use href="#i-award"/></svg></div><h3>BA Global Business (Level 9), UWS listing</h3><div class="uni">Award and delivery details to confirm</div></div>
-          <div class="route-toggle">+</div>
-        </div>
-        <p class="desc">UWS partner information lists BA Global Business (Level 9). The listing does not confirm a BA (Hons) award or current delivery details. Ask UWS for the current programme specification and entry requirements before applying.</p>
-        <div class="route-body"><div class="route-tags"><span>BA Global Business (Level 9) listing</span><span>Not confirmed as BA (Hons)</span></div></div>
-      </div>
-
-      <div class="route-card reveal open card-3d">
-        <div class="route-card__top" data-toggle-route>
-          <div><div class="route-icon"><svg class="icon"><use href="#i-layers"/></svg></div><h3>Top-up routes for eligible prior study</h3><div class="uni">Diploma, HND and university-credit holders</div></div>
-          <div class="route-toggle">+</div>
-        </div>
-        <p class="desc">Applicants with prior diploma, HND or university study can ask about a top-up pathway. Eligibility, credit accepted, qualification title and awarding institution depend on an individual review; request written confirmation before applying.</p>
-        <div class="route-body"><div class="route-tags"><span>Individual document review</span><span>Entry depends on prior study</span></div></div>
-      </div>
-    </div>
-
-    <h3 class="section-title reveal" style="font-size:var(--fs-card-title); margin-top:60px;">Prior study and top-up enquiries</h3>
-    <div class="checker-grid">
-      <div class="checker-card reveal card-3d"><h4>Diploma or HND</h4><p>Share your award certificate, transcript and course details. The relevant institution must confirm whether your qualification fits a listed route.</p></div>
-      <div class="checker-card reveal card-3d"><h4>University credits</h4><p>Provide official transcripts and module information for individual review. Any credit transfer or advanced entry must be confirmed in writing by the awarding institution.</p></div>
-      <div class="checker-card reveal card-3d"><h4>Before you proceed</h4><p>Ask for the exact qualification title, awarding institution, remaining study requirements, fees and refund terms in writing.</p></div>
-    </div>
-
-  </div>
-</section>
-
-<!-- ============ PROGRAMME DIRECTORY ============ -->
-<section class="theme-dark catalogue-section" id="catalogue" aria-labelledby="catalogue-title">
-  <div class="bg-decor" aria-hidden="true">
-    <div class="catalogue-glow catalogue-glow--one"></div>
-    <div class="catalogue-glow catalogue-glow--two"></div>
-    <div class="catalogue-grid-lines"></div>
-  </div>
-  <div class="container">
-    <div class="catalogue-heading">
-      <div class="catalogue-heading__copy">
-        <span class="catalogue-kicker"><span aria-hidden="true"></span> Programme directory</span>
-        <div class="mask"><h2 class="section-title mask__inner" id="catalogue-title">Find your programme by subject</h2></div>
-        <p class="section-lede reveal">Explore Rushford’s listed BBA specialisations and five BSc titles in GAU programme materials. Availability and entry terms may vary by intake. A UWS partner listing also names BA Global Business (Level 9); ask UWS to confirm its award and delivery details.</p>
-      </div>
-      <div class="catalogue-heading__index" aria-label="13 programme listings">
-        <span id="catalogueTotal">13</span>
-        <small>programme<br>listings</small>
-      </div>
-    </div>
-
-    <div class="catalogue-shell">
-      <aside class="catalogue-sidebar" aria-label="Programme subject filters">
-        <div class="catalogue-sidebar__title">
-          <span>Browse subjects</span>
-          <span class="catalogue-sidebar__hint">Select one to filter</span>
-        </div>
-        <div class="filters" role="group" aria-label="Filter programmes by subject">
-          <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true"><span>All subjects</span><span class="filter-count" data-count="all">13</span></button>
-          <button type="button" class="filter-btn" data-filter="Business management" aria-pressed="false"><span>Business management</span><span class="filter-count" data-count="Business management">4</span></button>
-          <button type="button" class="filter-btn" data-filter="Marketing" aria-pressed="false"><span>Marketing</span><span class="filter-count" data-count="Marketing">2</span></button>
-          <button type="button" class="filter-btn" data-filter="Finance & accounting" aria-pressed="false"><span>Finance &amp; accounting</span><span class="filter-count" data-count="Finance & accounting">1</span></button>
-          <button type="button" class="filter-btn" data-filter="Economics" aria-pressed="false"><span>Economics</span><span class="filter-count" data-count="Economics">1</span></button>
-          <button type="button" class="filter-btn" data-filter="Human resources" aria-pressed="false"><span>Human resources</span><span class="filter-count" data-count="Human resources">1</span></button>
-          <button type="button" class="filter-btn" data-filter="IT & information systems" aria-pressed="false"><span>IT &amp; information systems</span><span class="filter-count" data-count="IT & information systems">2</span></button>
-          <button type="button" class="filter-btn" data-filter="Hospitality & tourism" aria-pressed="false"><span>Hospitality &amp; tourism</span><span class="filter-count" data-count="Hospitality & tourism">2</span></button>
-        </div>
-        <p class="catalogue-sidebar__note">Course availability is set by each institution. Confirm the current programme and intake before applying.</p>
-      </aside>
-
-      <div class="catalogue-results">
-        <div class="catalogue-results__top">
-          <div>
-            <span class="catalogue-results__eyebrow">Browse the listings</span>
-            <h3>Programme catalogue</h3>
-          </div>
-          <span class="catalogue-results__count" id="catalogueCount" role="status" aria-live="polite">Showing 13 programmes</span>
-        </div>
-        <div class="table-wrap">
-          <table id="catalogueTable">
-            <thead><tr><th scope="col">Programme</th><th scope="col">Institution</th><th scope="col">Subject area</th></tr></thead>
-            <tbody>
-              <tr data-subject="Business management"><td>BBA Business Administration</td><td>Rushford Business School</td><td>Business management</td></tr>
-              <tr data-subject="Marketing"><td>BBA Marketing</td><td>Rushford Business School</td><td>Marketing</td></tr>
-              <tr data-subject="Finance & accounting"><td>BBA Finance</td><td>Rushford Business School</td><td>Finance &amp; accounting</td></tr>
-              <tr data-subject="Human resources"><td>BBA Human Resource Management</td><td>Rushford Business School</td><td>Human resources</td></tr>
-              <tr data-subject="IT & information systems"><td>BBA Management Information Systems</td><td>Rushford Business School</td><td>IT &amp; information systems</td></tr>
-              <tr data-subject="Hospitality & tourism"><td>BBA Hospitality &amp; Tourism Management</td><td>Rushford Business School</td><td>Hospitality &amp; tourism</td></tr>
-              <tr data-subject="Business management"><td>BBA Project Management</td><td>Rushford Business School</td><td>Business management</td></tr>
-              <tr data-subject="Business management"><td>BSc International Business Management</td><td>Girne American University</td><td>International business</td></tr>
-              <tr data-subject="Marketing"><td>BSc Marketing</td><td>Girne American University</td><td>Marketing</td></tr>
-              <tr data-subject="Economics"><td>BSc Economics</td><td>Girne American University</td><td>Economics</td></tr>
-              <tr data-subject="IT & information systems"><td>BSc Management Information Systems</td><td>Girne American University</td><td>Information systems</td></tr>
-              <tr data-subject="Hospitality & tourism"><td>BSc Tourism and Hospitality Management</td><td>Girne American University</td><td>Hospitality &amp; tourism</td></tr>
-              <tr data-subject="Business management"><td>BA Global Business (Level 9) — exact route to confirm</td><td>University of the West of Scotland</td><td>Business management</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="catalogue-results__footnote"><span aria-hidden="true">i</span>Programme titles are listed for comparison; confirm current availability, award details and entry requirements with the institution.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ ROUTE QUESTIONS (LIGHT) ============ -->
-<section class="theme-light" id="questions">
-  <div class="bg-decor"><div class="blob" style="width:350px;height:350px;bottom:0;right:0;background:var(--color-mba-red);opacity:0.12;"></div></div>
-  <div class="container">
-    <span class="eyebrow reveal">Before you choose</span>
-    <div class="mask"><h2 class="section-title mask__inner">Questions about the bachelor’s routes</h2></div>
-    <div class="questions-grid bachelor-questions__grid">
-      <div class="qa-item reveal card-3d"><div class="icon-badge"><svg class="icon"><use href="#i-laptop"/></svg></div><div><h3>What is the difference between the two routes?</h3><p>Rushford describes its BBA as online with live lectures. GAU’s Business &amp; Economics faculty requires classroom attendance; confirm the format and timetable for your selected degree with the university.</p></div></div>
-      <div class="qa-item reveal card-3d"><div class="icon-badge"><svg class="icon"><use href="#i-calendar"/></svg></div><div><h3>How long are the listed routes?</h3><p>Rushford lists its online BBA at 20–24 months. GAU duration varies by degree; request the current programme specification and intake schedule directly from the university.</p></div></div>
-      <div class="qa-item reveal card-3d"><div class="icon-badge"><svg class="icon"><use href="#i-file-check"/></svg></div><div><h3>What entry information is listed?</h3><p>Entry requirements are set by each awarding institution and may vary by programme. Request a written assessment of your qualifications and English-language evidence for your selected route.</p></div></div>
-      <div class="qa-item reveal card-3d"><div class="icon-badge"><svg class="icon"><use href="#i-doc-stack"/></svg></div><div><h3>Which documents should I prepare?</h3><p>Start with the personal and academic documents in the checklist. Campus or visa-stage documents may also apply to the GAU route.</p><a href="#admission-documents">View the documents checklist</a></div></div>
-      <div class="qa-item reveal card-3d"><div class="icon-badge"><svg class="icon"><use href="#i-coins"/></svg></div><div><h3>How do I compare fees?</h3><p>Request a current itemised quote for your route and intake. Check which charges, instalments and refund terms are included.</p><a href="#fees">Review fee guidance</a></div></div>
-      <div class="qa-item reveal card-3d"><div class="icon-badge"><svg class="icon"><use href="#i-message"/></svg></div><div><h3>Can I ask admissions to check my previous study?</h3><p>Yes. Share your transcript and qualification documents so the relevant team can review them against the route’s entry requirements. Any decision should be confirmed in writing.</p></div></div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ BENEFITS (DARK) ============ -->
-<section class="theme-dark" id="benefits">
-  <div class="bg-decor"><div class="blob" style="width:400px;height:400px;top:-10%;left:-5%;background:var(--color-mba-blue);"></div><div class="dot-grid" style="width:100%;height:100%;color:#fff;"></div></div>
-  <div class="container">
-    <span class="eyebrow reveal">Compare what matters</span>
-    <div class="mask"><h2 class="section-title mask__inner">Choose a programme that fits your plans</h2></div>
-    <p class="section-lede reveal">Compare study format, duration and entry requirements alongside fees, location and your other commitments.</p>
-    <div class="benefits-grid bachelor-benefits__grid">
-      <article class="stat-card reveal card-3d"><div class="icon-badge"><svg class="icon"><use href="#i-laptop"/></svg></div><h3>Study format</h3><p>Rushford describes its BBA as online with live lectures. GAU Business &amp; Economics faculty rules require classroom attendance; confirm the study location and attendance terms for your selected programme with the university.</p></article>
-      <article class="stat-card reveal card-3d"><div class="icon-badge"><svg class="icon"><use href="#i-calendar"/></svg></div><h3>Time commitment</h3><p>Review the stated route durations side by side, then ask admissions how the programme schedule and assessment pattern apply to your intake.</p><a class="btn btn-outline hover-target" href="#cost-time-advantage">Compare durations</a></article>
-      <article class="stat-card reveal card-3d"><div class="icon-badge"><svg class="icon"><use href="#i-file-check"/></svg></div><h3>Application clarity</h3><p>Get route-specific entry decisions, document requirements, fee details and refund terms in writing before you decide.</p><a class="btn btn-outline hover-target" href="#admission-documents">Review the checklist</a></article>
-    </div>
-    <div class="route-callout reveal card-3d">
-      <div class="date-badge" style="background:var(--color-mba-blue);"><svg class="icon"><use href="#i-check"/></svg></div>
-      <p><strong>Compare like with like.</strong> Check the exact award, study schedule, entry requirements and full fee for your chosen programme and intake.</p>
-      <a class="btn btn-outline hover-target" href="#route-checklist">See what to confirm</a>
-    </div>
-  </div>
-</section>
-
-<!-- ============ WHO IT'S FOR (LIGHT) ============ -->
-<section class="theme-light" id="audience">
-  <div class="container">
-    <span class="eyebrow reveal">Find a route that suits you</span>
-    <div class="mask"><h2 class="section-title mask__inner">Options for different study goals</h2></div>
-    <div class="audience-grid">
-      <article class="audience-card reveal card-3d"><div class="audience-img"><img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&q=80&auto=format&fit=crop" alt="Students discussing study options"></div><div class="audience-body"><h3>School leavers and families</h3><p>Compare Rushford’s online BBA with GAU’s BSc titles. Ask about entry criteria, study location and documents for the programme you are considering.</p><a href="#programmes" class="btn btn-outline hover-target">Compare the routes</a></div></article>
-      <article class="audience-card reveal card-3d"><div class="audience-img"><img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=600&q=80&auto=format&fit=crop" alt="Working professional reviewing study information"></div><div class="audience-body"><h3>Working professionals</h3><p>Compare the Rushford BBA’s online lectures with classroom attendance for GAU Business &amp; Economics programmes. Check the weekly schedule and location against your work commitments.</p><a href="#programmes" class="btn btn-outline hover-target">Review study formats</a></div></article>
-      <article class="audience-card reveal card-3d"><div class="audience-img"><img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=600&q=80&auto=format&fit=crop" alt="Applicant reviewing academic documents"></div><div class="audience-body"><h3>Diploma, HND and credit holders</h3><p>Share your previous award and transcripts for an individual entry review. Ask which documents are needed and wait for the outcome in writing.</p><a href="#admission-documents" class="btn btn-outline hover-target">View the document checklist</a></div></article>
-    </div>
-  </div>
-</section>
-
-<!-- ============ ENROLMENT PROCESS (LIGHT) ============ -->
-<section class="theme-light" id="process" style="background:var(--color-white);">
-  <div class="container">
-    <span class="eyebrow reveal">Application steps</span>
-    <div class="mask"><h2 class="section-title mask__inner">How to compare and apply</h2></div>
-    <div class="stepper">
-      <div class="step reveal"><div class="step-num"><svg class="icon"><use href="#i-message"/></svg></div><div class="step-content card-3d"><h3>Share your route preference</h3><p>Tell admissions which programme you are considering, where you plan to study and what you have previously completed.</p></div></div>
-      <div class="step reveal"><div class="step-num"><svg class="icon"><use href="#i-file-check"/></svg></div><div class="step-content card-3d"><h3>Provide the relevant documents</h3><p>Use the checklist below as a starting point. The final document list depends on your track and is confirmed in your written offer.</p></div></div>
-      <div class="step reveal"><div class="step-num"><svg class="icon"><use href="#i-coins"/></svg></div><div class="step-content card-3d"><h3>Review the written plan</h3><p>Check the programme, awarding institution, delivery format, entry decision, fees, instalments and refund terms before you decide.</p></div></div>
-      <div class="step reveal"><div class="step-num"><svg class="icon"><use href="#i-rocket"/></svg></div><div class="step-content card-3d"><h3>Proceed only when details are clear</h3><p>Admissions can explain the next application steps for the route you select. Ask for any route-specific requirement you are unsure about in writing.</p></div></div>
-    </div>
-    <h3 class="reveal" style="font-size:20px; color:var(--text-h); margin-top:60px;">Who may apply</h3>
-    <div class="checker-grid">
-      <div class="checker-card reveal card-3d"><h4>School leavers</h4><p>Ask about entry requirements for the online BBA or your selected GAU BSc programme.</p></div>
-      <div class="checker-card reveal card-3d"><h4>Applicants comparing online and campus study</h4><p>Check location, attendance and weekly study expectations for each route.</p></div>
-      <div class="checker-card reveal card-3d"><h4>Applicants with prior study</h4><p>Provide transcripts and award documents for an individual route review.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ DOCUMENTS REQUIRED FOR ADMISSION ============ -->
-<section class="theme-light bachelor-documents" id="admission-documents" aria-labelledby="admission-documents-title">
-  <div class="container">
-    <span class="eyebrow reveal">Admissions checklist</span>
-    <div class="mask"><h2 class="section-title mask__inner" id="admission-documents-title">Documents Required for Admission</h2></div>
-    <p class="section-lede reveal">Use this as a preparation checklist. Your written offer confirms the final documents for your chosen route.</p>
-    <div class="bachelor-documents__grid">
-      <article class="bachelor-document-card reveal card-3d">
-        <span class="bachelor-document-card__number">01</span><h3>Personal documents</h3>
-        <ul><li>Passport copy</li><li>Passport-size photograph</li><li>Emirates ID copy, if applicable</li><li>Updated CV, if applicable</li></ul>
-      </article>
-      <article class="bachelor-document-card reveal card-3d">
-        <span class="bachelor-document-card__number">02</span><h3>Academic documents</h3>
-        <ul><li>High school / Grade 12 certificate or equivalent</li><li>Transcripts / mark sheets</li><li>Previous diploma documents, if applicable</li><li>English evidence, if required</li></ul>
-      </article>
-      <article class="bachelor-document-card reveal card-3d">
-        <span class="bachelor-document-card__number">03</span><h3>On-campus / visa stage <small>GAU track only</small></h3>
-        <ul><li>Financial proof, if required</li><li>Accommodation details, if required</li><li>Travel insurance, if required</li><li>Medical documents, if required</li><li>Documents requested by the embassy or university</li></ul>
-      </article>
-    </div>
-    <p class="bachelor-documents__fine-print">The final list is confirmed in your written offer — requirements vary by track.</p>
-  </div>
-</section>
-
-<!-- ============ COST & TIME ADVANTAGE ============ -->
-<section class="theme-dark bachelor-value" id="cost-time-advantage" aria-labelledby="cost-time-title">
-  <div class="bg-decor"><div class="blob" style="width:360px;height:360px;bottom:-12%;right:-5%;background:var(--color-mba-red);"></div></div>
-  <div class="container">
-    <span class="eyebrow reveal">Compare the commitment</span>
-    <div class="mask"><h2 class="section-title mask__inner" id="cost-time-title">Compare cost and study duration</h2></div>
-        <p class="section-lede reveal">Study duration and total fees vary by programme and intake. Compare current information from each institution before deciding which route to pursue.</p>
-    <div class="bachelor-value__grid">
-      <article class="bachelor-value-card reveal card-3d"><span class="bachelor-value-card__label">TIME</span><h3>Compare stated durations</h3><p>Rushford lists its online BBA at 20–24 months. GAU duration depends on the specific degree; compare each current study plan rather than assuming the same timeline across programmes.</p></article>
-      <article class="bachelor-value-card reveal card-3d"><span class="bachelor-value-card__label">COST</span><h3>Ask for the full fee plan</h3><p>Request a written quotation covering tuition, registration, VAT where applicable, project or attestation costs, instalments and refund terms.</p><a href="#fees">Review Fees <span aria-hidden="true">→</span></a></article>
-      <article class="bachelor-value-card reveal card-3d"><span class="bachelor-value-card__label">FLEXIBILITY</span><h3>Online or on campus</h3><p>Study the Rushford BBA online from the UAE/GCC. For GAU, confirm the programme’s location and classroom attendance requirements with the university before planning travel.</p></article>
-    </div>
-  </div>
-</section>
-
-<!-- ============ FEES + COMPARISON (DARK) ============ -->
-<section class="theme-dark" id="fees">
-  <div class="bg-decor"><div class="blob" style="width:350px;height:350px;bottom:-10%;right:-5%;background:var(--color-mba-red);"></div></div>
-  <div class="container">
-    <span class="eyebrow reveal">Fees and payment details</span>
-    <div class="mask"><h2 class="section-title mask__inner">Request a current fee plan for your chosen route</h2></div>
-    <p class="section-lede reveal">Fees vary by programme and intake. Ask admissions for a current, itemised quotation for the route you are considering.</p>
-    <div class="fees-grid bachelor-fees__grid">
-      <div class="fee-highlight reveal card-3d"><h3>What to ask admissions to include</h3><ul class="fee-list"><li><div class="icon-badge"><svg class="icon"><use href="#i-coins"/></svg></div><div><strong>Full programme charges</strong>Ask which tuition and registration charges apply to your route.</div></li><li><div class="icon-badge"><svg class="icon"><use href="#i-file-check"/></svg></div><div><strong>Additional costs</strong>Confirm VAT, project or attestation costs where applicable.</div></li><li><div class="icon-badge"><svg class="icon"><use href="#i-calendar"/></svg></div><div><strong>Payment and refund terms</strong>Request the instalment schedule, due dates and refund conditions in writing.</div></li></ul></div>
-      <div class="bar-chart reveal--scale card-3d bachelor-fees__route-card"><span class="eyebrow">Before you compare</span><h3>Ask for like-for-like quotations</h3><p>Request an itemised quote for the Rushford BBA and, if relevant, the GAU BSc.</p><p>Check that each quote clearly identifies its route, included charges, payment schedule and refund conditions.</p><a href="#cost-time-advantage" class="btn btn-primary hover-target">Review cost and time factors</a></div>
-    </div>
-    <p class="section-lede reveal" style="margin-top:24px;">A fee comparison is only useful when the route, duration, included charges, payment schedule and refund terms are clear.</p>
-    <a href="#hero-enquiry" class="btn btn-primary hover-target" style="margin-top:20px; display:inline-flex;">Ask about route and fees</a>
-  </div>
-</section>
-
-<!-- ============ ROUTE CHECKLIST (LIGHT) ============ -->
-<section class="theme-light" id="route-checklist">
-  <div class="bg-decor"><div class="blob" style="width:380px;height:380px;top:-5%;right:-10%;background:var(--color-mba-blue);"></div></div>
-  <div class="container">
-    <span class="eyebrow reveal">Before you apply</span>
-    <div class="mask"><h2 class="section-title mask__inner">What to confirm for your bachelor’s route</h2></div>
-    <p class="section-lede reveal">Admissions support covers programme information, application documents and fee details for the listed routes. For requirements outside those areas, contact the relevant organisation directly.</p>
-    <div class="roles-grid bachelor-checklist__grid">
-      <article class="role-card reveal card-3d"><h3>Programme and awarding body</h3><p>Confirm the exact programme title, awarding institution and qualification stated in your application documents.</p></article>
-      <article class="role-card reveal card-3d"><h3>Study format and location</h3><p>Confirm whether your selected route is online or on campus, its duration, attendance expectations and study location.</p></article>
-      <article class="role-card reveal card-3d"><h3>Entry and documents</h3><p>Ask for an individual entry decision and the final document list in your written offer.</p></article>
-      <article class="role-card reveal card-3d"><h3>Fees and terms</h3><p>Request the itemised fee plan, payment schedule and refund terms before you enrol.</p></article>
-    </div>
-  </div>
-</section>
-
-<!-- ============ COUNSELLOR (LIGHT) ============ -->
-<section class="theme-light" id="counsellor">
-  <div class="container">
-    <span class="eyebrow reveal">Admissions support</span>
-    <div class="mask"><h2 class="section-title mask__inner">Talk through the route details with admissions</h2></div>
-    <div class="counsellor-grid">
-      <div>
-        <p class="section-lede reveal" style="margin-top:0;">Share your preferred programme, current location and previous study. Admissions can explain the listed route format, help identify which documents to prepare and direct you to the written fee details for your chosen intake.</p>
-        <p class="section-lede reveal">If you are comparing study from the UAE/GCC with the GAU campus route, ask specifically about duration, attendance, location and any route-specific application requirements.</p>
-        <div class="counsellor-actions reveal"><a href="#hero-enquiry" class="btn btn-primary hover-target">Ask admissions a question</a><a href="#programmes" class="btn btn-outline hover-target">Compare the programmes</a></div>
-      </div>
-      <div class="counsellor-photo reveal--scale card-3d"><img src="https://images.unsplash.com/photo-1573497491208-6b1acb260507?w=800&q=80&auto=format&fit=crop" alt="Admissions adviser speaking with a prospective student"></div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ FAQ (LIGHT) ============ -->
-<section class="theme-light" id="faq" style="background:var(--color-white);">
-  <div class="container">
-    <span class="eyebrow reveal">FAQ</span>
-    <div class="mask"><h2 class="section-title mask__inner">Bachelor’s route questions</h2></div>
-    <div class="faq-list">
-      <div class="faq-item reveal card-3d"><div class="faq-q" data-faq><h3>1. Which routes are featured here?</h3><div class="faq-plus"></div></div><div class="faq-a"><p>The main options featured are Rushford’s online BBA and GAU’s BSc programmes. A UWS partner listing also names BA Global Business (Level 9), and eligible applicants may ask about top-up study. Confirm the current award and delivery details with the relevant institution.</p></div></div>
-      <div class="faq-item reveal card-3d"><div class="faq-q" data-faq><h3>2. How long are the Rushford BBA and GAU BSc routes?</h3><div class="faq-plus"></div></div><div class="faq-a"><p>Rushford lists its online BBA at 20–24 months. GAU duration is programme-specific; request the current study plan and intake dates directly from the university.</p></div></div>
-      <div class="faq-item reveal card-3d"><div class="faq-q" data-faq><h3>3. What entry details are listed?</h3><div class="faq-plus"></div></div><div class="faq-a"><p>Admission and English-language requirements are set by the relevant university and can depend on the programme and applicant. Request an individual written assessment before applying.</p></div></div>
-      <div class="faq-item reveal card-3d"><div class="faq-q" data-faq><h3>4. Is classroom attendance required for GAU Business &amp; Economics programmes?</h3><div class="faq-plus"></div></div><div class="faq-a"><p>GAU’s Business &amp; Economics faculty states that classroom attendance is required for its courses. Confirm the current location and attendance rules for your specific programme and intake with the university.</p></div></div>
-      <div class="faq-item reveal card-3d"><div class="faq-q" data-faq><h3>5. What documents should I prepare?</h3><div class="faq-plus"></div></div><div class="faq-a"><p>Start with the personal and academic documents in the checklist. Further documents may be requested for the GAU on-campus or visa stage. The final list is confirmed in your written offer.</p><a href="#admission-documents">See the admission documents checklist</a></div></div>
-      <div class="faq-item reveal card-3d"><div class="faq-q" data-faq><h3>6. How do I find out the fees?</h3><div class="faq-plus"></div></div><div class="faq-a"><p>Request an itemised, current quotation for your chosen route and intake. Check included charges, instalments and refund terms before making a decision.</p><a href="#fees">Review fee guidance</a></div></div>
-      <div class="faq-item reveal card-3d"><div class="faq-q" data-faq><h3>7. Can previous diploma or university study be reviewed?</h3><div class="faq-plus"></div></div><div class="faq-a"><p>Share your award certificates and transcripts with admissions for an individual route review. Any entry or credit decision should be confirmed in writing by the relevant institution.</p></div></div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ FINAL CTA (DARK) ============ -->
-<section class="theme-dark" id="cta">
-  <div class="cta-final-bg"><img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1600&q=80&auto=format&fit=crop" alt="Dubai skyline"></div>
-  <div class="container" style="text-align:center;">
-    <span class="eyebrow reveal" style="justify-content:center;">Admissions enquiry</span>
-    <div class="mask"><h2 class="section-title mask__inner" style="margin-inline:auto;">Let’s discuss your bachelor’s study options.</h2></div>
-
-    <div class="form-panel hover-target card-3d" style="max-width:600px; margin:36px auto 0; text-align:center;">
-      <p class="small">Use the enquiry form to share your preferred route, current location and any previous study you would like admissions to review.</p>
-      <a href="#hero-enquiry" class="btn btn-primary">Go to the enquiry form</a>
-    </div>
-
-    <div class="reassure-grid reveal">
-      <div class="card-3d"><svg class="icon"><use href="#i-coins"/></svg>Request current fee details.</div>
-      <div class="card-3d"><svg class="icon"><use href="#i-phone"/></svg>Ask admissions about the route you selected.</div>
-      <div class="card-3d"><svg class="icon"><use href="#i-file-check"/></svg>Request programme, awarding body and payment terms in writing.</div>
-      <div class="card-3d"><svg class="icon"><use href="#i-message"/></svg>Include your route and document questions.</div>
-    </div>
-  </div>
-</section>
-
+@include('pages.bachelor-landing-page.sections.hero')
+@include('pages.bachelor-landing-page.sections.online-bachelor-s-routes-seo-overview')
+@include('pages.bachelor-landing-page.sections.partners-light')
+@include('pages.bachelor-landing-page.sections.study-destinations')
+@include('pages.bachelor-landing-page.sections.programme-overview-light')
+@include('pages.bachelor-landing-page.sections.programme-directory')
+@include('pages.bachelor-landing-page.sections.route-questions-light')
+@include('pages.bachelor-landing-page.sections.benefits-dark')
+@include('pages.bachelor-landing-page.sections.who-it-s-for-light')
+@include('pages.bachelor-landing-page.sections.enrolment-process-light')
+@include('pages.bachelor-landing-page.sections.documents-required-for-admission')
+@include('pages.bachelor-landing-page.sections.cost-time-advantage')
+@include('pages.bachelor-landing-page.sections.fees-comparison-dark')
+@include('pages.bachelor-landing-page.sections.route-checklist-light')
+@include('pages.bachelor-landing-page.sections.counsellor-light')
+@include('pages.bachelor-landing-page.sections.faq-light')
+@include('pages.bachelor-landing-page.sections.final-cta-dark')
 </main>
 
 <footer class="theme-dark">
