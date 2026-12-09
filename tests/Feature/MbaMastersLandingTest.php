@@ -357,6 +357,14 @@ class MbaMastersLandingTest extends TestCase
             $this->assertTrue($page::shouldRegisterNavigation());
             $this->assertSame('Landing Pages', $page::getNavigationGroup());
         }
+
+        $bachelorSeoPage = \App\Filament\Pages\BachelorLandingPage\ManageSeo::class;
+        $mastersSeoPage = \App\Filament\Pages\MbaMastersLanding\ManageSeo::class;
+        $this->assertSame('bachelor-seo', $bachelorSeoPage::getSlug());
+        $this->assertSame('mba-masters-seo', $mastersSeoPage::getSlug());
+        $this->assertNotSame($bachelorSeoPage::getSlug(), $mastersSeoPage::getSlug());
+        $this->assertSame('Bachelor Landing Page — SEO', $bachelorSeoPage::getNavigationLabel());
+        $this->assertSame('MBA & Masters Landing Page — SEO', $mastersSeoPage::getNavigationLabel());
     }
 
     public function test_enquiry_sends_zoho_mail_notification(): void

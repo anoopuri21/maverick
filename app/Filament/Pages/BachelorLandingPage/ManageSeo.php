@@ -25,7 +25,9 @@ class ManageSeo extends Page implements HasForms
 
     protected static ?string $navigationGroup = 'Landing Pages';
 
-    protected static ?string $navigationLabel = 'Bachelor — SEO';
+    protected static ?string $slug = 'bachelor-seo';
+
+    protected static ?string $navigationLabel = 'Bachelor Landing Page — SEO';
 
     protected static ?int $navigationSort = 8;
 
@@ -46,7 +48,7 @@ class ManageSeo extends Page implements HasForms
             ->schema([
                 Placeholder::make('_seo_hint')
                     ->label('')
-                    ->content('The canonical URL is fixed to the approved Bachelor route. Structured data is generated from visible page content; this form does not accept scripts or raw JSON-LD.'),
+                    ->content('These SEO settings apply only to /bachelor-degrees-uae-gcc. MBA & Masters SEO has its own separate page. The canonical URL is fixed; structured data is generated from visible page content.'),
                 Section::make('Search result metadata')
                     ->schema([
                         TextInput::make('seo.meta_title')->label('Meta title')->required()->maxLength(70),

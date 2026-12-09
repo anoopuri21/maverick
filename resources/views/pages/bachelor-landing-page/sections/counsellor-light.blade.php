@@ -9,7 +9,11 @@
         <p class="section-lede reveal">{{ data_get($pageContent, 'counsellor.secondary', 'If you are comparing study from the UAE/GCC with the GAU campus route, ask specifically about duration, attendance, location and any route-specific application requirements.') }}</p>
         <div class="counsellor-actions reveal"><a href="#hero-enquiry" class="btn btn-primary hover-target">{{ data_get($pageContent, 'ui.actions.counsellor_primary', 'Ask admissions a question') }}</a><a href="#programmes" class="btn btn-outline hover-target">{{ data_get($pageContent, 'ui.actions.counsellor_secondary', 'Compare the programmes') }}</a></div>
       </div>
-      <div class="counsellor-photo reveal--scale card-3d"><img src="https://images.unsplash.com/photo-1573497491208-6b1acb260507?w=800&q=80&auto=format&fit=crop" alt="Admissions adviser speaking with a prospective student"></div>
+      @php
+        $counsellorImage = media_url(data_get($pageContent, 'media.counsellor_image'))
+          ?? 'https://images.unsplash.com/photo-1573497491208-6b1acb260507?w=800&q=80&auto=format&fit=crop';
+      @endphp
+      <div class="counsellor-photo reveal--scale card-3d"><img src="{{ $counsellorImage }}" alt="Admissions adviser speaking with a prospective student"></div>
     </div>
   </div>
 </section>

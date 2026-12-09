@@ -5,9 +5,9 @@
     <div class="mask"><h2 class="section-title mask__inner">{{ data_get($pageContent, 'audience.heading', 'Options for different study goals') }}</h2></div>
     @php
       $audienceImages = [
-        ['src' => 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&q=80&auto=format&fit=crop', 'alt' => 'Students discussing study options'],
-        ['src' => 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=600&q=80&auto=format&fit=crop', 'alt' => 'Working professional reviewing study information'],
-        ['src' => 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=600&q=80&auto=format&fit=crop', 'alt' => 'Applicant reviewing academic documents'],
+        ['src' => media_url(data_get($pageContent, 'media.audience_one')) ?? 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&q=80&auto=format&fit=crop', 'alt' => 'Students discussing study options'],
+        ['src' => media_url(data_get($pageContent, 'media.audience_two')) ?? 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=600&q=80&auto=format&fit=crop', 'alt' => 'Working professional reviewing study information'],
+        ['src' => media_url(data_get($pageContent, 'media.audience_three')) ?? 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=600&q=80&auto=format&fit=crop', 'alt' => 'Applicant reviewing academic documents'],
       ];
     @endphp
     <div class="audience-grid">

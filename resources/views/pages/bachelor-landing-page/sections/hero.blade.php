@@ -1,8 +1,11 @@
 <!-- ============ HERO ============ -->
 <section id="hero">
+  @php
+    $heroBackgroundImage = media_url(data_get($pageContent, 'media.hero_background'))
+      ?? 'https://plus.unsplash.com/premium_photo-1682075199514-0cf57960bfa5?q=80&w=1057&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+  @endphp
   <div class="hero-bg">
-    <!-- <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1600&q=80&auto=format&fit=crop" alt="Dubai skyline" /> -->
-    <img src="https://plus.unsplash.com/premium_photo-1682075199514-0cf57960bfa5?q=80&w=1057&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Dubai skyline" />
+    <img src="{{ $heroBackgroundImage }}" alt="Dubai skyline" />
   </div>
   <div class="hero">
     <div class="hero-surreal" aria-hidden="true">

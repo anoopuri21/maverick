@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Settings\BachelorLandingSeoSettings;
 use App\Support\BachelorLandingPageOptions;
+use App\Support\MlpProse;
+use Illuminate\Support\HtmlString;
 
 class BachelorLandingPageContentSanitizer
 {
@@ -101,6 +103,94 @@ class BachelorLandingPageContentSanitizer
         $benefitLink = data_get($content, 'benefits.callout_link_url');
         if (! in_array($benefitLink, $anchors, true)) {
             data_set($content, 'benefits.callout_link_url', '#route-checklist');
+        }
+
+        return $content;
+    }
+
+    /**
+     * Preserve safe rich-text formatting in the public view while keeping plain
+     * settings values escaped. Only fields edited with RichEditor are wrapped.
+     */
+    public function renderRichText(array $content): array
+    {
+        $singleFields = [
+            'ui.overview_graphic.caption',
+            'ui.overview_guide.intro',
+            'ui.overview_guide.award_text',
+            'ui.overview_guide.format_text',
+            'ui.overview_guide.entry_text',
+            'ui.overview_guide.cost_text',
+            'ui.overview_routes.bba_text',
+            'ui.overview_routes.gau_text',
+            'ui.overview_routes.additional_text',
+            'ui.overview_footer.text',
+            'ui.prior_study.diploma_text',
+            'ui.prior_study.credits_text',
+            'ui.prior_study.before_text',
+            'ui.catalogue_ui.availability_note',
+            'ui.catalogue_ui.footnote',
+            'ui.chrome.footer_description',
+            'hero.subheading',
+            'hero.form_intro',
+            'overview.secondary',
+            'counsellor.secondary',
+            'benefits.callout_text',
+            'documents.note',
+            'fees.compare_paragraph_one',
+            'fees.compare_paragraph_two',
+            'fees.note',
+        ];
+
+        foreach ([
+            'overview', 'partners', 'destinations', 'programmes', 'catalogue', 'questions',
+            'benefits', 'audience', 'process', 'documents', 'value', 'fees', 'checklist',
+            'counsellor', 'faq', 'final',
+        ] as $section) {
+            $singleFields[] = "{$section}.intro";
+        }
+
+        foreach ($singleFields as $path) {
+            $value = data_get($content, $path);
+            if (is_string($value)) {
+                data_set($content, $path, new HtmlString(MlpProse::inline($value)));
+            }
+        }
+
+        $repeaterFields = [
+            'partners.cards' => ['description'],
+            'destinations.items' => ['note'],
+            'programmes.routes' => ['description'],
+            'benefits.cards' => ['text'],
+            'audience.cards' => ['text'],
+            'process.steps' => ['text'],
+            'process.audience_cards' => ['text'],
+            'value.cards' => ['text'],
+            'fees.items' => ['text'],
+            'checklist.items' => ['text'],
+            'questions.items' => ['answer'],
+            'faq.items' => ['answer'],
+        ];
+
+        foreach ($repeaterFields as $path => $fields) {
+            $items = data_get($content, $path, []);
+            if (! is_array($items)) {
+                continue;
+            }
+
+            foreach ($items as &$item) {
+                if (! is_array($item)) {
+                    continue;
+                }
+
+                foreach ($fields as $field) {
+                    if (is_string($item[$field] ?? null)) {
+                        $item[$field] = new HtmlString(MlpProse::inline($item[$field]));
+                    }
+                }
+            }
+            unset($item);
+            data_set($content, $path, $items);
         }
 
         return $content;

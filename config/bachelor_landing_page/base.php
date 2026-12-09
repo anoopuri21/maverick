@@ -1,6 +1,14 @@
 <?php
 
 return [
+            'media' => [
+                'hero_background' => null,
+                'counsellor_image' => null,
+                'final_cta_background' => null,
+                'audience_one' => null,
+                'audience_two' => null,
+                'audience_three' => null,
+            ],
             'hero' => [
                 'heading' => 'Bachelor’s degree routes for students in the UAE and GCC',
                 'subheading' => 'Explore Rushford’s online BBA and selected BSc programmes listed by Girne American University. Compare subject areas, study arrangements and entry information, then speak with admissions about the details that matter to you.',

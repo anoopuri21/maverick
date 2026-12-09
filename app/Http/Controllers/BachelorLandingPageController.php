@@ -22,12 +22,12 @@ class BachelorLandingPageController extends Controller
     ): View
     {
         $settings = safe_settings(BachelorLandingPageSettings::class);
-        $pageContent = $sanitizer->sanitizeContent(
+        $pageContent = $sanitizer->renderRichText($sanitizer->sanitizeContent(
             BachelorLandingPageContentDefaults::merge(
                 BachelorLandingPageContentDefaults::all(),
                 is_array($settings->content ?? null) ? $settings->content : [],
             )
-        );
+        ));
         $directoryData = $directory->get();
         $catalogueRows = $directoryData['rows'];
         $faqItems = data_get($pageContent, 'faq.items', []);

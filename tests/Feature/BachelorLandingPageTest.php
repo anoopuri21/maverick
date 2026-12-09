@@ -195,28 +195,37 @@ class BachelorLandingPageTest extends TestCase
         $response->assertSee('Managed navigation label', false);
     }
 
-    public function test_admin_can_save_remaining_copy_through_the_filament_content_page(): void
+    public function test_admin_can_save_rich_copy_and_media_without_editing_enquiry_field_labels(): void
     {
+        $pageSettings = app(BachelorLandingPageSettings::class);
+        $pageSettings->content = ['ui' => ['form_copy' => ['name_label' => 'Applicant name']]];
+        $pageSettings->save();
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+
         $admin = User::factory()->create(['is_admin' => true]);
 
         Livewire::actingAs($admin)
             ->test(ManageContent::class)
-            ->set('data.content.ui.overview_routes.bba_text', 'Updated reviewed BBA summary.')
+            ->set('data.content.ui.overview_routes.bba_text', '<p>Updated <strong>reviewed</strong> BBA summary.</p>')
             ->set('data.content.ui.chrome.nav_courses', 'Study options')
-            ->set('data.content.ui.form_copy.name_label', 'Applicant name')
+            ->set('data.content.media.hero_background', 'https://example.test/bachelor-hero.webp')
             ->call('save')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertDontSee('Enquiry form labels and options');
 
         app()->forgetInstance(BachelorLandingPageSettings::class);
         $content = app(BachelorLandingPageSettings::class)->content;
 
-        $this->assertSame('Updated reviewed BBA summary.', $content['ui']['overview_routes']['bba_text']);
+        $this->assertSame('<p>Updated <strong>reviewed</strong> BBA summary.</p>', $content['ui']['overview_routes']['bba_text']);
         $this->assertSame('Study options', $content['ui']['chrome']['nav_courses']);
         $this->assertSame('Applicant name', $content['ui']['form_copy']['name_label']);
+        $this->assertSame('https://example.test/bachelor-hero.webp', $content['media']['hero_background']);
 
         $this->get(route('bachelor-landing-page'))
             ->assertOk()
-            ->assertSee('Applicant name');
+            ->assertSee('Applicant name')
+            ->assertSee('<strong>reviewed</strong>', false)
+            ->assertSee('src="https://example.test/bachelor-hero.webp"', false);
     }
 
     public function test_admin_content_form_is_prefilled_when_database_copy_is_empty(): void
@@ -232,7 +241,11 @@ class BachelorLandingPageTest extends TestCase
             ->test(ManageContent::class)
             ->assertSet('data.content.hero.heading', 'Bachelor’s degree routes for students in the UAE and GCC')
             ->assertSet('data.content.documents.groups.0.items.0.text', 'Passport copy')
-            ->assertSet('data.content.ui.form_copy.name_label', 'Full name');
+            ->assertSet('data.content.ui.form_copy.name_label', 'Full name')
+            ->assertSee('Hero & overview')
+            ->assertSee('Page content')
+            ->assertSee('Page images')
+            ->assertDontSee('Enquiry form labels and options');
     }
 
     public function test_missing_settings_copy_falls_back_to_the_full_editable_page_content(): void
