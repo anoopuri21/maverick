@@ -3,8 +3,13 @@
 namespace Tests\Feature;
 
 use App\Mail\GenericFormMail;
+use App\Models\ZapierWebhook;
+use App\Support\ZapierEvents;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
 use Tests\Concerns\FakesRecaptcha;
 use Tests\TestCase;
 
@@ -68,10 +73,36 @@ class BachelorLandingEnquiryTest extends TestCase
         });
     }
 
-    public function test_invalid_recaptcha_prevents_an_enquiry_email(): void
+    public function test_invalid_optional_select_values_are_rejected_before_side_effects(): void
     {
         Mail::fake();
-        $this->fakeRecaptcha(false);
+        $this->fakeRecaptcha();
+
+        $response = $this->postJson('/bachelor-enquiry', [
+            'name' => 'Jane Doe',
+            'email' => 'jane@example.com',
+            'phone' => '+971 50 000 0000',
+            'program' => 'Unapproved programme',
+            'start_timeline' => 'tomorrow',
+            'g-recaptcha-response' => 'test-token',
+        ]);
+
+        $response->assertUnprocessable()->assertJsonValidationErrors(['program', 'start_timeline']);
+        Mail::assertNothingSent();
+        Http::assertNothingSent();
+    }
+
+    public function test_invalid_recaptcha_prevents_mail_and_zapier_dispatch(): void
+    {
+        Mail::fake();
+        ZapierWebhook::query()->create([
+            'event_key' => ZapierEvents::PROGRAM_ENQUIRY_SUBMITTED,
+            'url' => 'https://hooks.zapier.com/hooks/catch/bachelor-enquiry',
+            'is_enabled' => true,
+        ]);
+        $this->fakeRecaptcha(false, [
+            'hooks.zapier.com/*' => Http::response('ok', 200),
+        ]);
 
         $response = $this->postJson('/bachelor-enquiry', [
             'name' => 'Jane Doe',
@@ -83,5 +114,141 @@ class BachelorLandingEnquiryTest extends TestCase
 
         $response->assertUnprocessable()->assertJsonPath('message', 'Complete the security check and try again.');
         Mail::assertNothingSent();
+        Http::assertNotSent(fn ($request) => $request->url() === 'https://hooks.zapier.com/hooks/catch/bachelor-enquiry');
+    }
+
+    public function test_honeypot_submissions_are_silently_dropped_before_mail_captcha_or_zapier(): void
+    {
+        Mail::fake();
+        ZapierWebhook::query()->create([
+            'event_key' => ZapierEvents::PROGRAM_ENQUIRY_SUBMITTED,
+            'url' => 'https://hooks.zapier.com/hooks/catch/bachelor-enquiry',
+            'is_enabled' => true,
+        ]);
+        Http::fake();
+
+        $response = $this->postJson('/bachelor-enquiry', [
+            'name' => 'Bot',
+            'email' => 'bot@example.com',
+            'phone' => '123',
+            'website' => 'https://spam.example',
+        ]);
+
+        $response->assertOk()->assertJsonPath('message', 'Your enquiry has been received.');
+        Mail::assertNothingSent();
+        Http::assertNothingSent();
+    }
+
+    public function test_successful_submission_dispatches_a_flat_legacy_compatible_zapier_payload(): void
+    {
+        Mail::fake();
+        ZapierWebhook::query()->create([
+            'event_key' => ZapierEvents::PROGRAM_ENQUIRY_SUBMITTED,
+            'url' => 'https://hooks.zapier.com/hooks/catch/bachelor-enquiry',
+            'is_enabled' => true,
+        ]);
+        $this->fakeRecaptcha(true, [
+            'hooks.zapier.com/*' => Http::response('ok', 200),
+        ]);
+
+        $response = $this->postJson('/bachelor-enquiry', [
+            'name' => 'Jane Doe',
+            'email' => 'jane@example.com',
+            'phone' => '+971 50 000 0000',
+            'country' => 'United Arab Emirates',
+            'program' => 'BSc (GAU)',
+            'start_timeline' => '3-6-months',
+            'website' => '',
+            'g-recaptcha-response' => 'test-token',
+        ]);
+
+        $response->assertOk();
+        Http::assertSent(function ($request): bool {
+            return $request->url() === 'https://hooks.zapier.com/hooks/catch/bachelor-enquiry'
+                && $request['name'] === 'Jane Doe'
+                && $request['email'] === 'jane@example.com'
+                && $request['country'] === 'United Arab Emirates'
+                && $request['program'] === 'BSc (GAU)'
+                && $request['programme'] === 'BSc (GAU)'
+                && $request['start_timeline'] === '3–6 months'
+                && $request['qualification'] === ''
+                && $request['_event'] === ZapierEvents::PROGRAM_ENQUIRY_SUBMITTED
+                && isset($request['_triggered_at'])
+                && ! isset($request['website']);
+        });
+    }
+
+    public function test_zapier_failure_does_not_prevent_the_enquiry_confirmation(): void
+    {
+        Mail::fake();
+        $webhook = ZapierWebhook::query()->create([
+            'event_key' => ZapierEvents::PROGRAM_ENQUIRY_SUBMITTED,
+            'url' => 'https://hooks.zapier.com/hooks/catch/bachelor-enquiry',
+            'is_enabled' => true,
+        ]);
+        $this->fakeRecaptcha(true, [
+            'hooks.zapier.com/*' => Http::response('unavailable', 500),
+        ]);
+
+        $response = $this->postJson('/bachelor-enquiry', [
+            'name' => 'Jane Doe',
+            'email' => 'jane@example.com',
+            'phone' => '+971 50 000 0000',
+            'g-recaptcha-response' => 'test-token',
+        ]);
+
+        $response->assertOk()->assertJsonPath('message', 'Thank you. Your enquiry has been sent to admissions.');
+        $this->assertSame('failed', $webhook->fresh()->last_status);
+    }
+
+    public function test_email_failure_keeps_a_retry_error_but_still_dispatches_the_crm_lead(): void
+    {
+        ZapierWebhook::query()->create([
+            'event_key' => ZapierEvents::PROGRAM_ENQUIRY_SUBMITTED,
+            'url' => 'https://hooks.zapier.com/hooks/catch/bachelor-enquiry',
+            'is_enabled' => true,
+        ]);
+        $this->fakeRecaptcha(true, [
+            'hooks.zapier.com/*' => Http::response('ok', 200),
+        ]);
+        Mail::shouldReceive('mailer')->andThrow(new \RuntimeException('SMTP down'));
+
+        $response = $this->postJson('/bachelor-enquiry', [
+            'name' => 'Jane Doe',
+            'email' => 'jane@example.com',
+            'phone' => '+971 50 000 0000',
+            'program' => 'BBA (Rushford)',
+            'g-recaptcha-response' => 'test-token',
+        ]);
+
+        $response->assertStatus(503)->assertJsonPath('message', 'We could not send your enquiry just now. Please try again in a moment.');
+        Http::assertSent(fn ($request) => $request->url() === 'https://hooks.zapier.com/hooks/catch/bachelor-enquiry'
+            && $request['_event'] === ZapierEvents::PROGRAM_ENQUIRY_SUBMITTED);
+    }
+
+    public function test_recaptcha_config_exposes_only_the_public_site_key(): void
+    {
+        config([
+            'services.recaptcha.enabled' => true,
+            'services.recaptcha.site_key' => 'public-site-key',
+            'services.recaptcha.secret_key' => 'private-secret-key',
+        ]);
+
+        $response = $this->getJson('/bachelor-enquiry/config');
+
+        $response->assertOk()->assertExactJson([
+            'recaptcha_enabled' => true,
+            'recaptcha_site_key' => 'public-site-key',
+        ]);
+        $this->assertStringNotContainsString('private-secret-key', $response->getContent());
+    }
+
+    public function test_bachelor_enquiry_route_keeps_the_web_csrf_stack_and_throttle(): void
+    {
+        $route = Route::getRoutes()->getByName('bachelor-enquiry.submit');
+        $this->assertNotNull($route);
+        $this->assertNotContains(ValidateCsrfToken::class, $route->excludedMiddleware());
+        $this->assertContains('web', $route->gatherMiddleware());
+        $this->assertContains('throttle:5,1', $route->gatherMiddleware());
     }
 }
