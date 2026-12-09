@@ -2,7 +2,7 @@
 <section class="theme-light" id="programmes">
   <div class="bg-decor"><div class="blob" style="width:400px;height:400px;top:10%;left:-10%;background:var(--color-mba-blue);"></div></div>
   <div class="container">
-    <span class="eyebrow reveal">Programme options</span>
+    <span class="eyebrow reveal">{{ data_get($pageContent, 'ui.eyebrows.programmes', 'Programme options') }}</span>
     <div class="mask"><h2 class="section-title mask__inner">{{ data_get($pageContent, 'programmes.heading', 'Compare bachelor’s and top-up options') }}</h2></div>
     <p class="section-lede reveal">{{ data_get($pageContent, 'programmes.intro', 'Start with the Rushford BBA and GAU BSc options, then explore the additional BA listing and top-up enquiries. Programme availability, entry criteria and delivery arrangements vary, so confirm the current specification with the awarding institution.') }}</p>
 

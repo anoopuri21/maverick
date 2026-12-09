@@ -816,7 +816,7 @@ if (bachelorEnquiryForm) {
       if (recaptchaEnabled) window.grecaptcha.reset(recaptchaWidget);
     } finally {
       submitButton.disabled = false;
-      submitButton.querySelector('span').textContent = 'Send my enquiry';
+      submitButton.querySelector('span').textContent = submitButton.dataset.label;
     }
   });
 }

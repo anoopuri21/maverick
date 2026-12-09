@@ -8,7 +8,7 @@
   <div class="container">
     <div class="catalogue-heading">
       <div class="catalogue-heading__copy">
-        <span class="catalogue-kicker"><span aria-hidden="true"></span> Programme directory</span>
+        <span class="catalogue-kicker"><span aria-hidden="true"></span> {{ data_get($pageContent, 'ui.eyebrows.catalogue', 'Programme directory') }}</span>
         <div class="mask"><h2 class="section-title mask__inner" id="catalogue-title">{{ data_get($pageContent, 'catalogue.heading', 'Find your programme by subject') }}</h2></div>
         <p class="section-lede reveal">{{ data_get($pageContent, 'catalogue.intro', 'Explore Rushford’s listed BBA specialisations and five BSc titles in GAU programme materials. Availability and entry terms may vary by intake. A UWS partner listing also names BA Global Business (Level 9); ask UWS to confirm its award and delivery details.') }}</p>
       </div>

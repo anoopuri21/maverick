@@ -42,6 +42,8 @@ class BachelorLandingPageTest extends TestCase
         $content['partners']['cards'][0]['title'] = 'Managed provider card';
         $content['programmes']['routes'][0]['title'] = 'Managed programme route';
         $content['catalogue']['rows'][0]['name'] = 'Managed catalogue listing';
+        $content['ui']['eyebrows']['overview'] = 'Managed overview eyebrow';
+        $content['ui']['actions']['hero_primary'] = 'Managed hero action';
         $page->content = $content;
         $page->save();
 
@@ -61,6 +63,8 @@ class BachelorLandingPageTest extends TestCase
         $response->assertSee('Managed provider card', false);
         $response->assertSee('Managed programme route', false);
         $response->assertSee('Managed catalogue listing', false);
+        $response->assertSee('Managed overview eyebrow', false);
+        $response->assertSee('Managed hero action', false);
     }
 
     public function test_legacy_static_asset_url_redirects_permanently_to_the_canonical_page(): void

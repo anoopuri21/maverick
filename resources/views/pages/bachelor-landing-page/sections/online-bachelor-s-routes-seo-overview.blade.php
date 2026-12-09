@@ -3,7 +3,7 @@
   <div class="bg-decor"><div class="ring-decor" style="width:420px;height:420px;right:-180px;top:10%;color:var(--color-mba-blue);"></div></div>
   <div class="container study-overview__container">
     <div class="study-overview__intro">
-      <span class="eyebrow reveal">Explore your options</span>
+      <span class="eyebrow reveal">{{ data_get($pageContent, 'ui.eyebrows.overview', 'Explore your options') }}</span>
       <div class="mask"><h2 class="section-title mask__inner" id="study-overview-title">{{ data_get($pageContent, 'overview.heading', 'Bachelor’s degree options for UAE and GCC students') }}</h2></div>
       <p class="section-lede reveal">{{ data_get($pageContent, 'overview.intro', 'Explore an online BBA from Rushford alongside selected BSc programmes listed by Girne American University (GAU) in North Cyprus. Compare subject options, study arrangements and entry information, then confirm the current details for your preferred programme directly with its awarding institution.') }}</p>
       <p class="study-overview__copy reveal">{{ data_get($pageContent, 'overview.secondary', 'Your best-fit route depends on your academic background, interests and plans. A UWS partner listing also names BA Global Business (Level 9), while applicants with previous study can ask about top-up eligibility. Confirm the award, delivery arrangements and entry decision with the relevant institution before applying.') }}</p>
@@ -45,8 +45,8 @@
     </div>
 
     <div class="study-overview__cta reveal">
-      <a class="btn btn-primary hover-target" href="#programmes">Compare degree routes <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      <a class="study-overview__text-link" href="#route-checklist">Review route details</a>
+      <a class="btn btn-primary hover-target" href="#programmes">{{ data_get($pageContent, 'ui.actions.overview_primary', 'Compare degree routes') }} <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="study-overview__text-link" href="#route-checklist">{{ data_get($pageContent, 'ui.actions.overview_secondary', 'Review route details') }}</a>
     </div>
 
     <div class="study-route-cards">
@@ -76,7 +76,7 @@
     <div class="study-overview__footer reveal">
       <svg class="icon"><use href="#i-shield"/></svg>
       <p><strong>Comparing a bachelor’s route in the UAE or GCC?</strong> Check the awarding institution, exact programme, study format, entry requirements, full fee and refund terms in writing before you decide.</p>
-      <a href="#route-checklist">Review route details <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a href="#route-checklist">{{ data_get($pageContent, 'ui.actions.overview_secondary', 'Review route details') }} <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
   </div>
 </section>

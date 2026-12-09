@@ -1,7 +1,7 @@
 <!-- ============ DOCUMENTS REQUIRED FOR ADMISSION ============ -->
 <section class="theme-light bachelor-documents" id="admission-documents" aria-labelledby="admission-documents-title">
   <div class="container">
-    <span class="eyebrow reveal">Admissions checklist</span>
+    <span class="eyebrow reveal">{{ data_get($pageContent, 'ui.eyebrows.documents', 'Admissions checklist') }}</span>
     <div class="mask"><h2 class="section-title mask__inner" id="admission-documents-title">{{ data_get($pageContent, 'documents.heading', 'Documents Required for Admission') }}</h2></div>
     <p class="section-lede reveal">{{ data_get($pageContent, 'documents.intro', 'Use this as a preparation checklist. Your written offer confirms the final documents for your chosen route.') }}</p>
     <div class="bachelor-documents__grid">

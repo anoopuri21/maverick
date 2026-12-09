@@ -2,7 +2,7 @@
 <section class="theme-light" id="partners">
   <div class="bg-decor"><div class="dot-grid" style="width:300px;height:300px;top:-50px;right:-50px;color:var(--color-mba-blue);"></div></div>
   <div class="container">
-    <span class="eyebrow reveal">Named study routes</span>
+    <span class="eyebrow reveal">{{ data_get($pageContent, 'ui.eyebrows.partners', 'Named study routes') }}</span>
     <div class="mask"><h2 class="section-title mask__inner">{{ data_get($pageContent, 'partners.heading', 'Universities and programme providers') }}</h2></div>
     <p class="section-lede reveal">{{ data_get($pageContent, 'partners.intro', 'These institutions are associated with the routes featured here. Before applying, confirm the awarding body, exact qualification and current delivery arrangements for your chosen programme.') }}</p>
     <div class="accred-grid">

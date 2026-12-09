@@ -1,7 +1,7 @@
 <!-- ============ WHO IT'S FOR (LIGHT) ============ -->
 <section class="theme-light" id="audience">
   <div class="container">
-    <span class="eyebrow reveal">Find a route that suits you</span>
+    <span class="eyebrow reveal">{{ data_get($pageContent, 'ui.eyebrows.audience', 'Find a route that suits you') }}</span>
     <div class="mask"><h2 class="section-title mask__inner">{{ data_get($pageContent, 'audience.heading', 'Options for different study goals') }}</h2></div>
     @php
       $audienceImages = [

@@ -50,6 +50,41 @@ class ManageContent extends Page implements HasForms
                 Placeholder::make('_content_hint')
                     ->label('')
                     ->content('Edit the page headings, introductory copy, programme catalogue and FAQ. All entered text is rendered escaped; layout and programme-claim guardrails remain in the page template.'),
+                Section::make('Page microcopy')
+                    ->description('Edit section eyebrow labels and action labels. Programme details, form field names and security behaviour are controlled separately and are not changed here.')
+                    ->schema([
+                        ...$this->microcopyFields('eyebrows', [
+                            'overview' => 'Study overview eyebrow',
+                            'partners' => 'Provider cards eyebrow',
+                            'destinations' => 'Study destinations eyebrow',
+                            'programmes' => 'Programme options eyebrow',
+                            'catalogue' => 'Programme catalogue eyebrow',
+                            'questions' => 'Route questions eyebrow',
+                            'benefits' => 'Benefits eyebrow',
+                            'audience' => 'Audience eyebrow',
+                            'process' => 'Application steps eyebrow',
+                            'documents' => 'Documents eyebrow',
+                            'value' => 'Cost and duration eyebrow',
+                            'fees' => 'Fees eyebrow',
+                            'checklist' => 'Route checklist eyebrow',
+                            'counsellor' => 'Admissions support eyebrow',
+                            'faq' => 'FAQ eyebrow',
+                            'final' => 'Final enquiry eyebrow',
+                        ]),
+                        ...$this->microcopyFields('actions', [
+                            'hero_primary' => 'Hero primary action',
+                            'hero_secondary' => 'Hero secondary action',
+                            'counsellor_primary' => 'Admissions primary action',
+                            'counsellor_secondary' => 'Admissions secondary action',
+                            'overview_primary' => 'Overview primary action',
+                            'overview_secondary' => 'Overview secondary action',
+                            'final_primary' => 'Final enquiry action',
+                            'form_submit' => 'Enquiry form submit label',
+                        ]),
+                    ])
+                    ->columns(2)
+                    ->collapsed()
+                    ->collapsible(),
                 Section::make('Hero and enquiry panel')
                     ->schema([
                         TextInput::make('content.hero.heading')->label('Hero heading')->required()->maxLength(180)->columnSpanFull(),
@@ -423,6 +458,20 @@ class ManageContent extends Page implements HasForms
         if ($this->saveSettingsGroup(BachelorLandingPageSettings::class, ['content' => $content])) {
             Notification::make()->title('Bachelor landing page content saved')->success()->send();
         }
+    }
+
+    private function microcopyFields(string $group, array $fields): array
+    {
+        $components = [];
+
+        foreach ($fields as $key => $label) {
+            $components[] = TextInput::make("content.ui.{$group}.{$key}")
+                ->label($label)
+                ->required()
+                ->maxLength(100);
+        }
+
+        return $components;
     }
 
     private function copyFields(string $key, string $label): Section

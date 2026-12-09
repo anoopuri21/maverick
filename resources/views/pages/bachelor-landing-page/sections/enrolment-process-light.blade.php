@@ -1,7 +1,7 @@
 <!-- ============ ENROLMENT PROCESS (LIGHT) ============ -->
 <section class="theme-light" id="process" style="background:var(--color-white);">
   <div class="container">
-    <span class="eyebrow reveal">Application steps</span>
+    <span class="eyebrow reveal">{{ data_get($pageContent, 'ui.eyebrows.process', 'Application steps') }}</span>
     <div class="mask"><h2 class="section-title mask__inner">{{ data_get($pageContent, 'process.heading', 'How to compare and apply') }}</h2></div>
     <div class="stepper">
       @foreach(data_get($pageContent, 'process.steps', []) as $step)

@@ -30,8 +30,8 @@
           <li><span class="hero-point-icon"><svg class="icon"><use href="#i-file-check"/></svg></span><span>Current fees and application documents</span></li>
         </ul>
         <div class="hero__actions">
-          <a href="#hero-enquiry" class="btn btn-primary hover-target">Ask about a programme</a>
-          <a href="#programmes" class="btn btn-outline hover-target" style="border-color:rgba(255,255,255,0.3); color:#fff;">Compare programmes</a>
+          <a href="#hero-enquiry" class="btn btn-primary hover-target">{{ data_get($pageContent, 'ui.actions.hero_primary', 'Ask about a programme') }}</a>
+          <a href="#programmes" class="btn btn-outline hover-target" style="border-color:rgba(255,255,255,0.3); color:#fff;">{{ data_get($pageContent, 'ui.actions.hero_secondary', 'Compare programmes') }}</a>
         </div>
       </div>
 
@@ -53,7 +53,7 @@
           <div class="field"><label for="heroTimeline">How soon you want to start?</label><select id="heroTimeline" name="start_timeline"><option value="not-decided" selected>Not decided</option><option value="1-3-months">1–3 months</option><option value="3-6-months">3–6 months</option><option value="more-than-6-months">More than 6 months</option></select></div>
           <div class="hero-captcha" id="heroCaptcha"></div>
           <div class="form-honeypot" aria-hidden="true"><label for="heroWebsite">Leave this field empty</label><input id="heroWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-          <button type="submit" class="btn btn-primary hero-form-submit"><span>Send my enquiry</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button type="submit" class="btn btn-primary hero-form-submit" data-label="{{ data_get($pageContent, 'ui.actions.form_submit', 'Send my enquiry') }}"><span>{{ data_get($pageContent, 'ui.actions.form_submit', 'Send my enquiry') }}</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           <p class="hero-form-privacy">We’ll use your details to respond to this enquiry. Read our <a href="/privacy-policy">Privacy Policy</a>.</p>
           <p class="hero-form-status" id="heroFormStatus" role="status" aria-live="polite"></p>
         </form>

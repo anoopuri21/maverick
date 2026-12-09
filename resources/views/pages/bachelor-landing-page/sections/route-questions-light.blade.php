@@ -2,7 +2,7 @@
 <section class="theme-light" id="questions">
   <div class="bg-decor"><div class="blob" style="width:350px;height:350px;bottom:0;right:0;background:var(--color-mba-red);opacity:0.12;"></div></div>
   <div class="container">
-    <span class="eyebrow reveal">Before you choose</span>
+    <span class="eyebrow reveal">{{ data_get($pageContent, 'ui.eyebrows.questions', 'Before you choose') }}</span>
     <div class="mask"><h2 class="section-title mask__inner">{{ data_get($pageContent, 'questions.heading', 'Questions about the bachelor’s routes') }}</h2></div>
     <div class="questions-grid bachelor-questions__grid">
       @foreach(data_get($pageContent, 'questions.items', []) as $item)

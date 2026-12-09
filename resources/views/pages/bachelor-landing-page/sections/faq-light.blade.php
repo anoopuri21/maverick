@@ -1,7 +1,7 @@
 <!-- ============ FAQ (LIGHT) ============ -->
 <section class="theme-light" id="faq" style="background:var(--color-white);">
   <div class="container">
-    <span class="eyebrow reveal">FAQ</span>
+    <span class="eyebrow reveal">{{ data_get($pageContent, 'ui.eyebrows.faq', 'FAQ') }}</span>
     <div class="mask"><h2 class="section-title mask__inner">{{ data_get($pageContent, 'faq.heading', 'Bachelor’s route questions') }}</h2></div>
     <div class="faq-list">
       @foreach($faqItems as $index => $item)

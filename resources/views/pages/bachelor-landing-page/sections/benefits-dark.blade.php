@@ -2,7 +2,7 @@
 <section class="theme-dark" id="benefits">
   <div class="bg-decor"><div class="blob" style="width:400px;height:400px;top:-10%;left:-5%;background:var(--color-mba-blue);"></div><div class="dot-grid" style="width:100%;height:100%;color:#fff;"></div></div>
   <div class="container">
-    <span class="eyebrow reveal">Compare what matters</span>
+    <span class="eyebrow reveal">{{ data_get($pageContent, 'ui.eyebrows.benefits', 'Compare what matters') }}</span>
     <div class="mask"><h2 class="section-title mask__inner">{{ data_get($pageContent, 'benefits.heading', 'Choose a programme that fits your plans') }}</h2></div>
     <p class="section-lede reveal">{{ data_get($pageContent, 'benefits.intro', 'Compare study format, duration and entry requirements alongside fees, location and your other commitments.') }}</p>
     <div class="benefits-grid bachelor-benefits__grid">

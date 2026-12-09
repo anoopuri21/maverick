@@ -2,7 +2,7 @@
 <section class="theme-dark" id="fees">
   <div class="bg-decor"><div class="blob" style="width:350px;height:350px;bottom:-10%;right:-5%;background:var(--color-mba-red);"></div></div>
   <div class="container">
-    <span class="eyebrow reveal">Fees and payment details</span>
+    <span class="eyebrow reveal">{{ data_get($pageContent, 'ui.eyebrows.fees', 'Fees and payment details') }}</span>
     <div class="mask"><h2 class="section-title mask__inner">{{ data_get($pageContent, 'fees.heading', 'Request a current fee plan for your chosen route') }}</h2></div>
     <p class="section-lede reveal">{{ data_get($pageContent, 'fees.intro', 'Fees vary by programme and intake. Ask admissions for a current, itemised quotation for the route you are considering.') }}</p>
     <div class="fees-grid bachelor-fees__grid">
