@@ -37,6 +37,23 @@ class BachelorLandingPageTest extends TestCase
         $response->assertDontSee('name="qualification"', false);
         $response->assertSee('assets/css/bachelor-landing-motion.css', false);
         $response->assertSee('assets/js/bachelor-landing-motion.js', false);
+        $response->assertSee('assets/css/mba-partners.css', false);
+        $response->assertSee('assets/js/archive-partners.js', false);
+        $response->assertSee('id="mlp-partners"', false);
+
+        $html = $response->getContent();
+        $overviewStart = strpos($html, 'id="online-degrees-uae"');
+        $overviewEnd = strpos($html, '</section>', $overviewStart);
+        $sharedPartnersStart = strpos($html, 'id="mlp-partners"');
+        $existingCardsStart = strpos($html, 'id="partners"');
+
+        $this->assertNotFalse($overviewStart);
+        $this->assertNotFalse($overviewEnd);
+        $this->assertNotFalse($sharedPartnersStart);
+        $this->assertNotFalse($existingCardsStart);
+        $this->assertGreaterThan($overviewEnd, $sharedPartnersStart);
+        $this->assertLessThan($existingCardsStart, $sharedPartnersStart);
+        $this->assertSame(1, substr_count($html, 'id="mlp-partners"'));
     }
 
     public function test_settings_drive_public_copy_and_seo_and_output_is_escaped(): void

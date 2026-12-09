@@ -39,7 +39,9 @@
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-motion.css') }}">
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-hero-form.css') }}">
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-sections.css') }}">
+<link rel="stylesheet" href="{{ cached_asset('assets/css/mba-partners.css') }}">
 <script src="{{ cached_asset('assets/js/bachelor-landing-motion.js') }}" defer></script>
+<script src="{{ cached_asset('assets/js/archive-partners.js') }}" defer></script>
 
 <style>
 :root {
@@ -703,6 +705,7 @@ footer { padding-block: var(--section-padding) 28px; }
 <main>
 @include('pages.bachelor-landing-page.sections.hero')
 @include('pages.bachelor-landing-page.sections.online-bachelor-s-routes-seo-overview')
+@include('sections.mba-partners')
 @include('pages.bachelor-landing-page.sections.partners-light')
 @include('pages.bachelor-landing-page.sections.study-destinations')
 @include('pages.bachelor-landing-page.sections.programme-overview-light')
