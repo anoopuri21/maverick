@@ -113,6 +113,13 @@ class BachelorLandingPageTest extends TestCase
         $response->assertSee('data-testimonial-next', false);
         $response->assertSee('data-testimonial-toggle', false);
         $response->assertSee('id="catalogue"', false);
+        $response->assertSee('data-testid="gbp-comparison"', false);
+        $response->assertSee('data-testid="gbp-comparison-card-1"', false);
+        $response->assertSee('Traditional Route', false);
+        $response->assertSee('Maverick Hybrid / Online Route', false);
+        $response->assertSee('Maverick On-Campus Route', false);
+        $response->assertSee('EUR 58,000', false);
+        $response->assertSee('id="fees"', false);
         $response->assertDontSee('id="mlp-partners"', false);
         $response->assertDontSee('mba-partners.css', false);
         $response->assertDontSee('archive-partners.js', false);

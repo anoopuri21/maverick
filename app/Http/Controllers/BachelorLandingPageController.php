@@ -9,6 +9,7 @@ use App\Services\BachelorLandingPageContentSanitizer;
 use App\Services\BachelorProgrammeDirectory;
 use App\Settings\BachelorLandingPageSettings;
 use App\Settings\BachelorLandingSeoSettings;
+use App\Settings\GbpComparisonSettings;
 use App\Settings\MbaMastersTestimonialsSettings;
 use App\Support\BachelorLandingPageContentDefaults;
 use Illuminate\View\View;
@@ -33,6 +34,8 @@ class BachelorLandingPageController extends Controller
         $catalogueFilters = $directoryData['filters'];
         $seo = $sanitizer->sanitizeSeo(safe_settings(BachelorLandingSeoSettings::class));
         $testimonials = safe_settings(MbaMastersTestimonialsSettings::class);
+        $bachelorFeesComparison = safe_settings(GbpComparisonSettings::class);
+        $bachelorFeesComparison->cards = settings_array($bachelorFeesComparison->cards ?? []);
         $universityPartners = GupPartnerUniversity::query()
             ->where('is_active', true)
             ->hasPublicSlug()
@@ -62,6 +65,7 @@ class BachelorLandingPageController extends Controller
             'accreditationLogos' => $accreditationLogos,
             'universityPartners' => $universityPartners,
             'testimonials' => $testimonials,
+            'bachelorFeesComparison' => $bachelorFeesComparison,
         ]);
     }
 }
