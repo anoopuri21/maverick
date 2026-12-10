@@ -25,7 +25,7 @@ class ManageFaqClose extends Page implements HasForms
 
     protected static ?string $navigationIcon = 'heroicon-o-academic-cap';
 
-    protected static ?string $navigationGroup = 'Master Landing page';
+    protected static ?string $navigationGroup = 'Landing Pages';
 
     protected static ?string $navigationLabel = 'MBA Masters — FAQ & Close';
 

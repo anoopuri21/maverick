@@ -53,7 +53,7 @@ class AdminPanelProvider extends PanelProvider
                 'Insights',
                 'Global Content',
                 'Our Story Page',
-                'Master Landing page',
+                'Landing Pages',
                 'Bachelor Landing Page',
                 'Site Settings',
             ])

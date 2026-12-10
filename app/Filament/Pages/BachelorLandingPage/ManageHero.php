@@ -59,7 +59,7 @@ class ManageHero extends Page implements HasForms
             ->schema([
                 Placeholder::make('_hero_hint')
                     ->label('')
-                    ->content('Edit the Bachelor landing page hero. Enquiry form field labels remain fixed; the rest of the hero copy, options and CTA labels can be updated here.'),
+                    ->content('These settings apply only to the Bachelor landing page (/bachelor-degrees-uae-gcc); the homepage hero is not affected. Enquiry form field labels remain fixed; the rest of the hero copy, options and CTA labels can be updated here.'),
                 Section::make('Hero content')
                     ->description('Copy shown above the fold, including the enquiry panel. The subheading supports rich text.')
                     ->schema([
