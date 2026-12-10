@@ -3,6 +3,7 @@
 return [
             'media' => [
                 'hero_background' => null,
+                'hero_background_alt' => 'Dubai skyline',
                 'counsellor_image' => null,
                 'final_cta_background' => null,
                 'audience_one' => null,

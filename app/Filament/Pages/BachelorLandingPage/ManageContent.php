@@ -530,6 +530,8 @@ class ManageContent extends Page implements HasForms
         foreach ([
             'hero',
             'media.hero_background',
+            'media.hero_background_asset_id',
+            'media.hero_background_alt',
             'ui.hero_graphic',
             'ui.hero_points',
             'ui.hero_form_kicker',

@@ -46,9 +46,11 @@ class ManageHero extends Page implements HasForms
         );
 
         $background = data_get($content, 'media.hero_background');
-        $assetId = filled($background)
-            ? MediaAsset::query()->where('url', $background)->value('id')
-            : null;
+        $assetId = data_get($content, 'media.hero_background_asset_id');
+
+        if (blank($assetId) && filled($background)) {
+            $assetId = MediaAsset::query()->where('url', $background)->value('id');
+        }
 
         $content['media']['hero_background_asset_id'] = $assetId;
 
@@ -143,6 +145,10 @@ class ManageHero extends Page implements HasForms
                     ->description('Choose an image from the media library or upload a new one.')
                     ->schema([
                         TextInput::make('content.media.hero_background')->hidden(),
+                        TextInput::make('content.media.hero_background_alt')
+                            ->label('Background image alternative text')
+                            ->required()
+                            ->maxLength(180),
                         MediaPicker::forField('content.media.hero_background', 'bachelor-landing/hero')
                             ->label('Background image'),
                     ]),

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\BachelorLandingPage\ManageContent;
+use App\Filament\Pages\BachelorLandingPage\ManageHero;
 use App\Models\GupPartnerUniversity;
 use App\Models\MediaAsset;
 use App\Models\OurStoryTestimonial;
@@ -13,6 +14,7 @@ use App\Models\UniversityPartner;
 use App\Models\User;
 use App\Settings\BachelorLandingPageSettings;
 use App\Settings\BachelorLandingSeoSettings;
+use App\Settings\HeroSettings;
 use App\Settings\MbaMastersTestimonialsSettings;
 use App\Settings\VoicesTestimonialsSettings;
 use App\Support\TestimonialPages;
@@ -197,37 +199,157 @@ class BachelorLandingPageTest extends TestCase
         $response->assertSee('Managed navigation label', false);
     }
 
-    public function test_admin_can_save_rich_copy_and_media_without_editing_enquiry_field_labels(): void
+    public function test_bachelor_hero_editor_saves_its_copy_and_image_without_changing_homepage_or_field_labels(): void
     {
         $pageSettings = app(BachelorLandingPageSettings::class);
-        $pageSettings->content = ['ui' => ['form_copy' => ['name_label' => 'Applicant name']]];
+        $pageSettings->content = ['ui' => ['form_copy' => [
+            'name_label' => 'Applicant name',
+            'phone_label' => 'Phone fixed copy',
+            'email_label' => 'Email fixed copy',
+            'country_label' => 'Country fixed copy',
+            'programme_label' => 'Programme fixed copy',
+            'timeline_label' => 'Timeline fixed copy',
+            'honeypot_label' => 'Honeypot fixed copy',
+        ]]];
         $pageSettings->save();
         app()->forgetInstance(BachelorLandingPageSettings::class);
 
+        $homepageHeroBefore = app(HeroSettings::class)->toArray();
         $admin = User::factory()->create(['is_admin' => true]);
 
         Livewire::actingAs($admin)
             ->test(ManageContent::class)
             ->set('data.content.ui.overview_routes.bba_text', '<p>Updated <strong>reviewed</strong> BBA summary.</p>')
             ->set('data.content.ui.chrome.nav_courses', 'Study options')
-            ->set('data.content.media.hero_background', 'https://example.test/bachelor-hero.webp')
             ->call('save')
-            ->assertHasNoErrors()
-            ->assertDontSee('Enquiry form labels and options');
+            ->assertHasNoErrors();
+
+        Livewire::actingAs($admin)
+            ->test(ManageHero::class)
+            ->set('data.content.hero.heading', 'Bachelor hero heading updated')
+            ->set('data.content.hero.subheading', '<p>Bachelor subheading with <strong>rich text</strong>.</p>')
+            ->set('data.content.hero.form_heading', 'Bachelor enquiry heading updated')
+            ->set('data.content.hero.form_intro', '<p>Talk to our <em>Bachelor</em> admissions team.</p>')
+            ->set('data.content.ui.hero_graphic.title', 'Bachelor graphic title')
+            ->set('data.content.ui.hero_graphic.location_line', 'Bachelor location copy')
+            ->set('data.content.ui.hero_points.one', 'Bachelor highlight one')
+            ->set('data.content.ui.hero_points.two', 'Bachelor highlight two')
+            ->set('data.content.ui.hero_points.three', 'Bachelor highlight three')
+            ->set('data.content.ui.hero_points.four', 'Bachelor highlight four')
+            ->set('data.content.ui.actions.hero_primary', 'Bachelor primary CTA')
+            ->set('data.content.ui.actions.hero_secondary', 'Bachelor secondary CTA')
+            ->set('data.content.ui.hero_form_kicker', 'Bachelor admissions kicker')
+            ->set('data.content.ui.form_copy.name_label', 'Attempt to change fixed label')
+            ->set('data.content.ui.form_copy.phone_label', 'Attempt to change fixed label')
+            ->set('data.content.ui.form_copy.email_label', 'Attempt to change fixed label')
+            ->set('data.content.ui.form_copy.country_label', 'Attempt to change fixed label')
+            ->set('data.content.ui.form_copy.programme_label', 'Attempt to change fixed label')
+            ->set('data.content.ui.form_copy.timeline_label', 'Attempt to change fixed label')
+            ->set('data.content.ui.form_copy.honeypot_label', 'Attempt to change fixed label')
+            ->set('data.content.ui.form_copy.name_placeholder', 'Bachelor name prompt')
+            ->set('data.content.ui.form_copy.phone_placeholder', 'Bachelor phone prompt')
+            ->set('data.content.ui.form_copy.email_placeholder', 'Bachelor email prompt')
+            ->set('data.content.ui.form_copy.country_placeholder', 'Bachelor country prompt')
+            ->set('data.content.ui.form_copy.select_placeholder', 'Bachelor choose prompt')
+            ->set('data.content.ui.form_copy.programme_bba', 'Bachelor BBA option')
+            ->set('data.content.ui.form_copy.programme_bsc', 'Bachelor BSc option')
+            ->set('data.content.ui.form_copy.programme_uws', 'Bachelor BA option')
+            ->set('data.content.ui.form_copy.programme_topup', 'Bachelor top-up option')
+            ->set('data.content.ui.form_copy.programme_unsure', 'Bachelor undecided option')
+            ->set('data.content.ui.form_copy.timeline_not_decided', 'Bachelor timeline undecided')
+            ->set('data.content.ui.form_copy.timeline_one_to_three', 'Bachelor start soon')
+            ->set('data.content.ui.form_copy.timeline_three_to_six', 'Bachelor start later')
+            ->set('data.content.ui.form_copy.timeline_over_six', 'Bachelor start much later')
+            ->set('data.content.ui.form_copy.privacy_text', 'Bachelor privacy note')
+            ->set('data.content.ui.form_copy.privacy_link_label', 'Bachelor privacy link')
+            ->set('data.content.ui.actions.form_submit', 'Send Bachelor enquiry')
+            ->set('data.content.ui.form_copy.wait_message', 'Bachelor form preparation copy')
+            ->set('data.content.ui.form_copy.captcha_load_error', 'Bachelor captcha load copy')
+            ->set('data.content.ui.form_copy.captcha_required', 'Bachelor captcha required copy')
+            ->set('data.content.ui.form_copy.sending_label', 'Bachelor sending copy')
+            ->set('data.content.ui.form_copy.submit_error', 'Bachelor submit error copy')
+            ->set('data.content.media.hero_background', 'https://example.test/bachelor-hero.webp')
+            ->set('data.content.media.hero_background_alt', 'Custom Bachelor skyline description')
+            ->call('save')
+            ->assertHasNoErrors();
 
         app()->forgetInstance(BachelorLandingPageSettings::class);
         $content = app(BachelorLandingPageSettings::class)->content;
 
         $this->assertSame('<p>Updated <strong>reviewed</strong> BBA summary.</p>', $content['ui']['overview_routes']['bba_text']);
         $this->assertSame('Study options', $content['ui']['chrome']['nav_courses']);
+        $this->assertSame('Bachelor hero heading updated', $content['hero']['heading']);
+        $this->assertSame('<p>Bachelor subheading with <strong>rich text</strong>.</p>', $content['hero']['subheading']);
+        $this->assertSame('Bachelor enquiry heading updated', $content['hero']['form_heading']);
+        $this->assertSame('Bachelor graphic title', $content['ui']['hero_graphic']['title']);
+        $this->assertSame('Bachelor location copy', $content['ui']['hero_graphic']['location_line']);
+        $this->assertSame('Bachelor highlight four', $content['ui']['hero_points']['four']);
+        $this->assertSame('Bachelor primary CTA', $content['ui']['actions']['hero_primary']);
+        $this->assertSame('Bachelor secondary CTA', $content['ui']['actions']['hero_secondary']);
+        $this->assertSame('Bachelor name prompt', $content['ui']['form_copy']['name_placeholder']);
+        $this->assertSame('Bachelor BSc option', $content['ui']['form_copy']['programme_bsc']);
+        $this->assertSame('Bachelor start much later', $content['ui']['form_copy']['timeline_over_six']);
+        $this->assertSame('Bachelor privacy link', $content['ui']['form_copy']['privacy_link_label']);
         $this->assertSame('Applicant name', $content['ui']['form_copy']['name_label']);
+        $this->assertSame('Phone fixed copy', $content['ui']['form_copy']['phone_label']);
+        $this->assertSame('Email fixed copy', $content['ui']['form_copy']['email_label']);
+        $this->assertSame('Country fixed copy', $content['ui']['form_copy']['country_label']);
+        $this->assertSame('Programme fixed copy', $content['ui']['form_copy']['programme_label']);
+        $this->assertSame('Timeline fixed copy', $content['ui']['form_copy']['timeline_label']);
+        $this->assertSame('Honeypot fixed copy', $content['ui']['form_copy']['honeypot_label']);
         $this->assertSame('https://example.test/bachelor-hero.webp', $content['media']['hero_background']);
+        $this->assertSame('Custom Bachelor skyline description', $content['media']['hero_background_alt']);
+        $this->assertSame($homepageHeroBefore, app(HeroSettings::class)->toArray());
+        $this->assertSame('blp-manage-hero', ManageHero::getSlug());
+        $this->assertNotSame(ManageHero::getSlug(), \App\Filament\Pages\ManageHero::getSlug());
 
         $this->get(route('bachelor-landing-page'))
             ->assertOk()
+            ->assertSee('Bachelor hero heading updated')
+            ->assertSee('<strong>rich text</strong>', false)
+            ->assertSee('Bachelor enquiry heading updated')
+            ->assertSee('<em>Bachelor</em>', false)
+            ->assertSee('Bachelor admissions kicker')
+            ->assertSee('Bachelor graphic title')
+            ->assertSee('Bachelor location copy')
+            ->assertSee('Bachelor highlight one')
+            ->assertSee('Bachelor highlight two')
+            ->assertSee('Bachelor highlight three')
+            ->assertSee('Bachelor highlight four')
+            ->assertSee('Bachelor primary CTA')
+            ->assertSee('Bachelor secondary CTA')
+            ->assertSee('placeholder="Bachelor name prompt"', false)
+            ->assertSee('placeholder="Bachelor phone prompt"', false)
+            ->assertSee('placeholder="Bachelor email prompt"', false)
+            ->assertSee('placeholder="Bachelor country prompt"', false)
+            ->assertSee('Bachelor choose prompt')
+            ->assertSee('Bachelor BBA option')
+            ->assertSee('Bachelor BSc option')
+            ->assertSee('Bachelor BA option')
+            ->assertSee('Bachelor top-up option')
+            ->assertSee('Bachelor undecided option')
+            ->assertSee('Bachelor timeline undecided')
+            ->assertSee('Bachelor start soon')
+            ->assertSee('Bachelor start later')
+            ->assertSee('Bachelor start much later')
+            ->assertSee('Bachelor privacy note')
+            ->assertSee('Bachelor privacy link')
+            ->assertSee('Send Bachelor enquiry')
+            ->assertSee('data-wait-message="Bachelor form preparation copy"', false)
+            ->assertSee('data-captcha-load-error="Bachelor captcha load copy"', false)
+            ->assertSee('data-captcha-required="Bachelor captcha required copy"', false)
+            ->assertSee('data-sending-label="Bachelor sending copy"', false)
+            ->assertSee('data-submit-error="Bachelor submit error copy"', false)
             ->assertSee('Applicant name')
-            ->assertSee('<strong>reviewed</strong>', false)
-            ->assertSee('src="https://example.test/bachelor-hero.webp"', false);
+            ->assertSee('Phone fixed copy')
+            ->assertSee('Email fixed copy')
+            ->assertSee('Country fixed copy')
+            ->assertSee('Programme fixed copy')
+            ->assertSee('Timeline fixed copy')
+            ->assertSee('Honeypot fixed copy')
+            ->assertSee('src="https://example.test/bachelor-hero.webp"', false)
+            ->assertSee('alt="Custom Bachelor skyline description"', false)
+            ->assertDontSee('Attempt to change fixed label');
     }
 
     public function test_admin_media_library_selection_is_saved_as_frontend_image_url(): void
@@ -244,7 +366,7 @@ class BachelorLandingPageTest extends TestCase
         $admin = User::factory()->create(['is_admin' => true]);
 
         Livewire::actingAs($admin)
-            ->test(ManageContent::class)
+            ->test(ManageHero::class)
             ->set('data.content.media.hero_background_asset_id', $asset->id)
             ->call('save')
             ->assertHasNoErrors();
@@ -259,6 +381,17 @@ class BachelorLandingPageTest extends TestCase
             ->assertOk()
             ->assertSee('src="https://cdn.example.test/bachelor-hero.webp"', false);
 
+        Livewire::actingAs($admin)
+            ->test(ManageContent::class)
+            ->set('data.content.ui.chrome.nav_courses', 'Save another Bachelor section')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+        $content = app(BachelorLandingPageSettings::class)->content;
+        $this->assertSame($asset->id, $content['media']['hero_background_asset_id']);
+        $this->assertSame('https://cdn.example.test/bachelor-hero.webp', $content['media']['hero_background']);
+
         // A linked asset must win over a stale/legacy URL if older admin data
         // was saved before the selected asset URL had been synchronized.
         $pageSettings = app(BachelorLandingPageSettings::class);
@@ -270,6 +403,16 @@ class BachelorLandingPageTest extends TestCase
         ];
         $pageSettings->save();
         app()->forgetInstance(BachelorLandingPageSettings::class);
+
+        Livewire::actingAs($admin)
+            ->test(ManageHero::class)
+            ->assertSet('data.content.media.hero_background_asset_id', $asset->id)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+        $content = app(BachelorLandingPageSettings::class)->content;
+        $this->assertSame('https://cdn.example.test/bachelor-hero.webp', $content['media']['hero_background']);
 
         $this->get(route('bachelor-landing-page'))
             ->assertOk()
@@ -287,18 +430,25 @@ class BachelorLandingPageTest extends TestCase
         $admin = User::factory()->create(['is_admin' => true]);
 
         Livewire::actingAs($admin)
-            ->test(ManageContent::class)
+            ->test(ManageHero::class)
             ->assertSet('data.content.hero.heading', 'Bachelor’s degree routes for students in the UAE and GCC')
+            ->assertSet('data.content.ui.form_copy.name_placeholder', 'Your name')
+            ->assertSee('Text beneath the heading')
+            ->assertSee('Background image')
+            ->assertDontSee('Background Video URL')
+            ->assertDontSee('Headline Line 3 (Accent/Red)');
+
+        Livewire::actingAs($admin)
+            ->test(ManageContent::class)
             ->assertSet('data.content.documents.groups.0.items.0.text', 'Passport copy')
-            ->assertSet('data.content.ui.form_copy.name_label', 'Full name')
-            ->assertSee('Hero & overview')
+            ->assertSee('Overview copy')
             ->assertSee('Overview & routes')
             ->assertSee('Advice & requirements')
             ->assertSee('Fees & preparation')
             ->assertSee('Support & FAQs')
             ->assertSee('Programme catalogue')
             ->assertSee('Images & media')
-            ->assertDontSee('Section headings and introductions')
+            ->assertDontSee('Hero and enquiry panel')
             ->assertDontSee('Enquiry form labels and options');
     }
 
