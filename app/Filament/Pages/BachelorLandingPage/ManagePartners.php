@@ -5,6 +5,7 @@ namespace App\Filament\Pages\BachelorLandingPage;
 use App\Filament\Concerns\SavesSettingsGroups;
 use App\Filament\Forms\Components\MediaPicker;
 use App\Settings\BachelorLandingPageSettings;
+use App\Support\BachelorLandingPageContentDefaults;
 use App\Support\BachelorLandingPageOptions;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
