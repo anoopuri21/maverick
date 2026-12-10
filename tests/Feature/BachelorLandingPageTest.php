@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Filament\Pages\BachelorLandingPage\ManageContent;
 use App\Filament\Pages\BachelorLandingPage\ManageExploreDegree;
 use App\Filament\Pages\BachelorLandingPage\ManageHero;
+use App\Filament\Pages\BachelorLandingPage\ManagePartners;
 use App\Models\GupPartnerUniversity;
 use App\Models\MediaAsset;
 use App\Models\OurStoryTestimonial;
@@ -312,6 +313,69 @@ class BachelorLandingPageTest extends TestCase
             ->assertSee('Additional card link updated')
             ->assertSee('Closing lead updated')
             ->assertSee('Closing guidance updated');
+    }
+
+    public function test_partners_editor_controls_cards_and_custom_logos_without_losing_them_on_other_section_saves(): void
+    {
+        $asset = MediaAsset::query()->create([
+            'hash' => str_repeat('c', 64),
+            'original_name' => 'bachelor-partner-logo.webp',
+            'mime_type' => 'image/webp',
+            'url' => 'https://cdn.example.test/bachelor-partner-logo.webp',
+            'folder' => 'bachelor-landing/partners',
+            'disk_env' => 'testing',
+        ]);
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        Livewire::actingAs($admin)
+            ->test(ManagePartners::class)
+            ->set('data.content.ui.eyebrows.partners', 'Partner eyebrow updated')
+            ->set('data.content.partners.heading', 'Partner heading updated')
+            ->set('data.content.partners.intro', '<p>Partner introduction with <strong>rich text</strong>.</p>')
+            ->set('data.content.partners.cards.0.title', 'Bachelor-specific partner')
+            ->set('data.content.partners.cards.0.icon', 'layers')
+            ->set('data.content.partners.cards.0.description', '<p>Partner card <em>copy</em> updated.</p>')
+            ->set('data.content.partners.cards.0.link_label', 'Partner details link')
+            ->set('data.content.partners.cards.0.link_url', '#fees')
+            ->set('data.content.partners.cards.0.logo_url_asset_id', $asset->id)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+        $content = app(BachelorLandingPageSettings::class)->content;
+        $this->assertSame('https://cdn.example.test/bachelor-partner-logo.webp', $content['partners']['cards'][0]['logo_url']);
+        $this->assertSame($asset->id, $content['partners']['cards'][0]['logo_url_asset_id']);
+        $this->assertSame('Bachelor-specific partner', $content['partners']['cards'][0]['title']);
+        $this->assertCount(4, $content['partners']['cards']);
+        $this->assertSame('blp-partners', ManagePartners::getSlug());
+        $this->assertSame('Partners', ManagePartners::getNavigationLabel());
+        $this->assertSame('Bachelor Landing Page', ManagePartners::getNavigationGroup());
+        $this->assertSame(3, ManagePartners::getNavigationSort());
+
+        Livewire::actingAs($admin)
+            ->test(ManageContent::class)
+            ->set('data.content.ui.chrome.nav_courses', 'Save an unrelated Bachelor section')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertDontSee('Provider and pathway cards')
+            ->assertDontSee('Provider cards eyebrow');
+
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+        $content = app(BachelorLandingPageSettings::class)->content;
+        $this->assertSame($asset->id, $content['partners']['cards'][0]['logo_url_asset_id']);
+        $this->assertSame('Partner eyebrow updated', $content['ui']['eyebrows']['partners']);
+        $this->assertSame('Save an unrelated Bachelor section', $content['ui']['chrome']['nav_courses']);
+
+        $this->get(route('bachelor-landing-page'))
+            ->assertOk()
+            ->assertSee('Partner eyebrow updated')
+            ->assertSee('Partner heading updated')
+            ->assertSee('<strong>rich text</strong>', false)
+            ->assertSee('Bachelor-specific partner')
+            ->assertSee('Partner card <em>copy</em> updated.', false)
+            ->assertSee('Partner details link')
+            ->assertSee('href="#fees"', false)
+            ->assertSee('src="https://cdn.example.test/bachelor-partner-logo.webp"', false);
     }
 
     public function test_bachelor_hero_editor_saves_its_copy_and_image_without_changing_homepage_or_field_labels(): void

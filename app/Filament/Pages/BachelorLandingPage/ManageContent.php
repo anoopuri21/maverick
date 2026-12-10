@@ -33,7 +33,7 @@ class ManageContent extends Page implements HasForms
 
     protected static ?string $navigationLabel = 'Other Sections';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     protected static string $view = 'filament.pages.bachelor-landing-page.manage-content';
 
@@ -79,35 +79,9 @@ class ManageContent extends Page implements HasForms
                         Tab::make('Overview & routes')
                             ->icon('heroicon-o-map')
                             ->schema([
-                                $this->copyFields('partners', 'Universities and providers'),
                                 $this->copyFields('destinations', 'Study location and delivery'),
                                 $this->copyFields('programmes', 'Programme options'),
                                 $this->copyFields('catalogue', 'Programme directory'),
-                                Section::make('Institution cards')
-                                    ->description('Keep descriptions aligned with the current public route information.')
-                                    ->schema([
-                                        Repeater::make('content.partners.cards')
-                                            ->label('Provider and pathway cards')
-                                            ->schema([
-                                                Select::make('icon')->label('Icon')->options($this->iconOptions())->required(),
-                                                TextInput::make('title')->label('Card title')->required()->maxLength(140),
-                                                $this->richEditor('description')->label('Description')->required()->maxLength(900)->columnSpanFull(),
-                                                TextInput::make('link_label')->label('Link label')->required()->maxLength(100),
-                                                Select::make('link_url')->label('Link target')->options([
-                                                    '#programmes' => 'Programme options',
-                                                    '#admission-documents' => 'Admission documents',
-                                                    '#fees' => 'Fees',
-                                                    '#faq' => 'FAQ',
-                                                ])->required(),
-                                            ])
-                                            ->columns(2)
-                                            ->defaultItems(0)
-                                            ->reorderable()
-                                            ->collapsible()
-                                            ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
-                                            ->addActionLabel('Add provider card')
-                                            ->columnSpanFull(),
-                                    ]),
                                 Section::make('Study destinations')
                                     ->schema([
                                         Repeater::make('content.destinations.items')
@@ -386,7 +360,6 @@ class ManageContent extends Page implements HasForms
                                     ->description('Edit section eyebrow labels and action labels. Programme details, form field names and security behaviour are controlled separately and are not changed here.')
                                     ->schema([
                                         ...$this->microcopyFields('eyebrows', [
-                                            'partners' => 'Provider cards eyebrow',
                                             'destinations' => 'Study destinations eyebrow',
                                             'programmes' => 'Programme options eyebrow',
                                             'catalogue' => 'Programme catalogue eyebrow',
@@ -496,7 +469,9 @@ class ManageContent extends Page implements HasForms
             'ui.actions.hero_primary',
             'ui.actions.hero_secondary',
             'overview',
+            'partners',
             'ui.eyebrows.overview',
+            'ui.eyebrows.partners',
             'ui.overview_graphic',
             'ui.overview_guide',
             'ui.overview_routes',
