@@ -33,7 +33,7 @@ class ManageContent extends Page implements HasForms
 
     protected static ?string $navigationLabel = 'Other Sections';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     protected static string $view = 'filament.pages.bachelor-landing-page.manage-content';
 
@@ -57,49 +57,12 @@ class ManageContent extends Page implements HasForms
             ->schema([
                 Placeholder::make('_content_hint')
                     ->label('')
-                    ->content('Manage Bachelor landing-page sections by topic. Hero content is managed separately in the Hero page; programme listings come from the programme database, and enquiry form field labels remain fixed.'),
+                    ->content('Manage the remaining Bachelor landing-page sections. Hero and Explore Degree content have their own pages; programme listings come from the programme database, and enquiry form field labels remain fixed.'),
                 Tabs::make('Bachelor landing page content')
                     ->tabs([
-                        Tab::make('Overview copy')
-                            ->icon('heroicon-o-sparkles')
+                        Tab::make('Prior study')
+                            ->icon('heroicon-o-academic-cap')
                             ->schema([
-                                Section::make('Study overview guide and route cards')
-                                    ->description('Copy only. The graphic, card count, order, iconography and layout stay fixed; confirm provider details before changing route wording.')
-                                    ->schema([
-                                        TextInput::make('content.ui.overview_graphic.overline')->label('Graphic overline')->required()->maxLength(100),
-                                        TextInput::make('content.ui.overview_graphic.credential_top')->label('Graphic credential line 1')->required()->maxLength(30),
-                                        TextInput::make('content.ui.overview_graphic.credential_bottom')->label('Graphic credential line 2')->required()->maxLength(30),
-                                        TextInput::make('content.ui.overview_graphic.issuer')->label('Graphic issuer prompt')->required()->maxLength(140),
-                                        TextInput::make('content.ui.overview_graphic.issuer_note')->label('Graphic detail prompt')->required()->maxLength(140),
-                                        $this->richEditor('content.ui.overview_graphic.caption')->label('Graphic caption')->required()->maxLength(300)->columnSpanFull(),
-                                        TextInput::make('content.ui.overview_graphic.city_one')->label('Graphic city 1')->required()->maxLength(24),
-                                        TextInput::make('content.ui.overview_graphic.city_two')->label('Graphic city 2')->required()->maxLength(24),
-                                        TextInput::make('content.ui.overview_graphic.city_three')->label('Graphic city 3')->required()->maxLength(24),
-                                        TextInput::make('content.ui.overview_graphic.city_four')->label('Graphic city 4')->required()->maxLength(24),
-                                        TextInput::make('content.ui.overview_guide.kicker')->label('Guide kicker')->required()->maxLength(100),
-                                        TextInput::make('content.ui.overview_guide.heading')->label('Guide heading')->required()->maxLength(180)->columnSpanFull(),
-                                        $this->richEditor('content.ui.overview_guide.intro')->label('Guide introduction')->required()->maxLength(400)->columnSpanFull(),
-                                        TextInput::make('content.ui.overview_guide.award_label')->label('Question 1 label')->required()->maxLength(80),
-                                        $this->richEditor('content.ui.overview_guide.award_text')->label('Question 1 text')->required()->maxLength(300),
-                                        TextInput::make('content.ui.overview_guide.format_label')->label('Question 2 label')->required()->maxLength(80),
-                                        $this->richEditor('content.ui.overview_guide.format_text')->label('Question 2 text')->required()->maxLength(300),
-                                        TextInput::make('content.ui.overview_guide.entry_label')->label('Question 3 label')->required()->maxLength(80),
-                                        $this->richEditor('content.ui.overview_guide.entry_text')->label('Question 3 text')->required()->maxLength(300),
-                                        TextInput::make('content.ui.overview_guide.cost_label')->label('Question 4 label')->required()->maxLength(80),
-                                        $this->richEditor('content.ui.overview_guide.cost_text')->label('Question 4 text')->required()->maxLength(300),
-                                        TextInput::make('content.ui.overview_routes.bba_title')->label('BBA route card title')->required()->maxLength(160),
-                                        $this->richEditor('content.ui.overview_routes.bba_text')->label('BBA route card copy')->required()->maxLength(700)->columnSpanFull(),
-                                        TextInput::make('content.ui.overview_routes.bba_link')->label('BBA route link label')->required()->maxLength(100),
-                                        TextInput::make('content.ui.overview_routes.gau_title')->label('GAU route card title')->required()->maxLength(160),
-                                        $this->richEditor('content.ui.overview_routes.gau_text')->label('GAU route card copy')->required()->maxLength(700)->columnSpanFull(),
-                                        TextInput::make('content.ui.overview_routes.gau_link')->label('GAU route link label')->required()->maxLength(100),
-                                        TextInput::make('content.ui.overview_routes.additional_title')->label('Additional route card title')->required()->maxLength(180),
-                                        $this->richEditor('content.ui.overview_routes.additional_text')->label('Additional route card copy')->required()->maxLength(1000)->columnSpanFull(),
-                                        TextInput::make('content.ui.overview_routes.additional_link')->label('Additional route link label')->required()->maxLength(100),
-                                        TextInput::make('content.ui.overview_footer.lead')->label('Overview footer lead')->required()->maxLength(180)->columnSpanFull(),
-                                        $this->richEditor('content.ui.overview_footer.text')->label('Overview footer copy')->required()->maxLength(400)->columnSpanFull(),
-                                    ])
-                                    ->columns(2),
                                 Section::make('Prior study copy')
                                     ->description('Keep eligibility and credit-transfer decisions institution-specific; do not imply guaranteed entry or advanced standing.')
                                     ->schema([
@@ -116,8 +79,6 @@ class ManageContent extends Page implements HasForms
                         Tab::make('Overview & routes')
                             ->icon('heroicon-o-map')
                             ->schema([
-                                $this->copyFields('overview', 'Programme overview'),
-                                $this->richEditor('content.overview.secondary')->label('Programme overview — additional paragraph')->maxLength(1400)->columnSpanFull(),
                                 $this->copyFields('partners', 'Universities and providers'),
                                 $this->copyFields('destinations', 'Study location and delivery'),
                                 $this->copyFields('programmes', 'Programme options'),
@@ -425,7 +386,6 @@ class ManageContent extends Page implements HasForms
                                     ->description('Edit section eyebrow labels and action labels. Programme details, form field names and security behaviour are controlled separately and are not changed here.')
                                     ->schema([
                                         ...$this->microcopyFields('eyebrows', [
-                                            'overview' => 'Study overview eyebrow',
                                             'partners' => 'Provider cards eyebrow',
                                             'destinations' => 'Study destinations eyebrow',
                                             'programmes' => 'Programme options eyebrow',
@@ -445,8 +405,6 @@ class ManageContent extends Page implements HasForms
                                         ...$this->microcopyFields('actions', [
                                             'counsellor_primary' => 'Admissions primary action',
                                             'counsellor_secondary' => 'Admissions secondary action',
-                                            'overview_primary' => 'Overview primary action',
-                                            'overview_secondary' => 'Overview secondary action',
                                             'final_primary' => 'Final enquiry action',
                                         ]),
                                     ])
@@ -537,6 +495,14 @@ class ManageContent extends Page implements HasForms
             'ui.hero_form_kicker',
             'ui.actions.hero_primary',
             'ui.actions.hero_secondary',
+            'overview',
+            'ui.eyebrows.overview',
+            'ui.overview_graphic',
+            'ui.overview_guide',
+            'ui.overview_routes',
+            'ui.overview_footer',
+            'ui.actions.overview_primary',
+            'ui.actions.overview_secondary',
         ] as $path) {
             $value = data_get($savedContent, $path);
             if ($value !== null) {

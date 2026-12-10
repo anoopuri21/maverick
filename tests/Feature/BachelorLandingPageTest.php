@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\BachelorLandingPage\ManageContent;
+use App\Filament\Pages\BachelorLandingPage\ManageExploreDegree;
 use App\Filament\Pages\BachelorLandingPage\ManageHero;
 use App\Models\GupPartnerUniversity;
 use App\Models\MediaAsset;
@@ -199,6 +200,120 @@ class BachelorLandingPageTest extends TestCase
         $response->assertSee('Managed navigation label', false);
     }
 
+    public function test_explore_degree_editor_manages_the_full_section_and_other_section_saves_preserve_it(): void
+    {
+        $pageSettings = app(BachelorLandingPageSettings::class);
+        $pageSettings->content = [];
+        $pageSettings->save();
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+
+        $admin = User::factory()->create(['is_admin' => true]);
+        $values = [
+            'ui.eyebrows.overview' => 'Explore Degree eyebrow updated',
+            'overview.heading' => 'Explore Degree heading updated',
+            'overview.intro' => '<p>Introduction with <strong>rich text</strong>.</p>',
+            'overview.secondary' => '<p>Additional introduction updated.</p>',
+            'ui.overview_graphic.aria_label' => 'Accessible degree illustration description',
+            'ui.overview_graphic.overline' => 'Graphic overline updated',
+            'ui.overview_graphic.credential_top' => 'UPDATED',
+            'ui.overview_graphic.credential_bottom' => 'DEGREE',
+            'ui.overview_graphic.issuer' => 'Awarding institution prompt updated',
+            'ui.overview_graphic.issuer_note' => 'Awarding detail updated',
+            'ui.overview_graphic.caption' => '<p>Graphic caption with <em>rich text</em>.</p>',
+            'ui.overview_graphic.city_one' => 'Dubai updated',
+            'ui.overview_graphic.city_two' => 'Riyadh updated',
+            'ui.overview_graphic.city_three' => 'Doha updated',
+            'ui.overview_graphic.city_four' => 'Muscat updated',
+            'ui.overview_guide.kicker' => 'Guide kicker updated',
+            'ui.overview_guide.heading' => 'Guide heading updated',
+            'ui.overview_guide.intro' => '<p>Guide introduction updated.</p>',
+            'ui.overview_guide.award_label' => 'Award prompt updated',
+            'ui.overview_guide.award_text' => '<p>Award guidance updated.</p>',
+            'ui.overview_guide.format_label' => 'Format prompt updated',
+            'ui.overview_guide.format_text' => '<p>Format guidance updated.</p>',
+            'ui.overview_guide.entry_label' => 'Entry prompt updated',
+            'ui.overview_guide.entry_text' => '<p>Entry guidance updated.</p>',
+            'ui.overview_guide.cost_label' => 'Cost prompt updated',
+            'ui.overview_guide.cost_text' => '<p>Cost guidance updated.</p>',
+            'ui.actions.overview_primary' => 'Explore CTA updated',
+            'ui.actions.overview_secondary' => 'Explore text link updated',
+            'ui.overview_routes.bba_title' => 'BBA card title updated',
+            'ui.overview_routes.bba_text' => '<p>BBA card copy updated.</p>',
+            'ui.overview_routes.bba_link' => 'BBA card link updated',
+            'ui.overview_routes.gau_title' => 'GAU card title updated',
+            'ui.overview_routes.gau_text' => '<p>GAU card copy updated.</p>',
+            'ui.overview_routes.gau_link' => 'GAU card link updated',
+            'ui.overview_routes.additional_title' => 'Additional card title updated',
+            'ui.overview_routes.additional_text' => '<p>Additional card copy updated.</p>',
+            'ui.overview_routes.additional_link' => 'Additional card link updated',
+            'ui.overview_footer.lead' => 'Closing lead updated',
+            'ui.overview_footer.text' => '<p>Closing guidance updated.</p>',
+        ];
+
+        $editor = Livewire::actingAs($admin)->test(ManageExploreDegree::class);
+        foreach ($values as $path => $value) {
+            $editor->set('data.content.'.$path, $value);
+        }
+        $editor->call('save')->assertHasNoErrors();
+
+        Livewire::actingAs($admin)
+            ->test(ManageContent::class)
+            ->set('data.content.ui.chrome.nav_courses', 'Save another Bachelor section')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertDontSee('Graphic overline');
+
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+        $content = app(BachelorLandingPageSettings::class)->content;
+        $this->assertSame($values['overview.heading'], $content['overview']['heading']);
+        $this->assertSame($values['ui.overview_routes.bba_title'], $content['ui']['overview_routes']['bba_title']);
+        $this->assertSame('blp-explore-degree', ManageExploreDegree::getSlug());
+        $this->assertSame('Bachelor Landing Page', ManageExploreDegree::getNavigationGroup());
+        $this->assertSame('Explore Degree', ManageExploreDegree::getNavigationLabel());
+        $this->assertSame(2, ManageExploreDegree::getNavigationSort());
+        $this->assertNotSame(ManageExploreDegree::getSlug(), ManageHero::getSlug());
+
+        $this->get(route('bachelor-landing-page'))
+            ->assertOk()
+            ->assertSee('Explore Degree eyebrow updated')
+            ->assertSee('Explore Degree heading updated')
+            ->assertSee('<strong>rich text</strong>', false)
+            ->assertSee('Additional introduction updated')
+            ->assertSee('aria-label="Accessible degree illustration description"', false)
+            ->assertSee('Graphic overline updated')
+            ->assertSee('Awarding institution prompt updated')
+            ->assertSee('Awarding detail updated')
+            ->assertSee('<em>rich text</em>', false)
+            ->assertSee('Dubai updated')
+            ->assertSee('Riyadh updated')
+            ->assertSee('Doha updated')
+            ->assertSee('Muscat updated')
+            ->assertSee('Guide kicker updated')
+            ->assertSee('Guide heading updated')
+            ->assertSee('Guide introduction updated')
+            ->assertSee('Award prompt updated')
+            ->assertSee('Award guidance updated')
+            ->assertSee('Format prompt updated')
+            ->assertSee('Format guidance updated')
+            ->assertSee('Entry prompt updated')
+            ->assertSee('Entry guidance updated')
+            ->assertSee('Cost prompt updated')
+            ->assertSee('Cost guidance updated')
+            ->assertSee('Explore CTA updated')
+            ->assertSee('Explore text link updated')
+            ->assertSee('BBA card title updated')
+            ->assertSee('BBA card copy updated')
+            ->assertSee('BBA card link updated')
+            ->assertSee('GAU card title updated')
+            ->assertSee('GAU card copy updated')
+            ->assertSee('GAU card link updated')
+            ->assertSee('Additional card title updated')
+            ->assertSee('Additional card copy updated')
+            ->assertSee('Additional card link updated')
+            ->assertSee('Closing lead updated')
+            ->assertSee('Closing guidance updated');
+    }
+
     public function test_bachelor_hero_editor_saves_its_copy_and_image_without_changing_homepage_or_field_labels(): void
     {
         $pageSettings = app(BachelorLandingPageSettings::class);
@@ -216,13 +331,6 @@ class BachelorLandingPageTest extends TestCase
 
         $homepageHeroBefore = app(HeroSettings::class)->toArray();
         $admin = User::factory()->create(['is_admin' => true]);
-
-        Livewire::actingAs($admin)
-            ->test(ManageContent::class)
-            ->set('data.content.ui.overview_routes.bba_text', '<p>Updated <strong>reviewed</strong> BBA summary.</p>')
-            ->set('data.content.ui.chrome.nav_courses', 'Study options')
-            ->call('save')
-            ->assertHasNoErrors();
 
         Livewire::actingAs($admin)
             ->test(ManageHero::class)
@@ -276,8 +384,6 @@ class BachelorLandingPageTest extends TestCase
         app()->forgetInstance(BachelorLandingPageSettings::class);
         $content = app(BachelorLandingPageSettings::class)->content;
 
-        $this->assertSame('<p>Updated <strong>reviewed</strong> BBA summary.</p>', $content['ui']['overview_routes']['bba_text']);
-        $this->assertSame('Study options', $content['ui']['chrome']['nav_courses']);
         $this->assertSame('Bachelor hero heading updated', $content['hero']['heading']);
         $this->assertSame('<p>Bachelor subheading with <strong>rich text</strong>.</p>', $content['hero']['subheading']);
         $this->assertSame('Bachelor enquiry heading updated', $content['hero']['form_heading']);
@@ -439,15 +545,27 @@ class BachelorLandingPageTest extends TestCase
             ->assertDontSee('Headline Line 3 (Accent/Red)');
 
         Livewire::actingAs($admin)
+            ->test(ManageExploreDegree::class)
+            ->assertSet('data.content.overview.heading', 'Bachelor’s degree options for UAE and GCC students')
+            ->assertSet('data.content.ui.overview_graphic.city_one', 'Dubai')
+            ->assertSee('Introduction')
+            ->assertSee('Degree graphic')
+            ->assertSee('Comparison guide')
+            ->assertSee('Degree route cards')
+            ->assertDontSee('Background Video URL');
+
+        Livewire::actingAs($admin)
             ->test(ManageContent::class)
             ->assertSet('data.content.documents.groups.0.items.0.text', 'Passport copy')
-            ->assertSee('Overview copy')
+            ->assertSee('Prior study')
             ->assertSee('Overview & routes')
             ->assertSee('Advice & requirements')
             ->assertSee('Fees & preparation')
             ->assertSee('Support & FAQs')
             ->assertSee('Programme catalogue')
             ->assertSee('Images & media')
+            ->assertDontSee('Graphic overline')
+            ->assertDontSee('Programme overview — additional paragraph')
             ->assertDontSee('Hero and enquiry panel')
             ->assertDontSee('Enquiry form labels and options');
     }
