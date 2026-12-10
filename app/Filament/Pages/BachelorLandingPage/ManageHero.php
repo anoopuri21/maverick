@@ -29,6 +29,8 @@ class ManageHero extends Page implements HasForms
 
     protected static ?string $navigationLabel = 'Hero';
 
+    protected static ?string $slug = 'blp-manage-hero';
+
     protected static ?int $navigationSort = 1;
 
     protected static string $view = 'filament.pages.bachelor-landing-page.manage-hero';
