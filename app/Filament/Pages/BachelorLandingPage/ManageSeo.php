@@ -23,13 +23,13 @@ class ManageSeo extends Page implements HasForms
 
     protected static ?string $navigationIcon = 'heroicon-o-magnifying-glass';
 
-    protected static ?string $navigationGroup = 'Landing Pages';
+    protected static ?string $navigationGroup = 'Bachelor Landing Page';
 
     protected static ?string $slug = 'bachelor-seo';
 
     protected static ?string $navigationLabel = 'Bachelor Landing Page — SEO';
 
-    protected static ?int $navigationSort = 8;
+    protected static ?int $navigationSort = 3;
 
     protected static string $view = 'filament.pages.bachelor-landing-page.manage-seo';
 

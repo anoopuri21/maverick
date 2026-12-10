@@ -29,11 +29,11 @@ class ManageContent extends Page implements HasForms
 
     protected static ?string $navigationIcon = 'heroicon-o-academic-cap';
 
-    protected static ?string $navigationGroup = 'Landing Pages';
+    protected static ?string $navigationGroup = 'Bachelor Landing Page';
 
-    protected static ?string $navigationLabel = 'Bachelor Landing Page — Content';
+    protected static ?string $navigationLabel = 'Other Sections';
 
-    protected static ?int $navigationSort = 7;
+    protected static ?int $navigationSort = 2;
 
     protected static string $view = 'filament.pages.bachelor-landing-page.manage-content';
 
@@ -57,24 +57,12 @@ class ManageContent extends Page implements HasForms
             ->schema([
                 Placeholder::make('_content_hint')
                     ->label('')
-                    ->content('Manage the Bachelor landing page by topic using the tabs below. Programme listings come from the programme database; enquiry form fields and labels are fixed.'),
+                    ->content('Manage Bachelor landing-page sections by topic. Hero content is managed separately in the Hero page; programme listings come from the programme database, and enquiry form field labels remain fixed.'),
                 Tabs::make('Bachelor landing page content')
                     ->tabs([
-                        Tab::make('Hero & overview')
+                        Tab::make('Overview copy')
                             ->icon('heroicon-o-sparkles')
                             ->schema([
-                                Section::make('Hero highlights')
-                                    ->description('Keep these points consistent with the currently reviewed route information.')
-                                    ->schema([
-                                        TextInput::make('content.ui.hero_graphic.title')->label('Hero graphic title')->required()->maxLength(60),
-                                        TextInput::make('content.ui.hero_graphic.location_line')->label('Hero graphic location line')->required()->maxLength(80),
-                                        TextInput::make('content.ui.hero_form_kicker')->label('Enquiry panel kicker')->required()->maxLength(100),
-                                        TextInput::make('content.ui.hero_points.one')->label('Highlight 1')->required()->maxLength(180),
-                                        TextInput::make('content.ui.hero_points.two')->label('Highlight 2')->required()->maxLength(180),
-                                        TextInput::make('content.ui.hero_points.three')->label('Highlight 3')->required()->maxLength(180),
-                                        TextInput::make('content.ui.hero_points.four')->label('Highlight 4')->required()->maxLength(180),
-                                    ])
-                                    ->columns(2),
                                 Section::make('Study overview guide and route cards')
                                     ->description('Copy only. The graphic, card count, order, iconography and layout stay fixed; confirm provider details before changing route wording.')
                                     ->schema([
@@ -122,14 +110,6 @@ class ManageContent extends Page implements HasForms
                                         $this->richEditor('content.ui.prior_study.credits_text')->label('University credits card copy')->required()->maxLength(600),
                                         TextInput::make('content.ui.prior_study.before_title')->label('Before proceeding card title')->required()->maxLength(120),
                                         $this->richEditor('content.ui.prior_study.before_text')->label('Before proceeding card copy')->required()->maxLength(600),
-                                    ])
-                                    ->columns(2),
-                                Section::make('Hero and enquiry panel')
-                                    ->schema([
-                                        TextInput::make('content.hero.heading')->label('Hero heading')->required()->maxLength(180)->columnSpanFull(),
-                                        $this->richEditor('content.hero.subheading')->label('Hero introduction')->required()->maxLength(1200)->columnSpanFull(),
-                                        TextInput::make('content.hero.form_heading')->label('Enquiry panel heading')->required()->maxLength(140),
-                                        $this->richEditor('content.hero.form_intro')->label('Enquiry panel introduction')->required()->maxLength(600),
                                     ])
                                     ->columns(2),
                             ]),
@@ -463,8 +443,6 @@ class ManageContent extends Page implements HasForms
                                             'final' => 'Final enquiry eyebrow',
                                         ]),
                                         ...$this->microcopyFields('actions', [
-                                            'hero_primary' => 'Hero primary action',
-                                            'hero_secondary' => 'Hero secondary action',
                                             'counsellor_primary' => 'Admissions primary action',
                                             'counsellor_secondary' => 'Admissions secondary action',
                                             'overview_primary' => 'Overview primary action',
@@ -516,8 +494,6 @@ class ManageContent extends Page implements HasForms
                                 Section::make('Page images')
                                     ->description('Choose an image from the library or upload a new one. Save this page to publish the change; clearing a slot restores its built-in default image.')
                                     ->schema([
-                                        TextInput::make('content.media.hero_background')->hidden(),
-                                        MediaPicker::forField('content.media.hero_background', 'bachelor-landing/hero')->label('Hero background image'),
                                         TextInput::make('content.media.counsellor_image')->hidden(),
                                         MediaPicker::forField('content.media.counsellor_image', 'bachelor-landing/counsellor')->label('Admissions support image'),
                                         TextInput::make('content.media.final_cta_background')->hidden(),
@@ -548,7 +524,23 @@ class ManageContent extends Page implements HasForms
             return;
         }
 
+        $savedContent = safe_settings(BachelorLandingPageSettings::class)->content ?? [];
+        $savedContent = is_array($savedContent) ? $savedContent : [];
         $content = $data['content'] ?? [];
+        foreach ([
+            'hero',
+            'media.hero_background',
+            'ui.hero_graphic',
+            'ui.hero_points',
+            'ui.hero_form_kicker',
+            'ui.actions.hero_primary',
+            'ui.actions.hero_secondary',
+        ] as $path) {
+            $value = data_get($savedContent, $path);
+            if ($value !== null) {
+                data_set($content, $path, $value);
+            }
+        }
         $content['media'] = is_array($content['media'] ?? null) ? $content['media'] : [];
         foreach ([
             'hero_background',
@@ -561,7 +553,6 @@ class ManageContent extends Page implements HasForms
             $content['media'] = MediaPicker::syncFieldFromAsset($content['media'], $mediaField);
         }
 
-        $savedContent = safe_settings(BachelorLandingPageSettings::class)->content ?? [];
         $fixedFormCopy = data_get($savedContent, 'ui.form_copy');
         if (is_array($fixedFormCopy)) {
             data_set($content, 'ui.form_copy', $fixedFormCopy);
