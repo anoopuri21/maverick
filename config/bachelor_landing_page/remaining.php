@@ -14,6 +14,7 @@ return [
                     'four' => 'Current fees and application documents',
                 ],
                 'overview_graphic' => [
+                    'aria_label' => 'Three-dimensional illustration of a university degree credential connected to study destinations across the Gulf',
                     'overline' => 'A degree journey, made clear',
                     'credential_top' => 'YOUR',
                     'credential_bottom' => 'DEGREE',

@@ -29,6 +29,19 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
+      - name: Run Bachelor landing page feature tests
+        run: |
+          set +e
+          php artisan test --compact tests/Feature/BachelorLandingPageTest.php 2>&1 | tee /tmp/bachelor-landing-tests.log
+          status=${PIPESTATUS[0]}
+
+          if [ "$status" -ne 0 ]; then
+            summary=$(tail -n 100 /tmp/bachelor-landing-tests.log | tr '\n' ' ' | cut -c1-3500 | sed 's/%/%25/g;s/\r/%0D/g')
+            echo "::error title=Bachelor landing page tests failed::$summary"
+          fi
+
+          exit "$status"
+
       - name: Run tests
         run: |
           set +e

@@ -4,10 +4,10 @@
 
         <div class="fi-form-actions mt-6">
             <x-filament::button type="submit">
-                Save Bachelor content
+                Save Page Settings
             </x-filament::button>
             <x-filament::button tag="a" color="gray" href="{{ url('/bachelor-degrees-uae-gcc') }}" target="_blank" rel="noopener">
-                Preview landing page
+                Preview Bachelor landing page
             </x-filament::button>
         </div>
     </form>
