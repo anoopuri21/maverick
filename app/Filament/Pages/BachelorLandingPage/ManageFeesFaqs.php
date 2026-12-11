@@ -42,6 +42,8 @@ class ManageFeesFaqs extends Page implements HasForms
 
     public array $data = [];
 
+    public array $saveDebug = [];
+
     public function mount(): void
     {
         $content = safe_settings(BachelorLandingPageSettings::class)->content ?? [];
@@ -287,7 +289,16 @@ class ManageFeesFaqs extends Page implements HasForms
             $content['ui']['eyebrows'][$section] = data_get($data, "content.ui.eyebrows.{$section}");
         }
 
-        if ($this->saveSettingsGroup(BachelorLandingPageSettings::class, ['content' => $content])) {
+        $this->saveDebug = [
+            'comparisonInput' => $comparisonInput,
+            'comparison' => $comparison,
+            'contentComparison' => $content['fees_comparison'] ?? null,
+        ];
+        $saved = $this->saveSettingsGroup(BachelorLandingPageSettings::class, ['content' => $content]);
+        $this->saveDebug['saved'] = $saved;
+        $this->saveDebug['persistedComparison'] = safe_settings(BachelorLandingPageSettings::class)->content['fees_comparison'] ?? null;
+
+        if ($saved) {
             Notification::make()->title('Bachelor fees and FAQ sections saved')->success()->send();
         }
     }
