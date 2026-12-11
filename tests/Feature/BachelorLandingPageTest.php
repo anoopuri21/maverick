@@ -25,6 +25,7 @@ use App\Settings\GbpComparisonSettings;
 use App\Settings\HeroSettings;
 use App\Settings\MbaMastersTestimonialsSettings;
 use App\Settings\VoicesTestimonialsSettings;
+use App\Support\BachelorLandingPageContentDefaults;
 use App\Support\TestimonialPages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -331,6 +332,15 @@ class BachelorLandingPageTest extends TestCase
             'folder' => 'bachelor-landing/partners',
             'disk_env' => 'testing',
         ]);
+        $cards = BachelorLandingPageContentDefaults::all()['partners']['cards'];
+        $cards[0] = array_replace($cards[0], [
+            'title' => 'Bachelor-specific partner',
+            'icon' => 'layers',
+            'description' => '<p>Partner card <em>copy</em> updated.</p>',
+            'link_label' => 'Partner details link',
+            'link_url' => '#fees',
+            'logo_url_asset_id' => $asset->id,
+        ]);
         $admin = User::factory()->create(['is_admin' => true]);
 
         Livewire::actingAs($admin)
@@ -338,12 +348,7 @@ class BachelorLandingPageTest extends TestCase
             ->set('data.content.ui.eyebrows.partners', 'Partner eyebrow updated')
             ->set('data.content.partners.heading', 'Partner heading updated')
             ->set('data.content.partners.intro', '<p>Partner introduction with <strong>rich text</strong>.</p>')
-            ->set('data.content.partners.cards.0.title', 'Bachelor-specific partner')
-            ->set('data.content.partners.cards.0.icon', 'layers')
-            ->set('data.content.partners.cards.0.description', '<p>Partner card <em>copy</em> updated.</p>')
-            ->set('data.content.partners.cards.0.link_label', 'Partner details link')
-            ->set('data.content.partners.cards.0.link_url', '#fees')
-            ->set('data.content.partners.cards.0.logo_url_asset_id', $asset->id)
+            ->set('data.content.partners.cards', $cards)
             ->call('save')
             ->assertHasNoErrors();
 
@@ -551,7 +556,13 @@ class BachelorLandingPageTest extends TestCase
         $editor = Livewire::actingAs($admin)->test(ManagePartners::class);
         $editor
             ->assertSet('data.content.destinations.heading', 'Study location and delivery')
-            ->assertSet('data.content.destinations.items.0.points.0.text', 'The Rushford BBA route is online and can be studied from the UAE/GCC.')
+            ->assertSet('data.content.destinations.items', function ($items): bool {
+                $destinations = is_array($items) ? array_values($items) : [];
+                $points = data_get($destinations[0] ?? [], 'points', []);
+                $points = is_array($points) ? array_values($points) : [];
+
+                return data_get($points[0] ?? [], 'text') === 'The Rushford BBA route is online and can be studied from the UAE/GCC.';
+            })
             ->assertSee('Study Destinations')
             ->set('data.content.ui.eyebrows.destinations', 'Destinations eyebrow updated')
             ->set('data.content.destinations.heading', 'Study destinations heading updated')
@@ -609,6 +620,14 @@ class BachelorLandingPageTest extends TestCase
 
     public function test_bachelor_hero_editor_saves_its_copy_and_image_without_changing_homepage_or_field_labels(): void
     {
+        $heroAsset = MediaAsset::query()->create([
+            'hash' => str_repeat('1', 64),
+            'original_name' => 'bachelor-hero.webp',
+            'mime_type' => 'image/webp',
+            'url' => 'https://cdn.example.test/bachelor-hero.webp',
+            'folder' => 'bachelor-landing/hero',
+            'disk_env' => 'testing',
+        ]);
         $pageSettings = app(BachelorLandingPageSettings::class);
         $pageSettings->content = ['ui' => ['form_copy' => [
             'name_label' => 'Applicant name',
@@ -669,7 +688,7 @@ class BachelorLandingPageTest extends TestCase
             ->set('data.content.ui.form_copy.captcha_required', 'Bachelor captcha required copy')
             ->set('data.content.ui.form_copy.sending_label', 'Bachelor sending copy')
             ->set('data.content.ui.form_copy.submit_error', 'Bachelor submit error copy')
-            ->set('data.content.media.hero_background', 'https://example.test/bachelor-hero.webp')
+            ->set('data.content.media.hero_background_asset_id', $heroAsset->id)
             ->set('data.content.media.hero_background_alt', 'Custom Bachelor skyline description')
             ->call('save')
             ->assertHasNoErrors();
@@ -696,7 +715,7 @@ class BachelorLandingPageTest extends TestCase
         $this->assertSame('Programme fixed copy', $content['ui']['form_copy']['programme_label']);
         $this->assertSame('Timeline fixed copy', $content['ui']['form_copy']['timeline_label']);
         $this->assertSame('Honeypot fixed copy', $content['ui']['form_copy']['honeypot_label']);
-        $this->assertSame('https://example.test/bachelor-hero.webp', $content['media']['hero_background']);
+        $this->assertSame('https://cdn.example.test/bachelor-hero.webp', $content['media']['hero_background']);
         $this->assertSame('Custom Bachelor skyline description', $content['media']['hero_background_alt']);
         $this->assertSame($homepageHeroBefore, app(HeroSettings::class)->toArray());
         $this->assertSame('blp-manage-hero', ManageHero::getSlug());
@@ -746,7 +765,7 @@ class BachelorLandingPageTest extends TestCase
             ->assertSee('Programme fixed copy')
             ->assertSee('Timeline fixed copy')
             ->assertSee('Honeypot fixed copy')
-            ->assertSee('src="https://example.test/bachelor-hero.webp"', false)
+            ->assertSee('src="https://cdn.example.test/bachelor-hero.webp"', false)
             ->assertSee('alt="Custom Bachelor skyline description"', false)
             ->assertDontSee('Attempt to change fixed label');
     }
