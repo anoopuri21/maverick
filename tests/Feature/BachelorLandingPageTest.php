@@ -1094,6 +1094,11 @@ class BachelorLandingPageTest extends TestCase
                 'link_label' => 'FAQ link updated',
                 'link_url' => '#fees',
             ]])
+            ->assertSet('data.content.fees_comparison.cards', function ($cards): bool {
+                $cards = is_array($cards) ? array_values($cards) : [];
+
+                return ($cards[0]['title'] ?? null) === 'Bachelor fee card updated';
+            })
             ->call('save')
             ->assertHasNoErrors();
 
