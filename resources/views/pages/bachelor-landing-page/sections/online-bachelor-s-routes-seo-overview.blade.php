@@ -10,7 +10,7 @@
     </div>
 
     <div class="degree-model-wrap reveal--scale">
-      <div class="degree-model" role="img" aria-label="Three-dimensional illustration of a university degree credential connected to study destinations across the Gulf">
+      <div class="degree-model" role="img" aria-label="{{ data_get($pageContent, 'ui.overview_graphic.aria_label', 'Three-dimensional illustration of a university degree credential connected to study destinations across the Gulf') }}">
         <div class="degree-model__orbit degree-model__orbit--one"></div>
         <div class="degree-model__orbit degree-model__orbit--two"></div>
         <div class="degree-model__credential">
