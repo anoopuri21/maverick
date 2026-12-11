@@ -6,6 +6,7 @@ use App\Filament\Pages\BachelorLandingPage\ManageContent;
 use App\Filament\Pages\BachelorLandingPage\ManageExploreDegree;
 use App\Filament\Pages\BachelorLandingPage\ManageHero;
 use App\Filament\Pages\BachelorLandingPage\ManagePartners;
+use App\Filament\Pages\BachelorLandingPage\ManageProgrammes;
 use App\Models\GupPartnerUniversity;
 use App\Models\MediaAsset;
 use App\Models\OurStoryTestimonial;
@@ -376,6 +377,162 @@ class BachelorLandingPageTest extends TestCase
             ->assertSee('Partner details link')
             ->assertSee('href="#fees"', false)
             ->assertSee('src="https://cdn.example.test/bachelor-partner-logo.webp"', false);
+    }
+
+    public function test_programme_admin_manages_both_sections_and_other_section_saves_preserve_them(): void
+    {
+        $pageSettings = app(BachelorLandingPageSettings::class);
+        $pageSettings->content = [];
+        $pageSettings->save();
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+
+        $category = ProgramCategory::create(['name' => 'Bachelor', 'slug' => ProgramCategory::BACHELOR_SLUG]);
+        $partner = UniversityPartner::create(['name' => 'Programme Test University', 'country' => 'UAE']);
+        Program::create([
+            'program_category_id' => $category->id,
+            'university_partner_id' => $partner->id,
+            'title' => 'Admin-managed BSc Marketing',
+            'slug' => 'admin-managed-bsc-marketing',
+            'level' => 'BSc',
+            'is_active' => true,
+        ]);
+
+        $admin = User::factory()->create(['is_admin' => true]);
+        $editor = Livewire::actingAs($admin)->test(ManageProgrammes::class);
+        $editor
+            ->assertSet('data.content.programmes.heading', 'Compare bachelor’s and top-up options')
+            ->assertSet('data.content.catalogue.heading', 'Find your programme by subject')
+            ->assertSee('Programmes')
+            ->assertSee('Catalogue')
+            ->set('data.content.ui.eyebrows.programmes', 'Programme eyebrow updated')
+            ->set('data.content.programmes.heading', 'Programme heading updated')
+            ->set('data.content.programmes.intro', '<p>Programme introduction with <strong>rich text</strong>.</p>')
+            ->set('data.content.programmes.routes', [
+                [
+                    'icon' => 'book',
+                    'flow_label' => 'Updated flow',
+                    'title' => 'Updated BBA route title',
+                    'subtitle' => 'Updated route subtitle',
+                    'description' => '<p>Updated route <em>description</em>.</p>',
+                    'tags' => [['text' => 'Updated route tag'], ['text' => 'Second route tag']],
+                ],
+                [
+                    'icon' => 'layers',
+                    'flow_label' => 'Added flow',
+                    'title' => 'Added route title',
+                    'subtitle' => 'Added route subtitle',
+                    'description' => '<p>Added route description.</p>',
+                    'tags' => [['text' => 'Added route tag']],
+                ],
+            ])
+            ->set('data.content.ui.prior_study.heading', 'Prior study heading updated')
+            ->set('data.content.ui.prior_study.diploma_title', 'Diploma title updated')
+            ->set('data.content.ui.prior_study.diploma_text', '<p>Diploma copy updated.</p>')
+            ->set('data.content.ui.prior_study.credits_title', 'Credits title updated')
+            ->set('data.content.ui.prior_study.credits_text', '<p>Credits copy updated.</p>')
+            ->set('data.content.ui.prior_study.before_title', 'Before proceeding title updated')
+            ->set('data.content.ui.prior_study.before_text', '<p>Before proceeding copy updated.</p>')
+            ->set('data.content.ui.eyebrows.catalogue', 'Catalogue eyebrow updated')
+            ->set('data.content.catalogue.heading', 'Catalogue heading updated')
+            ->set('data.content.catalogue.intro', '<p>Catalogue introduction with <strong>rich text</strong>.</p>');
+
+        $catalogueFields = [
+            'index_aria_label' => 'programme records',
+            'index_first_line' => 'available',
+            'index_second_line' => 'degrees',
+            'browse_subjects' => 'Updated filter heading',
+            'select_hint' => 'Updated filter hint',
+            'all_subjects' => 'Every subject',
+            'availability_note' => '<p>Updated availability note.</p>',
+            'browse_listings' => 'Updated results eyebrow',
+            'table_title' => 'Updated results heading',
+            'count_prefix' => 'Displaying',
+            'count_singular' => 'degree',
+            'count_plural' => 'degrees',
+            'programme_column' => 'Degree name',
+            'institution_column' => 'Awarding body',
+            'subject_column' => 'Study area',
+            'footnote' => '<p>Updated catalogue footnote.</p>',
+        ];
+        foreach ($catalogueFields as $field => $value) {
+            $editor->set("data.content.ui.catalogue_ui.{$field}", $value);
+        }
+
+        $editor->call('save')->assertHasNoErrors();
+
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+        $content = app(BachelorLandingPageSettings::class)->content;
+        $this->assertSame('Programme eyebrow updated', $content['ui']['eyebrows']['programmes']);
+        $this->assertSame('Programme heading updated', $content['programmes']['heading']);
+        $this->assertSame('<p>Programme introduction with <strong>rich text</strong>.</p>', $content['programmes']['intro']);
+        $this->assertSame('book', $content['programmes']['routes'][0]['icon']);
+        $this->assertSame('Updated flow', $content['programmes']['routes'][0]['flow_label']);
+        $this->assertSame('Updated BBA route title', $content['programmes']['routes'][0]['title']);
+        $this->assertSame('Updated route subtitle', $content['programmes']['routes'][0]['subtitle']);
+        $this->assertSame('<p>Updated route <em>description</em>.</p>', $content['programmes']['routes'][0]['description']);
+        $this->assertSame('Updated route tag', $content['programmes']['routes'][0]['tags'][0]['text']);
+        $this->assertSame('Second route tag', $content['programmes']['routes'][0]['tags'][1]['text']);
+        $this->assertSame('Added route title', $content['programmes']['routes'][1]['title']);
+        $this->assertSame('Prior study heading updated', $content['ui']['prior_study']['heading']);
+        $this->assertSame('Diploma title updated', $content['ui']['prior_study']['diploma_title']);
+        $this->assertSame('<p>Diploma copy updated.</p>', $content['ui']['prior_study']['diploma_text']);
+        $this->assertSame('Credits title updated', $content['ui']['prior_study']['credits_title']);
+        $this->assertSame('<p>Credits copy updated.</p>', $content['ui']['prior_study']['credits_text']);
+        $this->assertSame('Before proceeding title updated', $content['ui']['prior_study']['before_title']);
+        $this->assertSame('<p>Before proceeding copy updated.</p>', $content['ui']['prior_study']['before_text']);
+        $this->assertSame('Catalogue eyebrow updated', $content['ui']['eyebrows']['catalogue']);
+        $this->assertSame('Catalogue heading updated', $content['catalogue']['heading']);
+        $this->assertSame('<p>Catalogue introduction with <strong>rich text</strong>.</p>', $content['catalogue']['intro']);
+        foreach ($catalogueFields as $field => $value) {
+            $this->assertSame($value, $content['ui']['catalogue_ui'][$field]);
+        }
+
+        Livewire::actingAs($admin)
+            ->test(ManageContent::class)
+            ->set('data.content.ui.chrome.nav_courses', 'Programme edits survive other-section save')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertDontSee('Programme route cards')
+            ->assertDontSee('Prior study copy')
+            ->assertDontSee('Programme catalogue interface copy')
+            ->assertDontSee('Listing count accessibility label');
+
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+        $content = app(BachelorLandingPageSettings::class)->content;
+        $this->assertSame('Programme heading updated', $content['programmes']['heading']);
+        $this->assertSame('Catalogue heading updated', $content['catalogue']['heading']);
+        $this->assertSame('Updated filter heading', $content['ui']['catalogue_ui']['browse_subjects']);
+        $this->assertSame('Programme edits survive other-section save', $content['ui']['chrome']['nav_courses']);
+        $this->assertSame('blp-programme', ManageProgrammes::getSlug());
+        $this->assertSame('Programme', ManageProgrammes::getNavigationLabel());
+        $this->assertSame(4, ManageProgrammes::getNavigationSort());
+
+        $response = $this->get(route('bachelor-landing-page'))
+            ->assertOk()
+            ->assertSee('Programme eyebrow updated')
+            ->assertSee('Programme heading updated')
+            ->assertSee('<strong>rich text</strong>', false)
+            ->assertSee('Updated flow')
+            ->assertSee('Updated BBA route title')
+            ->assertSee('Updated route subtitle')
+            ->assertSee('<em>description</em>', false)
+            ->assertSee('Second route tag')
+            ->assertSee('Added route title')
+            ->assertSee('Prior study heading updated')
+            ->assertSee('Diploma title updated')
+            ->assertSee('Before proceeding copy updated.')
+            ->assertSee('Catalogue eyebrow updated')
+            ->assertSee('Catalogue heading updated')
+            ->assertSee('Updated filter heading')
+            ->assertSee('Updated results heading')
+            ->assertSee('Degree name')
+            ->assertSee('Updated availability note.')
+            ->assertSee('Updated catalogue footnote.')
+            ->assertSee('Admin-managed BSc Marketing');
+
+        foreach ($catalogueFields as $value) {
+            $response->assertSee(strip_tags($value));
+        }
     }
 
     public function test_study_destinations_tab_manages_full_section_and_survives_other_section_saves(): void

@@ -33,7 +33,7 @@ class ManageContent extends Page implements HasForms
 
     protected static ?string $navigationLabel = 'Other Sections';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 5;
 
     protected static string $view = 'filament.pages.bachelor-landing-page.manage-content';
 
@@ -60,54 +60,9 @@ class ManageContent extends Page implements HasForms
                     ->content('Manage the remaining Bachelor landing-page sections. Hero and Explore Degree content have their own pages; programme listings come from the programme database, and enquiry form field labels remain fixed.'),
                 Tabs::make('Bachelor landing page content')
                     ->tabs([
-                        Tab::make('Prior study')
-                            ->icon('heroicon-o-academic-cap')
+                        Tab::make('Audience')
+                            ->icon('heroicon-o-users')
                             ->schema([
-                                Section::make('Prior study copy')
-                                    ->description('Keep eligibility and credit-transfer decisions institution-specific; do not imply guaranteed entry or advanced standing.')
-                                    ->schema([
-                                        TextInput::make('content.ui.prior_study.heading')->label('Section heading')->required()->maxLength(180)->columnSpanFull(),
-                                        TextInput::make('content.ui.prior_study.diploma_title')->label('Diploma card title')->required()->maxLength(120),
-                                        $this->richEditor('content.ui.prior_study.diploma_text')->label('Diploma card copy')->required()->maxLength(600),
-                                        TextInput::make('content.ui.prior_study.credits_title')->label('University credits card title')->required()->maxLength(120),
-                                        $this->richEditor('content.ui.prior_study.credits_text')->label('University credits card copy')->required()->maxLength(600),
-                                        TextInput::make('content.ui.prior_study.before_title')->label('Before proceeding card title')->required()->maxLength(120),
-                                        $this->richEditor('content.ui.prior_study.before_text')->label('Before proceeding card copy')->required()->maxLength(600),
-                                    ])
-                                    ->columns(2),
-                            ]),
-                        Tab::make('Overview & routes')
-                            ->icon('heroicon-o-map')
-                            ->schema([
-                                $this->copyFields('programmes', 'Programme options'),
-                                $this->copyFields('catalogue', 'Programme directory'),
-                                Section::make('Programme route cards')
-                                    ->description('Copy and specialisation tags are editable; avoid changing programme claims without current provider confirmation.')
-                                    ->schema([
-                                        Repeater::make('content.programmes.routes')
-                                            ->label('Routes')
-                                            ->schema([
-                                                Select::make('icon')->label('Icon')->options($this->iconOptions())->required(),
-                                                TextInput::make('flow_label')->label('Flow label')->required()->maxLength(60),
-                                                TextInput::make('title')->label('Programme title')->required()->maxLength(180)->columnSpanFull(),
-                                                TextInput::make('subtitle')->label('Subtitle')->required()->maxLength(180)->columnSpanFull(),
-                                                $this->richEditor('description')->label('Description')->required()->maxLength(1200)->columnSpanFull(),
-                                                Repeater::make('tags')
-                                                    ->label('Tags')
-                                                    ->schema([TextInput::make('text')->label('Tag')->required()->maxLength(100)])
-                                                    ->defaultItems(0)
-                                                    ->reorderable()
-                                                    ->addActionLabel('Add tag')
-                                                    ->columnSpanFull(),
-                                            ])
-                                            ->columns(2)
-                                            ->defaultItems(0)
-                                            ->reorderable()
-                                            ->collapsible()
-                                            ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
-                                            ->addActionLabel('Add route')
-                                            ->columnSpanFull(),
-                                    ]),
                                 Section::make('Audience cards')
                                     ->schema([
                                         Repeater::make('content.audience.cards')
@@ -296,38 +251,6 @@ class ManageContent extends Page implements HasForms
                                             ->columnSpanFull(),
                                     ])
                             ]),
-                        Tab::make('Programme catalogue')
-                            ->icon('heroicon-o-rectangle-stack')
-                            ->schema([
-                                Section::make('Programme catalogue')
-                                    ->description('This directory is populated automatically from active Bachelor programmes with public slugs. Add, edit, activate or delete programmes in the programme management area; the landing page updates from those records.')
-                                    ->schema([
-                                        Placeholder::make('catalogue_source')
-                                            ->label('Directory source')
-                                            ->content('Active programmes in the Bachelor and Bachelors categories. Inactive drafts and records without a public slug are not displayed.'),
-                                    ]),
-                                Section::make('Programme catalogue interface copy')
-                                    ->description('Subject filters are a fixed taxonomy used by the catalogue. Edit their wording only through the reviewed taxonomy, not arbitrary filter values.')
-                                    ->schema([
-                                        TextInput::make('content.ui.catalogue_ui.index_aria_label')->label('Listing count accessibility label')->required()->maxLength(80),
-                                        TextInput::make('content.ui.catalogue_ui.index_first_line')->label('Listing count first line')->required()->maxLength(40),
-                                        TextInput::make('content.ui.catalogue_ui.index_second_line')->label('Listing count second line')->required()->maxLength(40),
-                                        TextInput::make('content.ui.catalogue_ui.browse_subjects')->label('Filter heading')->required()->maxLength(100),
-                                        TextInput::make('content.ui.catalogue_ui.select_hint')->label('Filter hint')->required()->maxLength(100),
-                                        TextInput::make('content.ui.catalogue_ui.all_subjects')->label('All subjects label')->required()->maxLength(100),
-                                        $this->richEditor('content.ui.catalogue_ui.availability_note')->label('Availability note')->required()->maxLength(300)->columnSpanFull(),
-                                        TextInput::make('content.ui.catalogue_ui.browse_listings')->label('Results eyebrow')->required()->maxLength(100),
-                                        TextInput::make('content.ui.catalogue_ui.table_title')->label('Results heading')->required()->maxLength(140),
-                                        TextInput::make('content.ui.catalogue_ui.count_prefix')->label('Count prefix')->required()->maxLength(40),
-                                        TextInput::make('content.ui.catalogue_ui.count_singular')->label('Singular count label')->required()->maxLength(40),
-                                        TextInput::make('content.ui.catalogue_ui.count_plural')->label('Plural count label')->required()->maxLength(40),
-                                        TextInput::make('content.ui.catalogue_ui.programme_column')->label('Programme column heading')->required()->maxLength(80),
-                                        TextInput::make('content.ui.catalogue_ui.institution_column')->label('Institution column heading')->required()->maxLength(80),
-                                        TextInput::make('content.ui.catalogue_ui.subject_column')->label('Subject column heading')->required()->maxLength(80),
-                                        $this->richEditor('content.ui.catalogue_ui.footnote')->label('Catalogue footnote')->required()->maxLength(400)->columnSpanFull(),
-                                    ])
-                                    ->columns(2)
-                            ]),
                         Tab::make('Page labels & navigation')
                             ->icon('heroicon-o-bars-3')
                             ->schema([
@@ -335,8 +258,6 @@ class ManageContent extends Page implements HasForms
                                     ->description('Edit section eyebrow labels and action labels. Programme details, form field names and security behaviour are controlled separately and are not changed here.')
                                     ->schema([
                                         ...$this->microcopyFields('eyebrows', [
-                                            'programmes' => 'Programme options eyebrow',
-                                            'catalogue' => 'Programme catalogue eyebrow',
                                             'questions' => 'Route questions eyebrow',
                                             'benefits' => 'Benefits eyebrow',
                                             'audience' => 'Audience eyebrow',
@@ -445,9 +366,15 @@ class ManageContent extends Page implements HasForms
             'overview',
             'partners',
             'destinations',
+            'programmes',
+            'catalogue',
+            'ui.prior_study',
+            'ui.catalogue_ui',
             'ui.eyebrows.overview',
             'ui.eyebrows.partners',
             'ui.eyebrows.destinations',
+            'ui.eyebrows.programmes',
+            'ui.eyebrows.catalogue',
             'ui.overview_graphic',
             'ui.overview_guide',
             'ui.overview_routes',
