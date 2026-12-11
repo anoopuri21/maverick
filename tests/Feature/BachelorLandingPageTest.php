@@ -117,7 +117,7 @@ class BachelorLandingPageTest extends TestCase
         $response->assertSee('partners-university-grid', false);
         $response->assertSee('partners-orbit__ring--blue', false);
         $response->assertSee('partners-orbit__ring--red', false);
-        $response->assertSame(4, substr_count($response->getContent(), 'partner-university-card reveal card-3d'));
+        $this->assertSame(4, substr_count($response->getContent(), 'partner-university-card reveal card-3d'));
         $response->assertDontSee('accred-card reveal card-3d', false);
         $response->assertSee('A test quote for the shared testimonial component.', false);
         $response->assertSee('id="programmes"', false);
@@ -1097,6 +1097,10 @@ class BachelorLandingPageTest extends TestCase
             ->call('save')
             ->assertHasNoErrors();
 
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+        $feesSavedContent = app(BachelorLandingPageSettings::class)->content;
+        $this->assertSame('Bachelor fee card updated', $feesSavedContent['fees_comparison']['cards'][0]['title'] ?? null);
+
         Livewire::actingAs($admin)
             ->test(ManageContent::class)
             ->set('data.content.ui.chrome.nav_courses', 'Fee and FAQ edits survive page settings save')
@@ -1256,7 +1260,13 @@ class BachelorLandingPageTest extends TestCase
 
         Livewire::actingAs($admin)
             ->test(ManageAdmissions::class)
-            ->assertSet('data.content.documents.groups.0.items.0.text', 'Passport copy')
+            ->assertSet('data.content.documents.groups', function ($groups): bool {
+                $groups = is_array($groups) ? array_values($groups) : [];
+                $items = data_get($groups[0] ?? [], 'items', []);
+                $items = is_array($items) ? array_values($items) : [];
+
+                return data_get($items[0] ?? [], 'text') === 'Passport copy';
+            })
             ->assertSee('Admission Documents')
             ->assertSee('Route Checklist')
             ->assertSee('Counsellor')
