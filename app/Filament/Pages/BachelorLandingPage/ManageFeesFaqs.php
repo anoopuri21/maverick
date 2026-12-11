@@ -248,7 +248,12 @@ class ManageFeesFaqs extends Page implements HasForms
         }
         unset($card);
 
-        $comparison = is_array(data_get($data, 'content.fees_comparison')) ? $data['content']['fees_comparison'] : [];
+        $comparisonInput = data_get(
+            $this->data,
+            'content.fees_comparison',
+            data_get($data, 'content.fees_comparison', []),
+        );
+        $comparison = is_array($comparisonInput) ? $comparisonInput : [];
         $comparison['cards'] = array_values(array_filter(is_array($comparison['cards'] ?? null) ? $comparison['cards'] : [], 'is_array'));
         foreach ($comparison['cards'] as &$card) {
             $card['is_recommended'] = filter_var($card['is_recommended'] ?? false, FILTER_VALIDATE_BOOLEAN);
