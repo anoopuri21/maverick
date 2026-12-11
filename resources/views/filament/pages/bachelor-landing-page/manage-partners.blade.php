@@ -4,10 +4,13 @@
 
         <div class="fi-form-actions mt-6">
             <x-filament::button type="submit">
-                Save Partners section
+                Save Partners & Destinations
             </x-filament::button>
             <x-filament::button tag="a" color="gray" href="{{ url('/bachelor-degrees-uae-gcc#partners') }}" target="_blank" rel="noopener">
-                Preview this section
+                Preview Partners
+            </x-filament::button>
+            <x-filament::button tag="a" color="gray" href="{{ url('/bachelor-degrees-uae-gcc#study-destinations') }}" target="_blank" rel="noopener">
+                Preview Study Destinations
             </x-filament::button>
         </div>
     </form>

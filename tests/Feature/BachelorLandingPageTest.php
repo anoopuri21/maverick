@@ -378,6 +378,73 @@ class BachelorLandingPageTest extends TestCase
             ->assertSee('src="https://cdn.example.test/bachelor-partner-logo.webp"', false);
     }
 
+    public function test_study_destinations_tab_manages_full_section_and_survives_other_section_saves(): void
+    {
+        $pageSettings = app(BachelorLandingPageSettings::class);
+        $pageSettings->content = [];
+        $pageSettings->save();
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+
+        $admin = User::factory()->create(['is_admin' => true]);
+        $editor = Livewire::actingAs($admin)->test(ManagePartners::class);
+        $editor
+            ->assertSet('data.content.destinations.heading', 'Study location and delivery')
+            ->assertSet('data.content.destinations.items.0.points.0.text', 'The Rushford BBA route is online and can be studied from the UAE/GCC.')
+            ->assertSee('Study Destinations')
+            ->set('data.content.ui.eyebrows.destinations', 'Destinations eyebrow updated')
+            ->set('data.content.destinations.heading', 'Study destinations heading updated')
+            ->set('data.content.destinations.intro', '<p>Destination introduction with <strong>rich text</strong>.</p>')
+            ->set('data.content.destinations.items', [
+                [
+                    'code' => 'CY',
+                    'title' => 'North Cyprus study',
+                    'points' => [
+                        ['text' => 'First reordered point.'],
+                        ['text' => 'Second destination point.'],
+                    ],
+                    'note' => '',
+                ],
+                [
+                    'code' => 'UAE',
+                    'title' => 'United Arab Emirates study',
+                    'points' => [['text' => 'Updated destination point for online study.']],
+                    'note' => '<p>Confirm programme delivery details.</p>',
+                ],
+            ])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        Livewire::actingAs($admin)
+            ->test(ManageContent::class)
+            ->set('data.content.ui.chrome.nav_courses', 'Save a different Bachelor section')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertDontSee('Destination cards')
+            ->assertDontSee('Study destinations eyebrow');
+
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+        $content = app(BachelorLandingPageSettings::class)->content;
+        $this->assertSame('Destinations eyebrow updated', $content['ui']['eyebrows']['destinations']);
+        $this->assertSame('Study destinations heading updated', $content['destinations']['heading']);
+        $this->assertSame('North Cyprus study', $content['destinations']['items'][0]['title']);
+        $this->assertSame('First reordered point.', $content['destinations']['items'][0]['points'][0]['text']);
+        $this->assertSame('Second destination point.', $content['destinations']['items'][0]['points'][1]['text']);
+        $this->assertSame('United Arab Emirates study', $content['destinations']['items'][1]['title']);
+        $this->assertSame('Updated destination point for online study.', $content['destinations']['items'][1]['points'][0]['text']);
+        $this->assertSame('<p>Confirm programme delivery details.</p>', $content['destinations']['items'][1]['note']);
+        $this->assertSame('Save a different Bachelor section', $content['ui']['chrome']['nav_courses']);
+
+        $this->get(route('bachelor-landing-page'))
+            ->assertOk()
+            ->assertSee('Destinations eyebrow updated')
+            ->assertSee('Study destinations heading updated')
+            ->assertSee('<strong>rich text</strong>', false)
+            ->assertSee('UAE', false)
+            ->assertSee('United Arab Emirates study')
+            ->assertSee('Updated destination point for online study.')
+            ->assertSee('Confirm programme delivery details.');
+    }
+
     public function test_bachelor_hero_editor_saves_its_copy_and_image_without_changing_homepage_or_field_labels(): void
     {
         $pageSettings = app(BachelorLandingPageSettings::class);

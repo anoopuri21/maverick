@@ -79,33 +79,8 @@ class ManageContent extends Page implements HasForms
                         Tab::make('Overview & routes')
                             ->icon('heroicon-o-map')
                             ->schema([
-                                $this->copyFields('destinations', 'Study location and delivery'),
                                 $this->copyFields('programmes', 'Programme options'),
                                 $this->copyFields('catalogue', 'Programme directory'),
-                                Section::make('Study destinations')
-                                    ->schema([
-                                        Repeater::make('content.destinations.items')
-                                            ->label('Destination cards')
-                                            ->schema([
-                                                TextInput::make('code')->label('Short code')->required()->maxLength(3),
-                                                TextInput::make('title')->label('Card title')->required()->maxLength(140),
-                                                Repeater::make('points')
-                                                    ->label('Points')
-                                                    ->schema([TextInput::make('text')->label('Text')->required()->maxLength(500)])
-                                                    ->defaultItems(0)
-                                                    ->reorderable()
-                                                    ->addActionLabel('Add point')
-                                                    ->columnSpanFull(),
-                                                $this->richEditor('note')->label('Optional note')->maxLength(500)->columnSpanFull(),
-                                            ])
-                                            ->columns(2)
-                                            ->defaultItems(0)
-                                            ->reorderable()
-                                            ->collapsible()
-                                            ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
-                                            ->addActionLabel('Add destination')
-                                            ->columnSpanFull(),
-                                    ]),
                                 Section::make('Programme route cards')
                                     ->description('Copy and specialisation tags are editable; avoid changing programme claims without current provider confirmation.')
                                     ->schema([
@@ -360,7 +335,6 @@ class ManageContent extends Page implements HasForms
                                     ->description('Edit section eyebrow labels and action labels. Programme details, form field names and security behaviour are controlled separately and are not changed here.')
                                     ->schema([
                                         ...$this->microcopyFields('eyebrows', [
-                                            'destinations' => 'Study destinations eyebrow',
                                             'programmes' => 'Programme options eyebrow',
                                             'catalogue' => 'Programme catalogue eyebrow',
                                             'questions' => 'Route questions eyebrow',
@@ -470,8 +444,10 @@ class ManageContent extends Page implements HasForms
             'ui.actions.hero_secondary',
             'overview',
             'partners',
+            'destinations',
             'ui.eyebrows.overview',
             'ui.eyebrows.partners',
+            'ui.eyebrows.destinations',
             'ui.overview_graphic',
             'ui.overview_guide',
             'ui.overview_routes',
