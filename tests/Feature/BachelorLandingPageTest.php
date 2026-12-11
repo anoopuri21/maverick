@@ -1100,9 +1100,7 @@ class BachelorLandingPageTest extends TestCase
                 return ($cards[0]['title'] ?? null) === 'Bachelor fee card updated';
             })
             ->call('save')
-            ->assertHasNoErrors()
-            ->assertSet('saveDebug.comparisonInput.cards.0.title', 'Bachelor fee card updated')
-            ->assertSet('saveDebug.saved', true);
+            ->assertHasNoErrors();
 
         app()->forgetInstance(BachelorLandingPageSettings::class);
         $feesSavedContent = app(BachelorLandingPageSettings::class)->content;

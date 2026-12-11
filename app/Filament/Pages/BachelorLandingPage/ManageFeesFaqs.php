@@ -42,8 +42,6 @@ class ManageFeesFaqs extends Page implements HasForms
 
     public array $data = [];
 
-    public array $saveDebug = [];
-
     public function mount(): void
     {
         $content = safe_settings(BachelorLandingPageSettings::class)->content ?? [];
@@ -220,6 +218,8 @@ class ManageFeesFaqs extends Page implements HasForms
 
     public function save(): void
     {
+        $rawData = $this->data;
+
         try {
             $data = $this->form->getState();
         } catch (Throwable $e) {
@@ -251,7 +251,7 @@ class ManageFeesFaqs extends Page implements HasForms
         unset($card);
 
         $comparisonInput = data_get(
-            $this->data,
+            $rawData,
             'content.fees_comparison',
             data_get($data, 'content.fees_comparison', []),
         );
@@ -289,16 +289,7 @@ class ManageFeesFaqs extends Page implements HasForms
             $content['ui']['eyebrows'][$section] = data_get($data, "content.ui.eyebrows.{$section}");
         }
 
-        $this->saveDebug = [
-            'comparisonInput' => $comparisonInput,
-            'comparison' => $comparison,
-            'contentComparison' => $content['fees_comparison'] ?? null,
-        ];
-        $saved = $this->saveSettingsGroup(BachelorLandingPageSettings::class, ['content' => $content]);
-        $this->saveDebug['saved'] = $saved;
-        $this->saveDebug['persistedComparison'] = safe_settings(BachelorLandingPageSettings::class)->content['fees_comparison'] ?? null;
-
-        if ($saved) {
+        if ($this->saveSettingsGroup(BachelorLandingPageSettings::class, ['content' => $content])) {
             Notification::make()->title('Bachelor fees and FAQ sections saved')->success()->send();
         }
     }
