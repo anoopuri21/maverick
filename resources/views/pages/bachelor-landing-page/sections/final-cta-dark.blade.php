@@ -4,7 +4,7 @@
     $finalCtaBackground = media_url(data_get($pageContent, 'media.final_cta_background'))
       ?? 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1600&q=80&auto=format&fit=crop';
   @endphp
-  <div class="cta-final-bg"><img src="{{ $finalCtaBackground }}" alt="Dubai skyline"></div>
+  <div class="cta-final-bg"><img src="{{ $finalCtaBackground }}" alt="{{ data_get($pageContent, 'media.final_cta_background_alt', 'Dubai skyline') }}" loading="lazy" decoding="async"></div>
   <div class="container" style="text-align:center;">
     <span class="eyebrow reveal" style="justify-content:center;">{{ data_get($pageContent, 'ui.eyebrows.final', 'Admissions enquiry') }}</span>
     <div class="mask"><h2 class="section-title mask__inner" style="margin-inline:auto;">{{ data_get($pageContent, 'final.heading', 'Let’s discuss your bachelor’s study options.') }}</h2></div>

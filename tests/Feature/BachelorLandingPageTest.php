@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\BachelorLandingPage\ManageAdmissions;
 use App\Filament\Pages\BachelorLandingPage\ManageContent;
+use App\Filament\Pages\BachelorLandingPage\ManageFeesFaqs;
+use App\Filament\Pages\BachelorLandingPage\ManageGuidance;
 use App\Filament\Pages\BachelorLandingPage\ManageExploreDegree;
 use App\Filament\Pages\BachelorLandingPage\ManageHero;
 use App\Filament\Pages\BachelorLandingPage\ManagePartners;
 use App\Filament\Pages\BachelorLandingPage\ManageProgrammes;
+use App\Filament\Pages\BachelorLandingPage\ManageSeo;
 use App\Models\GupPartnerUniversity;
 use App\Models\MediaAsset;
 use App\Models\OurStoryTestimonial;
@@ -17,6 +21,7 @@ use App\Models\UniversityPartner;
 use App\Models\User;
 use App\Settings\BachelorLandingPageSettings;
 use App\Settings\BachelorLandingSeoSettings;
+use App\Settings\GbpComparisonSettings;
 use App\Settings\HeroSettings;
 use App\Settings\MbaMastersTestimonialsSettings;
 use App\Settings\VoicesTestimonialsSettings;
@@ -814,6 +819,384 @@ class BachelorLandingPageTest extends TestCase
             ->assertDontSee('src="https://cdn.example.test/old-hero.webp"', false);
     }
 
+    public function test_guidance_sections_save_independently_and_survive_page_settings_saves(): void
+    {
+        $page = app(BachelorLandingPageSettings::class);
+        $page->content = [];
+        $page->save();
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+
+        $audienceAsset = MediaAsset::query()->create([
+            'hash' => str_repeat('a', 64),
+            'original_name' => 'audience-card.webp',
+            'mime_type' => 'image/webp',
+            'url' => 'https://cdn.example.test/audience-card.webp',
+            'folder' => 'bachelor-landing/audience',
+            'disk_env' => 'testing',
+        ]);
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        Livewire::actingAs($admin)
+            ->test(ManageGuidance::class)
+            ->set('data.content.ui.eyebrows.questions', 'Questions eyebrow updated')
+            ->set('data.content.questions.heading', 'Questions heading updated')
+            ->set('data.content.questions.items', [[
+                'icon' => 'message',
+                'question' => 'How is the question card updated?',
+                'answer' => '<p>Answer with <strong>rich text</strong>.</p>',
+                'link_label' => 'Question link',
+                'link_url' => '#fees',
+            ]])
+            ->set('data.content.ui.eyebrows.benefits', 'Benefits eyebrow updated')
+            ->set('data.content.benefits.heading', 'Benefits heading updated')
+            ->set('data.content.benefits.intro', '<p>Benefits introduction updated.</p>')
+            ->set('data.content.benefits.cards', [[
+                'icon' => 'laptop',
+                'title' => 'Benefit card updated',
+                'text' => '<p>Benefit card copy updated.</p>',
+                'link_label' => 'Benefit link',
+                'link_url' => '#route-checklist',
+            ]])
+            ->set('data.content.benefits.callout_title', 'Benefits callout title updated')
+            ->set('data.content.benefits.callout_text', '<p>Benefits callout copy updated.</p>')
+            ->set('data.content.benefits.callout_link_label', 'Benefits callout link')
+            ->set('data.content.benefits.callout_link_url', '#fees')
+            ->set('data.content.ui.eyebrows.audience', 'Audience eyebrow updated')
+            ->set('data.content.audience.heading', 'Audience heading updated')
+            ->set('data.content.audience.cards', [[
+                'title' => 'Audience card updated',
+                'text' => '<p>Audience card copy updated.</p>',
+                'link_label' => 'Audience link',
+                'link_url' => '#programmes',
+            ]])
+            ->set('data.content.media.audience_one_asset_id', $audienceAsset->id)
+            ->set('data.content.media.audience_one_alt', 'Audience photo alternative updated')
+            ->set('data.content.ui.eyebrows.process', 'Process eyebrow updated')
+            ->set('data.content.process.heading', 'Process heading updated')
+            ->set('data.content.process.steps', [[
+                'icon' => 'message',
+                'title' => 'Process step updated',
+                'text' => '<p>Process step copy updated.</p>',
+            ]])
+            ->set('data.content.process.audience_heading', 'Applicant groups heading updated')
+            ->set('data.content.process.audience_cards', [[
+                'title' => 'Applicant card updated',
+                'text' => '<p>Applicant card copy updated.</p>',
+            ]])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        Livewire::actingAs($admin)
+            ->test(ManageContent::class)
+            ->set('data.content.ui.chrome.nav_courses', 'Guidance settings survive unrelated saves')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+        $content = app(BachelorLandingPageSettings::class)->content;
+        $this->assertSame('Questions heading updated', $content['questions']['heading']);
+        $this->assertSame('How is the question card updated?', $content['questions']['items'][0]['question']);
+        $this->assertSame('Benefits callout title updated', $content['benefits']['callout_title']);
+        $this->assertSame('Audience heading updated', $content['audience']['heading']);
+        $this->assertSame('https://cdn.example.test/audience-card.webp', $content['media']['audience_one']);
+        $this->assertSame('Audience photo alternative updated', $content['media']['audience_one_alt']);
+        $this->assertSame('Process step updated', $content['process']['steps'][0]['title']);
+        $this->assertSame('Guidance settings survive unrelated saves', $content['ui']['chrome']['nav_courses']);
+
+        $this->get(route('bachelor-landing-page'))
+            ->assertOk()
+            ->assertSee('Questions eyebrow updated')
+            ->assertSee('How is the question card updated?')
+            ->assertSee('<strong>rich text</strong>', false)
+            ->assertSee('Question link')
+            ->assertSee('Benefits heading updated')
+            ->assertSee('Benefit card updated')
+            ->assertSee('Benefits callout title updated')
+            ->assertSee('Audience heading updated')
+            ->assertSee('Audience card updated')
+            ->assertSee('src="https://cdn.example.test/audience-card.webp"', false)
+            ->assertSee('alt="Audience photo alternative updated"', false)
+            ->assertSee('Process heading updated')
+            ->assertSee('Process step updated')
+            ->assertSee('Applicant groups heading updated')
+            ->assertSee('Applicant card updated');
+    }
+
+    public function test_admissions_sections_save_nested_content_actions_and_section_images(): void
+    {
+        $page = app(BachelorLandingPageSettings::class);
+        $page->content = [];
+        $page->save();
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+
+        $counsellorAsset = MediaAsset::query()->create([
+            'hash' => str_repeat('b', 64),
+            'original_name' => 'admissions-support.webp',
+            'mime_type' => 'image/webp',
+            'url' => 'https://cdn.example.test/admissions-support.webp',
+            'folder' => 'bachelor-landing/counsellor',
+            'disk_env' => 'testing',
+        ]);
+        $ctaAsset = MediaAsset::query()->create([
+            'hash' => str_repeat('d', 64),
+            'original_name' => 'final-cta.webp',
+            'mime_type' => 'image/webp',
+            'url' => 'https://cdn.example.test/final-cta.webp',
+            'folder' => 'bachelor-landing/final-cta',
+            'disk_env' => 'testing',
+        ]);
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        Livewire::actingAs($admin)
+            ->test(ManageAdmissions::class)
+            ->set('data.content.ui.eyebrows.documents', 'Documents eyebrow updated')
+            ->set('data.content.documents.heading', 'Documents heading updated')
+            ->set('data.content.documents.intro', '<p>Documents intro updated.</p>')
+            ->set('data.content.documents.groups', [[
+                'number' => '01',
+                'title' => 'Personal documents updated',
+                'qualifier' => 'For every route',
+                'items' => [['text' => 'Updated passport item'], ['text' => 'Updated transcript item']],
+            ]])
+            ->set('data.content.documents.note', '<p>Documents closing note updated.</p>')
+            ->set('data.content.ui.eyebrows.checklist', 'Checklist eyebrow updated')
+            ->set('data.content.checklist.heading', 'Checklist heading updated')
+            ->set('data.content.checklist.intro', '<p>Checklist intro updated.</p>')
+            ->set('data.content.checklist.items', [[
+                'title' => 'Checklist card updated',
+                'text' => '<p>Checklist card copy updated.</p>',
+            ]])
+            ->set('data.content.ui.eyebrows.counsellor', 'Counsellor eyebrow updated')
+            ->set('data.content.counsellor.heading', 'Counsellor heading updated')
+            ->set('data.content.counsellor.intro', '<p>Counsellor intro updated.</p>')
+            ->set('data.content.counsellor.secondary', '<p>Counsellor secondary copy updated.</p>')
+            ->set('data.content.ui.actions.counsellor_primary', 'Primary admissions action updated')
+            ->set('data.content.ui.actions.counsellor_secondary', 'Secondary admissions action updated')
+            ->set('data.content.media.counsellor_image_asset_id', $counsellorAsset->id)
+            ->set('data.content.media.counsellor_image_alt', 'Counsellor photo alt updated')
+            ->set('data.content.ui.eyebrows.final', 'CTA eyebrow updated')
+            ->set('data.content.final.heading', 'CTA heading updated')
+            ->set('data.content.final.intro', '<p>CTA introduction updated.</p>')
+            ->set('data.content.ui.actions.final_primary', 'CTA button label updated')
+            ->set('data.content.final.reassurance', [[
+                'icon' => 'coins',
+                'text' => 'CTA reassurance updated',
+            ]])
+            ->set('data.content.media.final_cta_background_asset_id', $ctaAsset->id)
+            ->set('data.content.media.final_cta_background_alt', 'Final CTA image alt updated')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        Livewire::actingAs($admin)
+            ->test(ManageContent::class)
+            ->set('data.content.ui.chrome.nav_courses', 'Admissions edits survive page settings save')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+        $content = app(BachelorLandingPageSettings::class)->content;
+        $this->assertSame('Updated transcript item', $content['documents']['groups'][0]['items'][1]['text']);
+        $this->assertSame('<p>Documents closing note updated.</p>', $content['documents']['note']);
+        $this->assertSame('Checklist card updated', $content['checklist']['items'][0]['title']);
+        $this->assertSame('Primary admissions action updated', $content['ui']['actions']['counsellor_primary']);
+        $this->assertSame('CTA button label updated', $content['ui']['actions']['final_primary']);
+        $this->assertSame('https://cdn.example.test/admissions-support.webp', $content['media']['counsellor_image']);
+        $this->assertSame('Counsellor photo alt updated', $content['media']['counsellor_image_alt']);
+        $this->assertSame('https://cdn.example.test/final-cta.webp', $content['media']['final_cta_background']);
+        $this->assertSame('Final CTA image alt updated', $content['media']['final_cta_background_alt']);
+        $this->assertSame('Admissions edits survive page settings save', $content['ui']['chrome']['nav_courses']);
+
+        $this->get(route('bachelor-landing-page'))
+            ->assertOk()
+            ->assertSee('Documents eyebrow updated')
+            ->assertSee('Documents heading updated')
+            ->assertSee('Personal documents updated')
+            ->assertSee('Updated transcript item')
+            ->assertSee('Documents closing note updated.')
+            ->assertSee('Checklist heading updated')
+            ->assertSee('Checklist card updated')
+            ->assertSee('Counsellor eyebrow updated')
+            ->assertSee('Counsellor heading updated')
+            ->assertSee('Primary admissions action updated')
+            ->assertSee('Secondary admissions action updated')
+            ->assertSee('src="https://cdn.example.test/admissions-support.webp"', false)
+            ->assertSee('alt="Counsellor photo alt updated"', false)
+            ->assertSee('CTA eyebrow updated')
+            ->assertSee('CTA heading updated')
+            ->assertSee('CTA button label updated')
+            ->assertSee('CTA reassurance updated')
+            ->assertSee('src="https://cdn.example.test/final-cta.webp"', false)
+            ->assertSee('alt="Final CTA image alt updated"', false);
+    }
+
+    public function test_fees_faq_admin_uses_bachelor_only_comparison_data(): void
+    {
+        $page = app(BachelorLandingPageSettings::class);
+        $page->content = [];
+        $page->save();
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+
+        $sharedFeesBefore = app(GbpComparisonSettings::class)->toArray();
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        Livewire::actingAs($admin)
+            ->test(ManageFeesFaqs::class)
+            ->set('data.content.ui.eyebrows.value', 'Cost eyebrow updated')
+            ->set('data.content.value.heading', 'Cost heading updated')
+            ->set('data.content.value.intro', '<p>Cost intro updated.</p>')
+            ->set('data.content.value.cards', [[
+                'label' => 'TIME',
+                'title' => 'Cost card updated',
+                'text' => '<p>Cost card copy updated.</p>',
+                'link_label' => 'Cost card link',
+                'link_url' => '#fees',
+            ]])
+            ->set('data.content.ui.eyebrows.fees', 'Fees eyebrow updated')
+            ->set('data.content.fees_comparison.heading', '<p>Fees heading <strong>updated</strong>.</p>')
+            ->set('data.content.fees_comparison.cards', [[
+                'is_recommended' => true,
+                'title' => 'Bachelor fee card updated',
+                'duration' => '18 months',
+                'tagline' => 'Bachelor-only tagline',
+                'bullets' => [['text' => 'Fee card point one'], ['text' => 'Fee card point two']],
+                'price_mode' => 'rows',
+                'price_label' => 'Estimated fees',
+                'price_value' => '',
+                'prices' => [['country' => 'UAE', 'amount' => 'AED 12,000']],
+            ]])
+            ->set('data.content.fees_comparison.callout_label', 'Fees callout label updated')
+            ->set('data.content.fees_comparison.callout_value', 'Fees callout value updated')
+            ->set('data.content.fees_comparison.callout_description', '<p>Fees callout copy updated.</p>')
+            ->set('data.content.ui.eyebrows.faq', 'FAQ eyebrow updated')
+            ->set('data.content.faq.heading', 'FAQ heading updated')
+            ->set('data.content.faq.items', [[
+                'question' => 'FAQ question updated?',
+                'answer' => '<p>FAQ answer with <strong>rich text</strong>.</p>',
+                'link_label' => 'FAQ link updated',
+                'link_url' => '#fees',
+            ]])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        Livewire::actingAs($admin)
+            ->test(ManageContent::class)
+            ->set('data.content.ui.chrome.nav_courses', 'Fee and FAQ edits survive page settings save')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        app()->forgetInstance(BachelorLandingPageSettings::class);
+        $content = app(BachelorLandingPageSettings::class)->content;
+        $this->assertSame('Bachelor fee card updated', $content['fees_comparison']['cards'][0]['title']);
+        $this->assertSame(['Fee card point one', 'Fee card point two'], $content['fees_comparison']['cards'][0]['bullets']);
+        $this->assertSame('AED 12,000', $content['fees_comparison']['cards'][0]['prices'][0]['amount']);
+        $this->assertSame('FAQ question updated?', $content['faq']['items'][0]['question']);
+        $this->assertSame('Fee and FAQ edits survive page settings save', $content['ui']['chrome']['nav_courses']);
+        $this->assertSame($sharedFeesBefore, app(GbpComparisonSettings::class)->toArray());
+        $this->assertSame('blp-guidance', ManageGuidance::getSlug());
+        $this->assertSame('blp-admissions', ManageAdmissions::getSlug());
+        $this->assertSame('blp-fees-faqs', ManageFeesFaqs::getSlug());
+
+        $this->get(route('bachelor-landing-page'))
+            ->assertOk()
+            ->assertSee('Cost eyebrow updated')
+            ->assertSee('Cost heading updated')
+            ->assertSee('Cost card updated')
+            ->assertSee('Fees eyebrow updated')
+            ->assertSee('<strong>updated</strong>', false)
+            ->assertSee('Bachelor fee card updated')
+            ->assertSee('Fee card point two')
+            ->assertSee('AED 12,000')
+            ->assertSee('Fees callout value updated')
+            ->assertSee('FAQ eyebrow updated')
+            ->assertSee('FAQ heading updated')
+            ->assertSee('FAQ question updated?')
+            ->assertSee('<strong>rich text</strong>', false);
+    }
+
+    public function test_bachelor_seo_admin_saves_search_social_and_media_library_fields_to_the_public_page(): void
+    {
+        $ogAsset = MediaAsset::query()->create([
+            'hash' => str_repeat('e', 64),
+            'original_name' => 'bachelor-og.webp',
+            'mime_type' => 'image/webp',
+            'url' => 'https://cdn.example.test/bachelor-og.webp',
+            'folder' => 'bachelor-landing/seo',
+            'disk_env' => 'testing',
+        ]);
+        $twitterAsset = MediaAsset::query()->create([
+            'hash' => str_repeat('f', 64),
+            'original_name' => 'bachelor-social.webp',
+            'mime_type' => 'image/webp',
+            'url' => 'https://cdn.example.test/bachelor-social.webp',
+            'folder' => 'bachelor-landing/seo',
+            'disk_env' => 'testing',
+        ]);
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        Livewire::actingAs($admin)
+            ->test(ManageSeo::class)
+            ->assertSet('data.seo.twitter_card', 'summary')
+            ->assertSee('Open Graph image URL')
+            ->assertSee('Choose Open Graph image')
+            ->set('data.seo.meta_title', 'Managed Bachelor SEO title')
+            ->set('data.seo.meta_description', 'Managed description for search results and social shares.')
+            ->set('data.seo.robots', 'noindex, follow')
+            ->set('data.seo.og_title', 'Managed Open Graph title')
+            ->set('data.seo.og_description', 'Managed Open Graph description.')
+            ->set('data.seo.og_image_url_asset_id', $ogAsset->id)
+            ->set('data.seo.twitter_card', 'summary_large_image')
+            ->set('data.seo.twitter_title', 'Managed X card title')
+            ->set('data.seo.twitter_description', 'Managed X card description.')
+            ->set('data.seo.twitter_image_url_asset_id', $twitterAsset->id)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        app()->forgetInstance(BachelorLandingSeoSettings::class);
+        $seo = app(BachelorLandingSeoSettings::class);
+        $this->assertSame('Managed Bachelor SEO title', $seo->meta_title);
+        $this->assertSame('Managed description for search results and social shares.', $seo->meta_description);
+        $this->assertSame('noindex, follow', $seo->robots);
+        $this->assertSame('Managed Open Graph title', $seo->og_title);
+        $this->assertSame('Managed Open Graph description.', $seo->og_description);
+        $this->assertSame('https://cdn.example.test/bachelor-og.webp', $seo->og_image_url);
+        $this->assertSame('summary_large_image', $seo->twitter_card);
+        $this->assertSame('Managed X card title', $seo->twitter_title);
+        $this->assertSame('Managed X card description.', $seo->twitter_description);
+        $this->assertSame('https://cdn.example.test/bachelor-social.webp', $seo->twitter_image_url);
+
+        $this->get(route('bachelor-landing-page'))
+            ->assertOk()
+            ->assertSee('<title>Managed Bachelor SEO title</title>', false)
+            ->assertSee('name="description" content="Managed description for search results and social shares."', false)
+            ->assertSee('name="robots" content="noindex, follow"', false)
+            ->assertSee('property="og:title" content="Managed Open Graph title"', false)
+            ->assertSee('property="og:description" content="Managed Open Graph description."', false)
+            ->assertSee('property="og:image" content="https://cdn.example.test/bachelor-og.webp"', false)
+            ->assertSee('name="twitter:card" content="summary_large_image"', false)
+            ->assertSee('name="twitter:title" content="Managed X card title"', false)
+            ->assertSee('name="twitter:description" content="Managed X card description."', false)
+            ->assertSee('name="twitter:image" content="https://cdn.example.test/bachelor-social.webp"', false);
+
+        Livewire::actingAs($admin)
+            ->test(ManageSeo::class)
+            ->set('data.seo.og_image_url', null)
+            ->set('data.seo.og_image_url_asset_id', null)
+            ->set('data.seo.twitter_image_url', null)
+            ->set('data.seo.twitter_image_url_asset_id', null)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        app()->forgetInstance(BachelorLandingSeoSettings::class);
+        $seo = app(BachelorLandingSeoSettings::class);
+        $this->assertNull($seo->og_image_url);
+        $this->assertNull($seo->twitter_image_url);
+
+        $this->get(route('bachelor-landing-page'))
+            ->assertOk()
+            ->assertSee('property="og:image" content="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&amp;q=80&amp;auto=format&amp;fit=crop"', false)
+            ->assertSee('name="twitter:image" content="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&amp;q=80&amp;auto=format&amp;fit=crop"', false);
+    }
+
     public function test_admin_content_form_is_prefilled_when_database_copy_is_empty(): void
     {
         $page = app(BachelorLandingPageSettings::class);
@@ -843,15 +1226,43 @@ class BachelorLandingPageTest extends TestCase
             ->assertDontSee('Background Video URL');
 
         Livewire::actingAs($admin)
-            ->test(ManageContent::class)
+            ->test(ManageGuidance::class)
+            ->assertSet('data.content.questions.heading', 'Questions about the bachelor’s routes')
+            ->assertSee('Questions')
+            ->assertSee('Benefits')
+            ->assertSee('Audience')
+            ->assertSee('Process')
+            ->assertSee('Audience card image 1')
+            ->assertDontSee('Preview Bachelor landing page');
+
+        Livewire::actingAs($admin)
+            ->test(ManageAdmissions::class)
             ->assertSet('data.content.documents.groups.0.items.0.text', 'Passport copy')
-            ->assertSee('Prior study')
-            ->assertSee('Overview & routes')
-            ->assertSee('Advice & requirements')
-            ->assertSee('Fees & preparation')
-            ->assertSee('Support & FAQs')
-            ->assertSee('Programme catalogue')
-            ->assertSee('Images & media')
+            ->assertSee('Admission Documents')
+            ->assertSee('Route Checklist')
+            ->assertSee('Counsellor')
+            ->assertSee('Final CTA')
+            ->assertSee('Final enquiry background image')
+            ->assertDontSee('Preview Bachelor landing page');
+
+        Livewire::actingAs($admin)
+            ->test(ManageFeesFaqs::class)
+            ->assertSet('data.content.value.heading', 'Compare cost and study duration')
+            ->assertSee('Cost & Duration')
+            ->assertSee('Fees')
+            ->assertSee('FAQ')
+            ->assertSee('Fee comparison cards')
+            ->assertDontSee('Preview Bachelor landing page');
+
+        Livewire::actingAs($admin)
+            ->test(ManageContent::class)
+            ->assertSee('Page navigation and footer copy')
+            ->assertSee('Preview Bachelor landing page')
+            ->assertDontSee('Prior study copy')
+            ->assertDontSee('Programme route cards')
+            ->assertDontSee('Programme catalogue interface copy')
+            ->assertDontSee('Fees & preparation')
+            ->assertDontSee('Images & media')
             ->assertDontSee('Graphic overline')
             ->assertDontSee('Programme overview — additional paragraph')
             ->assertDontSee('Hero and enquiry panel')

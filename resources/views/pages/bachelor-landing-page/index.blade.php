@@ -8,7 +8,8 @@
 <meta name="robots" content="{{ $seo->robots ?: 'index, follow' }}">
 <link rel="canonical" href="{{ route('bachelor-landing-page') }}">
 <meta property="og:url" content="{{ route('bachelor-landing-page') }}">
-<meta property="og:image" content="{{ $seo->og_image_url ?: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&q=80&auto=format&fit=crop' }}">
+@php($defaultSocialImage = 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&q=80&auto=format&fit=crop')
+<meta property="og:image" content="{{ $seo->og_image_url ?: $defaultSocialImage }}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Maverick Business Academy">
 <meta property="og:title" content="{{ $seo->og_title ?: $seo->meta_title }}">
@@ -16,7 +17,7 @@
 <meta name="twitter:card" content="{{ $seo->twitter_card ?: 'summary' }}">
 <meta name="twitter:title" content="{{ $seo->twitter_title ?: $seo->meta_title }}">
 <meta name="twitter:description" content="{{ $seo->twitter_description ?: $seo->meta_description }}">
-<meta name="twitter:image" content="{{ $seo->twitter_image_url ?: $seo->og_image_url }}">
+<meta name="twitter:image" content="{{ $seo->twitter_image_url ?: ($seo->og_image_url ?: $defaultSocialImage) }}">
 <script type="application/ld+json">{!! json_encode([
   '@context' => 'https://schema.org',
   '@type' => 'WebPage',
