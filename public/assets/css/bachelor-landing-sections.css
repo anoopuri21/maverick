@@ -528,7 +528,7 @@
 }
 #mlp-testimonials .archive-voices__stage {
   grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr);
-  align-items: center;
+  align-items: start;
   gap: clamp(1rem, 3.5vw, 3rem);
   perspective: 1100px;
   transform-style: preserve-3d;
@@ -536,6 +536,7 @@
 #mlp-testimonials .archive-voices__stack[data-testimonial-portraits] {
   position: relative;
   top: auto;
+  align-self: start;
   width: min(100%, 18rem);
   min-height: 0;
   margin-inline: auto;
