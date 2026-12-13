@@ -6,6 +6,7 @@ const hero = fs.readFileSync('resources/views/pages/bachelor-landing-page/sectio
 const faq = fs.readFileSync('resources/views/pages/bachelor-landing-page/sections/faq-light.blade.php', 'utf8');
 const controller = fs.readFileSync('app/Http/Controllers/BachelorLandingPageController.php', 'utf8');
 
+assert.match(page, /\$heroBackgroundImage = \$heroBackgroundImage\s*\?\?/);
 assert.match(page, /<link rel="preload" as="image" href="\{\{ \$heroBackgroundImage \}\}" fetchpriority="high">/);
 assert.match(hero, /loading="eager" fetchpriority="high" decoding="async"/);
 assert.match(hero, /width="1600" height="1000"/);

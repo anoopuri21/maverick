@@ -9,6 +9,10 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
 }
 </script>
 @php
+    // Keep the first-paint image resilient if view data is stale or partially deployed.
+    $heroBackgroundImage = $heroBackgroundImage
+        ?? media_url(data_get($pageContent, 'media.hero_background'))
+        ?? 'https://plus.unsplash.com/premium_photo-1682075199514-0cf57960bfa5?q=80&w=1600&auto=format&fit=crop';
     $defaultMetaTitle = 'Bachelor’s Degrees in UAE & GCC | Maverick Business Academy';
     $defaultMetaDescription = 'Compare UAE and GCC bachelor’s routes: Rushford’s online BBA, GAU’s North Cyprus BSc options, entry guidance, documents and fee details.';
     $metaTitle = filled($seo->meta_title) ? $seo->meta_title : $defaultMetaTitle;
