@@ -57,8 +57,8 @@
                                 alt=""
                                 width="760"
                                 height="960"
-                                loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
-                                fetchpriority="{{ $index === 0 ? 'auto' : 'low' }}"
+                                loading="lazy"
+                                fetchpriority="low"
                                 decoding="async"
                             />
                         @else

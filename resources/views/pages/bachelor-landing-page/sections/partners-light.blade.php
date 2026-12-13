@@ -30,7 +30,7 @@
       <article class="partner-university-card reveal card-3d {{ $cardLogoUrl ? 'partner-university-card--university' : 'partner-university-card--pathway' }}">
         @if($cardLogoUrl)
           <div class="partner-university-card__logo">
-            <img src="{{ $cardLogoUrl }}" alt="{{ $cardTitle }} logo" loading="lazy" decoding="async">
+            <img src="{{ $cardLogoUrl }}" alt="{{ $cardTitle }} logo" width="500" height="160" loading="lazy" decoding="async">
           </div>
           @unless($university)
             <h3>{{ $cardTitle }}</h3>

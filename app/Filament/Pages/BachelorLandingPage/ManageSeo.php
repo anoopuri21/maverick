@@ -16,6 +16,7 @@ use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 class ManageSeo extends Page implements HasForms
@@ -157,6 +158,13 @@ class ManageSeo extends Page implements HasForms
         unset($seo['og_image_url_asset_id'], $seo['twitter_image_url_asset_id']);
 
         if ($this->saveSettingsGroup(BachelorLandingSeoSettings::class, $seo, preserveExistingImages: false)) {
+            $sitemapCacheKey = 'sitemap.xml.'.hash('sha256', request()->getSchemeAndHttpHost());
+            try {
+                Cache::forget($sitemapCacheKey);
+            } catch (Throwable) {
+                // SEO settings remain saved even if an optional cache store is unavailable.
+            }
+
             Notification::make()->title('Bachelor landing page SEO saved')->success()->send();
         }
     }

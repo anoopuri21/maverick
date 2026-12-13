@@ -69,7 +69,7 @@ class BachelorLandingPageContentSanitizer
         $icons = array_keys(BachelorLandingPageOptions::icons());
 
         foreach ([
-            'catalogue.rows', 'faq.items', 'questions.items', 'partners.cards', 'destinations.items',
+            'catalogue.rows', 'faq.items', 'questions.items', 'partners.cards',
             'programmes.routes', 'benefits.cards', 'audience.cards', 'process.steps',
             'process.audience_cards', 'documents.groups', 'value.cards', 'fees.items',
             'checklist.items', 'final.reassurance',
@@ -114,7 +114,6 @@ class BachelorLandingPageContentSanitizer
         }
 
         foreach ([
-            'destinations.items' => 'points',
             'programmes.routes' => 'tags',
             'documents.groups' => 'items',
         ] as $parentPath => $childKey) {
@@ -195,7 +194,7 @@ class BachelorLandingPageContentSanitizer
         ];
 
         foreach ([
-            'overview', 'partners', 'destinations', 'programmes', 'catalogue', 'questions',
+            'overview', 'partners', 'programmes', 'catalogue', 'questions',
             'benefits', 'audience', 'process', 'documents', 'value', 'fees', 'checklist',
             'counsellor', 'faq', 'final',
         ] as $section) {
@@ -211,7 +210,6 @@ class BachelorLandingPageContentSanitizer
 
         $repeaterFields = [
             'partners.cards' => ['description'],
-            'destinations.items' => ['note'],
             'programmes.routes' => ['description'],
             'benefits.cards' => ['text'],
             'audience.cards' => ['text'],
@@ -259,9 +257,11 @@ class BachelorLandingPageContentSanitizer
             'index, nofollow',
             'noindex, nofollow',
         ], true) ? $seo->robots : 'index, follow';
-        $seo->twitter_card = in_array($seo->twitter_card, ['summary', 'summary_large_image'], true)
-            ? $seo->twitter_card
-            : 'summary';
+        $seo->twitter_card = blank($seo->twitter_card)
+            ? 'summary_large_image'
+            : (in_array($seo->twitter_card, ['summary', 'summary_large_image'], true)
+                ? $seo->twitter_card
+                : 'summary');
 
         return $seo;
     }

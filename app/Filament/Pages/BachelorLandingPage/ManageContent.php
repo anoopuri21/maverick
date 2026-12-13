@@ -65,7 +65,6 @@ class ManageContent extends Page implements HasForms
                         TextInput::make('content.ui.chrome.floating_form_label')->label('Floating enquiry link accessible label')->required()->maxLength(140),
                         TextInput::make('content.ui.chrome.marquee')->label('Top message')->required()->maxLength(180)->columnSpanFull(),
                         TextInput::make('content.ui.chrome.nav_partners')->label('Navigation: partners')->required()->maxLength(50),
-                        TextInput::make('content.ui.chrome.nav_study_mode')->label('Navigation: study mode')->required()->maxLength(50),
                         TextInput::make('content.ui.chrome.nav_courses')->label('Navigation: courses')->required()->maxLength(50),
                         TextInput::make('content.ui.chrome.nav_documents')->label('Navigation: documents')->required()->maxLength(50),
                         TextInput::make('content.ui.chrome.nav_fees')->label('Navigation: fees')->required()->maxLength(50),

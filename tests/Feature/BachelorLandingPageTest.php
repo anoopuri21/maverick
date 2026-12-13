@@ -28,6 +28,7 @@ use App\Settings\VoicesTestimonialsSettings;
 use App\Support\BachelorLandingPageContentDefaults;
 use App\Support\TestimonialPages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -545,77 +546,27 @@ class BachelorLandingPageTest extends TestCase
         }
     }
 
-    public function test_study_destinations_tab_manages_full_section_and_survives_other_section_saves(): void
+    public function test_removed_study_destinations_section_is_absent_and_partner_admin_remains_available(): void
     {
-        $pageSettings = app(BachelorLandingPageSettings::class);
-        $pageSettings->content = [];
-        $pageSettings->save();
-        app()->forgetInstance(BachelorLandingPageSettings::class);
-
         $admin = User::factory()->create(['is_admin' => true]);
         $editor = Livewire::actingAs($admin)->test(ManagePartners::class);
         $editor
-            ->assertSet('data.content.destinations.heading', 'Study location and delivery')
-            ->assertSet('data.content.destinations.items', function ($items): bool {
-                $destinations = is_array($items) ? array_values($items) : [];
-                $points = data_get($destinations[0] ?? [], 'points', []);
-                $points = is_array($points) ? array_values($points) : [];
-
-                return data_get($points[0] ?? [], 'text') === 'The Rushford BBA route is online and can be studied from the UAE/GCC.';
-            })
-            ->assertSee('Study Destinations')
-            ->set('data.content.ui.eyebrows.destinations', 'Destinations eyebrow updated')
-            ->set('data.content.destinations.heading', 'Study destinations heading updated')
-            ->set('data.content.destinations.intro', '<p>Destination introduction with <strong>rich text</strong>.</p>')
-            ->set('data.content.destinations.items', [
-                [
-                    'code' => 'CY',
-                    'title' => 'North Cyprus study',
-                    'points' => [
-                        ['text' => 'First reordered point.'],
-                        ['text' => 'Second destination point.'],
-                    ],
-                    'note' => '',
-                ],
-                [
-                    'code' => 'UAE',
-                    'title' => 'United Arab Emirates study',
-                    'points' => [['text' => 'Updated destination point for online study.']],
-                    'note' => '<p>Confirm programme delivery details.</p>',
-                ],
-            ])
+            ->assertDontSee('Study Destinations')
+            ->assertDontSee('Destination cards')
+            ->set('data.content.partners.heading', 'Partners remain editable')
             ->call('save')
             ->assertHasNoErrors();
 
-        Livewire::actingAs($admin)
-            ->test(ManageContent::class)
-            ->set('data.content.ui.chrome.nav_courses', 'Save a different Bachelor section')
-            ->call('save')
-            ->assertHasNoErrors()
-            ->assertDontSee('Destination cards')
-            ->assertDontSee('Study destinations eyebrow');
-
         app()->forgetInstance(BachelorLandingPageSettings::class);
         $content = app(BachelorLandingPageSettings::class)->content;
-        $this->assertSame('Destinations eyebrow updated', $content['ui']['eyebrows']['destinations']);
-        $this->assertSame('Study destinations heading updated', $content['destinations']['heading']);
-        $this->assertSame('North Cyprus study', $content['destinations']['items'][0]['title']);
-        $this->assertSame('First reordered point.', $content['destinations']['items'][0]['points'][0]['text']);
-        $this->assertSame('Second destination point.', $content['destinations']['items'][0]['points'][1]['text']);
-        $this->assertSame('United Arab Emirates study', $content['destinations']['items'][1]['title']);
-        $this->assertSame('Updated destination point for online study.', $content['destinations']['items'][1]['points'][0]['text']);
-        $this->assertSame('<p>Confirm programme delivery details.</p>', $content['destinations']['items'][1]['note']);
-        $this->assertSame('Save a different Bachelor section', $content['ui']['chrome']['nav_courses']);
+        $this->assertSame('Partners remain editable', $content['partners']['heading']);
+        $this->assertArrayNotHasKey('destinations', $content);
 
         $this->get(route('bachelor-landing-page'))
             ->assertOk()
-            ->assertSee('Destinations eyebrow updated')
-            ->assertSee('Study destinations heading updated')
-            ->assertSee('<strong>rich text</strong>', false)
-            ->assertSee('UAE', false)
-            ->assertSee('United Arab Emirates study')
-            ->assertSee('Updated destination point for online study.')
-            ->assertSee('Confirm programme delivery details.');
+            ->assertDontSee('id="study-destinations"', false)
+            ->assertDontSee('href="#study-destinations"', false)
+            ->assertSee('Partners remain editable');
     }
 
     public function test_bachelor_hero_editor_saves_its_copy_and_image_without_changing_homepage_or_field_labels(): void
@@ -1160,6 +1111,8 @@ class BachelorLandingPageTest extends TestCase
             'disk_env' => 'testing',
         ]);
         $admin = User::factory()->create(['is_admin' => true]);
+        $sitemapCacheKey = 'sitemap.xml.'.hash('sha256', request()->getSchemeAndHttpHost());
+        Cache::put($sitemapCacheKey, 'stale sitemap', now()->addMinutes(30));
 
         Livewire::actingAs($admin)
             ->test(ManageSeo::class)
@@ -1179,6 +1132,7 @@ class BachelorLandingPageTest extends TestCase
             ->call('save')
             ->assertHasNoErrors();
 
+        $this->assertFalse(Cache::has($sitemapCacheKey), 'Saving SEO must invalidate the host-specific sitemap cache.');
         app()->forgetInstance(BachelorLandingSeoSettings::class);
         $seo = app(BachelorLandingSeoSettings::class);
         $this->assertSame('Managed Bachelor SEO title', $seo->meta_title);
@@ -1223,6 +1177,31 @@ class BachelorLandingPageTest extends TestCase
             ->assertOk()
             ->assertSee('property="og:image" content="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&amp;q=80&amp;auto=format&amp;fit=crop"', false)
             ->assertSee('name="twitter:image" content="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&amp;q=80&amp;auto=format&amp;fit=crop"', false);
+    }
+
+    public function test_empty_bachelor_seo_values_fall_back_consistently_for_search_social_and_schema(): void
+    {
+        $seo = app(BachelorLandingSeoSettings::class);
+        $seo->meta_title = null;
+        $seo->meta_description = null;
+        $seo->og_title = null;
+        $seo->og_description = null;
+        $seo->twitter_title = null;
+        $seo->twitter_description = null;
+        $seo->twitter_card = null;
+        $seo->save();
+        app()->forgetInstance(BachelorLandingSeoSettings::class);
+
+        $response = $this->get(route('bachelor-landing-page'));
+
+        $response->assertOk()
+            ->assertSee('<title>Bachelor’s Degrees in UAE &amp; GCC | Maverick Business Academy</title>', false)
+            ->assertSee('property="og:title" content="Bachelor’s Degrees in UAE &amp; GCC | Maverick Business Academy"', false)
+            ->assertSee('property="og:description" content="Compare UAE and GCC bachelor’s routes: Rushford’s online BBA, GAU’s North Cyprus BSc options, entry guidance, documents and fee details."', false)
+            ->assertSee('name="twitter:title" content="Bachelor’s Degrees in UAE &amp; GCC | Maverick Business Academy"', false)
+            ->assertSee('name="twitter:card" content="summary_large_image"', false)
+            ->assertSee('"name":"Bachelor’s Degrees in UAE \\u0026 GCC | Maverick Business Academy"', false)
+            ->assertSee('"description":"Compare UAE and GCC bachelor’s routes: Rushford’s online BBA, GAU’s North Cyprus BSc options, entry guidance, documents and fee details."', false);
     }
 
     public function test_admin_content_form_is_prefilled_when_database_copy_is_empty(): void
@@ -1312,8 +1291,15 @@ class BachelorLandingPageTest extends TestCase
         $response = $this->get(route('bachelor-landing-page'));
 
         $response->assertOk();
+        $html = $response->getContent();
+        $cataloguePosition = strpos($html, 'id="catalogue"');
+        $testimonialsPosition = strpos($html, 'id="mlp-testimonials"');
+        $this->assertNotFalse($cataloguePosition);
+        $this->assertNotFalse($testimonialsPosition);
+        $this->assertLessThan($testimonialsPosition, $cataloguePosition);
+
         foreach ([
-            'hero', 'online-degrees-uae', 'partners', 'study-destinations', 'programmes',
+            'hero', 'online-degrees-uae', 'partners', 'programmes',
             'catalogue', 'questions', 'benefits', 'audience', 'process',
             'admission-documents', 'cost-time-advantage', 'fees', 'route-checklist',
             'counsellor', 'faq', 'cta',
@@ -1322,7 +1308,9 @@ class BachelorLandingPageTest extends TestCase
         }
 
         $response->assertSee('BBA, Rushford Business School (Switzerland)');
-        $response->assertSee('United Arab Emirates · online study');
+        $response->assertDontSee('United Arab Emirates · online study');
+        $response->assertDontSee('id="study-destinations"', false);
+        $response->assertDontSee('href="#study-destinations"', false);
         $response->assertSee('Share your route preference');
         $response->assertSee('Passport copy');
         $response->assertSee('Can previous diploma or university study be reviewed?');

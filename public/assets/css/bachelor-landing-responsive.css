@@ -31,7 +31,6 @@ main img, main svg, main video { max-width: 100%; }
 .study-overview__guide ul { grid-template-columns: minmax(0, 1fr); }
 .degree-model { min-height: 330px; }
 .degree-model__node { width: 56px; height: 56px; font-size: 8px; }
-.bachelor-destinations__grid,
 .bachelor-value__grid,
 .bachelor-documents__grid { grid-template-columns: minmax(0, 1fr); }
 #questions .questions-grid { grid-template-columns: minmax(0, 1fr); }
@@ -110,7 +109,6 @@ main img, main svg, main video { max-width: 100%; }
   #hero .hero-form-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .routes-grid,
   .checker-grid,
-  .bachelor-destinations__grid,
   .bachelor-value__grid,
   .bachelor-documents__grid,
   .benefits-grid,
@@ -161,7 +159,6 @@ main img, main svg, main video { max-width: 100%; }
   #hero .hero__grid { grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr); gap: clamp(48px, 6vw, 92px); }
   #hero .hero__points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .checker-grid,
-  .bachelor-destinations__grid,
   .bachelor-value__grid,
   .bachelor-documents__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .benefits-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

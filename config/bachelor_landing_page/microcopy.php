@@ -5,7 +5,6 @@ return [
                 'eyebrows' => [
                     'overview' => 'Explore your options',
                     'partners' => 'Named study routes',
-                    'destinations' => 'Study destinations',
                     'programmes' => 'Programme options',
                     'catalogue' => 'Programme directory',
                     'questions' => 'Before you choose',
