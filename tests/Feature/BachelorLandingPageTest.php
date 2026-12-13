@@ -1291,6 +1291,13 @@ class BachelorLandingPageTest extends TestCase
         $response = $this->get(route('bachelor-landing-page'));
 
         $response->assertOk();
+        $html = $response->getContent();
+        $cataloguePosition = strpos($html, 'id="catalogue"');
+        $testimonialsPosition = strpos($html, 'id="mlp-testimonials"');
+        $this->assertNotFalse($cataloguePosition);
+        $this->assertNotFalse($testimonialsPosition);
+        $this->assertLessThan($testimonialsPosition, $cataloguePosition);
+
         foreach ([
             'hero', 'online-degrees-uae', 'partners', 'programmes',
             'catalogue', 'questions', 'benefits', 'audience', 'process',
