@@ -18,12 +18,8 @@ fi
 echo '📥 Pulling latest code (fast-forward only)...'
 git pull --ff-only origin main
 
-if [[ "${RUN_MIGRATIONS:-0}" == "1" ]]; then
-    echo '🗄️ Running pending migrations (explicitly enabled)...'
-    php artisan migrate --force
-else
-    echo '⏭️ Skipping migrations. Set RUN_MIGRATIONS=1 to run pending migrations on demand.'
-fi
+echo '🗄️ Running migrations...'
+php artisan migrate --force
 
 echo '🧹 Clearing cache...'
 php artisan cache:clear

@@ -32,10 +32,10 @@ php artisan key:generate
 
 ```bash
 composer install --no-dev --optimize-autoloader --no-interaction
-RUN_MIGRATIONS=1 bash scripts/shared-hosting-optimize.sh
+bash scripts/shared-hosting-optimize.sh
 ```
 
-The first-install run creates the schema and applies the initial settings migrations. Smoke: `GET /up` → 200, homepage loads, admin login works.
+5. Smoke: `GET /up` → 200, homepage loads, admin login works.
 
 **Never run `php artisan key:generate` again on this `.env`.**
 
@@ -53,18 +53,10 @@ composer install --no-dev --optimize-autoloader --no-interaction
 bash scripts/shared-hosting-optimize.sh
 ```
 
-Routine deploys skip migrations so they cannot unexpectedly run a newly added settings migration against admin-managed content. If a specific release needs pending database/settings migrations, back up the database and opt in deliberately:
-
-```bash
-RUN_MIGRATIONS=1 bash scripts/shared-hosting-optimize.sh
-```
-
-The same flag works with `bash deploy.sh`. Without `RUN_MIGRATIONS=1`, both scripts only update code and rebuild caches. Laravel records completed migrations, but a newly added migration can still intentionally change settings; review it before opting in.
-
 `scripts/shared-hosting-optimize.sh` (in order):
 
 1. `php artisan down --retry=60`
-2. Optionally `php artisan migrate --force` when `RUN_MIGRATIONS=1`
+2. `php artisan migrate --force`
 3. `php artisan optimize:clear`
 4. `php artisan storage:link`
 5. `php artisan event:cache`
