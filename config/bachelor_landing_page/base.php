@@ -36,14 +36,6 @@ return [
                     ['icon' => 'layers', 'logo_url' => null, 'logo_url_asset_id' => null, 'title' => 'Diploma and top-up pathways', 'description' => 'Previous diploma, HND and university-credit holders can ask for an individual document and entry review before applying.', 'link_label' => 'See document checklist', 'link_url' => '#admission-documents'],
                 ],
             ],
-            'destinations' => [
-                'heading' => 'Study location and delivery',
-                'intro' => 'Study arrangements differ by institution and programme. Use these summaries as a starting point and confirm the details for your chosen route before applying.',
-                'items' => [
-                    ['code' => 'AE', 'title' => 'United Arab Emirates · online study', 'points' => [['text' => 'The Rushford BBA route is online and can be studied from the UAE/GCC.'], ['text' => 'Live lectures.'], ['text' => 'Ask admissions about the available support channels.']], 'note' => 'The GAU BSc is not delivered in the UAE.'],
-                    ['code' => 'CY', 'title' => 'North Cyprus · GAU', 'points' => [['text' => 'GAU is based in North Cyprus; confirm the study location for your chosen programme.'], ['text' => 'Business & Economics faculty rules require classroom attendance.'], ['text' => 'Plan travel and visa requirements directly with the university and relevant authorities.'], ['text' => 'Request an individual entry decision and current study plan.']], 'note' => ''],
-                ],
-            ],
             'programmes' => [
                 'heading' => 'Compare bachelor’s and top-up options',
                 'intro' => 'Start with the Rushford BBA and GAU BSc options, then explore the additional BA listing and top-up enquiries. Programme availability, entry criteria and delivery arrangements vary, so confirm the current specification with the awarding institution.',

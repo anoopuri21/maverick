@@ -715,7 +715,6 @@ footer { padding-block: var(--section-padding) 28px; }
   </a>
     <div class="nav-links" id="bachelor-nav-links">
       <a href="#partners" class="hover-target">{{ data_get($pageContent, 'ui.chrome.nav_partners', 'Partners') }}</a>
-      <a href="#study-destinations" class="hover-target">{{ data_get($pageContent, 'ui.chrome.nav_study_mode', 'Study mode') }}</a>
       <a href="#programmes" class="hover-target">{{ data_get($pageContent, 'ui.chrome.nav_courses', 'Courses') }}</a>
       <a href="#admission-documents" class="hover-target">{{ data_get($pageContent, 'ui.chrome.nav_documents', 'Documents') }}</a>
       <a href="#fees" class="hover-target">{{ data_get($pageContent, 'ui.chrome.nav_fees', 'Fees') }}</a>
@@ -732,7 +731,6 @@ footer { padding-block: var(--section-padding) 28px; }
 @include('pages.bachelor-landing-page.sections.online-bachelor-s-routes-seo-overview')
 @include('sections.accreditations', ['bachelorLanding' => true])
 @include('pages.bachelor-landing-page.sections.partners-light')
-@include('pages.bachelor-landing-page.sections.study-destinations')
 @include('pages.bachelor-landing-page.sections.programme-overview-light')
 @include('pages.mba-masters-landing.testimonials')
 @include('pages.bachelor-landing-page.sections.programme-directory')

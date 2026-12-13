@@ -121,7 +121,6 @@ return [
                     'floating_form_label' => 'Open the bachelor programme enquiry form',
                     'marquee' => 'Compare online and on-campus bachelor’s routes for the UAE and GCC.',
                     'nav_partners' => 'Partners',
-                    'nav_study_mode' => 'Study mode',
                     'nav_courses' => 'Courses',
                     'nav_documents' => 'Documents',
                     'nav_fees' => 'Fees',
