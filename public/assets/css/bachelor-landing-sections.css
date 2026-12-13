@@ -1310,3 +1310,12 @@
 @media (prefers-reduced-motion: reduce) {
   #route-checklist .bachelor-checklist-card { transition: none; }
 }
+
+/* Programme flow icons use a high-contrast badge so the white glyphs stay legible. */
+#programmes .route-flow .flow-node .icon-badge {
+  border-color: rgba(15, 41, 131, .55);
+  color: #fff;
+  background: linear-gradient(145deg, #294b9a, #0f2983);
+  box-shadow: 0 7px 16px rgba(15, 41, 131, .2);
+}
+#programmes .route-flow .flow-node .icon-badge .icon { color: #fff; }
