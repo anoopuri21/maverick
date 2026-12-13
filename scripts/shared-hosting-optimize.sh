@@ -2,6 +2,8 @@
 # Safe production optimize for cPanel / LiteSpeed / shared hosting.
 # Usage (from app root, after git pull + composer install --no-dev):
 #   bash scripts/shared-hosting-optimize.sh
+# Run database/settings migrations only on first install or when a release requires them:
+#   RUN_MIGRATIONS=1 bash scripts/shared-hosting-optimize.sh
 #
 # NEVER run key:generate on an existing production .env (breaks encrypted data).
 
@@ -27,7 +29,12 @@ fi
 
 php artisan down --retry=60 || true
 
-php artisan migrate --force
+if [[ "${RUN_MIGRATIONS:-0}" == "1" ]]; then
+  echo "Running pending migrations (explicitly enabled)..."
+  php artisan migrate --force
+else
+  echo "Skipping migrations. Set RUN_MIGRATIONS=1 to run pending migrations on demand."
+fi
 
 # Clear stale compiled files, then rebuild caches in a safe order.
 php artisan optimize:clear

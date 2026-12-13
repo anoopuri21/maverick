@@ -70,8 +70,10 @@ The same PHP and JS checks run in GitHub Actions on pushes and pull requests.
 ## Deployment
 
 For cPanel/LiteSpeed shared hosting, follow `docs/SHARED_HOSTING.md` and run
-`bash scripts/shared-hosting-optimize.sh` after every deploy. The document root must be
-`public/`. Never run `php artisan key:generate` on an existing production `.env`.
+`bash scripts/shared-hosting-optimize.sh` after every deploy. Routine deploys skip migrations;
+set `RUN_MIGRATIONS=1` only for first install or a release that needs pending schema/settings
+migrations. The document root must be `public/`. Never run `php artisan key:generate` on an
+existing production `.env`.
 
 ## Media maintenance and Cloudinary recovery
 
