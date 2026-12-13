@@ -3,11 +3,17 @@
 return [
             'media' => [
                 'hero_background' => null,
+                'hero_background_alt' => 'Dubai skyline',
                 'counsellor_image' => null,
+                'counsellor_image_alt' => 'Admissions adviser speaking with a prospective student',
                 'final_cta_background' => null,
+                'final_cta_background_alt' => 'Dubai skyline',
                 'audience_one' => null,
+                'audience_one_alt' => 'Students discussing study options',
                 'audience_two' => null,
+                'audience_two_alt' => 'Working professional reviewing study information',
                 'audience_three' => null,
+                'audience_three_alt' => 'Applicant reviewing academic documents',
             ],
             'hero' => [
                 'heading' => 'Bachelor’s degree routes for students in the UAE and GCC',
@@ -24,10 +30,10 @@ return [
                 'heading' => 'Universities and programme providers',
                 'intro' => 'These institutions are associated with the routes featured here. Before applying, confirm the awarding body, exact qualification and current delivery arrangements for your chosen programme.',
                 'cards' => [
-                    ['icon' => 'briefcase', 'title' => 'Rushford Business School', 'description' => 'Online BBA route. Review its study format, specialisations and entry details in the programme section.', 'link_label' => 'Review the BBA route', 'link_url' => '#programmes'],
-                    ['icon' => 'book', 'title' => 'Girne American University', 'description' => 'BSc titles listed by GAU in North Cyprus. Confirm each programme’s delivery, duration, attendance and entry details with the university.', 'link_label' => 'Review the BSc route', 'link_url' => '#programmes'],
-                    ['icon' => 'award', 'title' => 'University of the West of Scotland', 'description' => 'A partner listing names BA Global Business (Level 9). It does not confirm this as a BA (Hons) award or establish the current delivery arrangement. Verify the exact qualification with UWS before applying.', 'link_label' => 'Review the award note', 'link_url' => '#programmes'],
-                    ['icon' => 'layers', 'title' => 'Diploma and top-up pathways', 'description' => 'Previous diploma, HND and university-credit holders can ask for an individual document and entry review before applying.', 'link_label' => 'See document checklist', 'link_url' => '#admission-documents'],
+                    ['icon' => 'briefcase', 'logo_url' => null, 'logo_url_asset_id' => null, 'title' => 'Rushford Business School', 'description' => 'Online BBA route. Review its study format, specialisations and entry details in the programme section.', 'link_label' => 'Review the BBA route', 'link_url' => '#programmes'],
+                    ['icon' => 'book', 'logo_url' => null, 'logo_url_asset_id' => null, 'title' => 'Girne American University', 'description' => 'BSc titles listed by GAU in North Cyprus. Confirm each programme’s delivery, duration, attendance and entry details with the university.', 'link_label' => 'Review the BSc route', 'link_url' => '#programmes'],
+                    ['icon' => 'award', 'logo_url' => null, 'logo_url_asset_id' => null, 'title' => 'University of the West of Scotland', 'description' => 'A partner listing names BA Global Business (Level 9). It does not confirm this as a BA (Hons) award or establish the current delivery arrangement. Verify the exact qualification with UWS before applying.', 'link_label' => 'Review the award note', 'link_url' => '#programmes'],
+                    ['icon' => 'layers', 'logo_url' => null, 'logo_url_asset_id' => null, 'title' => 'Diploma and top-up pathways', 'description' => 'Previous diploma, HND and university-credit holders can ask for an individual document and entry review before applying.', 'link_label' => 'See document checklist', 'link_url' => '#admission-documents'],
                 ],
             ],
             'destinations' => [

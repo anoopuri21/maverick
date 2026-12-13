@@ -13,7 +13,7 @@
         $counsellorImage = media_url(data_get($pageContent, 'media.counsellor_image'))
           ?? 'https://images.unsplash.com/photo-1573497491208-6b1acb260507?w=800&q=80&auto=format&fit=crop';
       @endphp
-      <div class="counsellor-photo reveal--scale card-3d"><img src="{{ $counsellorImage }}" alt="Admissions adviser speaking with a prospective student"></div>
+      <div class="counsellor-photo reveal--scale card-3d"><img src="{{ $counsellorImage }}" alt="{{ data_get($pageContent, 'media.counsellor_image_alt', 'Admissions adviser speaking with a prospective student') }}" loading="lazy" decoding="async"></div>
     </div>
   </div>
 </section>

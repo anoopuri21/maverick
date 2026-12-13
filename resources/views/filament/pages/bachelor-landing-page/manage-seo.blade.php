@@ -6,9 +6,6 @@
             <x-filament::button type="submit">
                 Save SEO settings
             </x-filament::button>
-            <x-filament::button tag="a" color="gray" href="{{ url('/bachelor-degrees-uae-gcc') }}" target="_blank" rel="noopener">
-                Preview landing page
-            </x-filament::button>
         </div>
     </form>
 </x-filament-panels::page>

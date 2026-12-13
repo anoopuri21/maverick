@@ -1,6 +1,7 @@
 @php
     $bachelorFeesSection = (bool) ($bachelorFeesSection ?? false);
     $comparisonHeading = $comparisonHeading ?? ($comparison->heading ?? null);
+    $comparisonEyebrow = $comparisonEyebrow ?? null;
     $comparisonCards = collect($comparison->cards ?? [])->filter(fn ($c) => filled($c['title'] ?? null) || filled($c['duration'] ?? null));
     $showCallout = filled($comparison->callout_label ?? null) || filled($comparison->callout_value ?? null) || html_filled($comparison->callout_description ?? null);
     $showComparison = html_filled($comparisonHeading) || $comparisonCards->isNotEmpty() || $showCallout;
@@ -8,6 +9,9 @@
 @if($showComparison)
 <section class="gbp-comparison {{ $bachelorFeesSection ? 'gbp-comparison--bachelor theme-dark' : 'section-wrapper section--light' }}" @if($bachelorFeesSection) id="fees" @endif aria-label="{{ $bachelorFeesSection ? 'Bachelor fees and pathway comparison' : 'Pathway Comparison' }}" data-testid="gbp-comparison">
     <div class="container">
+        @if($bachelorFeesSection && filled($comparisonEyebrow))
+        <span class="eyebrow reveal">{{ $comparisonEyebrow }}</span>
+        @endif
         @if(html_filled($comparisonHeading))
         <div class="gbp-comparison__header">
             <h2 class="gbp-comparison__heading section-title gbp-richtext">

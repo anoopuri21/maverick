@@ -25,12 +25,16 @@
                 && (str_contains($partnerNameKey, $cardTitleKey) || str_contains($cardTitleKey, $partnerNameKey));
         });
         $universityLogoUrl = $university ? media_url($university->getMediaUrl('logo_url')) : null;
+        $cardLogoUrl = settings_media_url($card, 'logo_url') ?: $universityLogoUrl;
       @endphp
-      <article class="partner-university-card reveal card-3d {{ $universityLogoUrl ? 'partner-university-card--university' : 'partner-university-card--pathway' }}">
-        @if($universityLogoUrl)
+      <article class="partner-university-card reveal card-3d {{ $cardLogoUrl ? 'partner-university-card--university' : 'partner-university-card--pathway' }}">
+        @if($cardLogoUrl)
           <div class="partner-university-card__logo">
-            <img src="{{ $universityLogoUrl }}" alt="{{ $cardTitle }} logo" loading="lazy" decoding="async">
+            <img src="{{ $cardLogoUrl }}" alt="{{ $cardTitle }} logo" loading="lazy" decoding="async">
           </div>
+          @unless($university)
+            <h3>{{ $cardTitle }}</h3>
+          @endunless
         @else
           <div class="icon-badge"><svg class="icon"><use href="#i-{{ $card['icon'] ?? 'briefcase' }}"/></svg></div>
           <h3>{{ $cardTitle }}</h3>
