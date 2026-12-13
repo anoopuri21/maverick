@@ -14,7 +14,7 @@
       @foreach(data_get($pageContent, 'audience.cards', []) as $index => $card)
       <article class="audience-card reveal card-3d">
         @if(isset($audienceImages[$index]))
-        <div class="audience-img"><img src="{{ $audienceImages[$index]['src'] }}" alt="{{ $audienceImages[$index]['alt'] }}" loading="lazy" decoding="async"></div>
+        <div class="audience-img"><img src="{{ $audienceImages[$index]['src'] }}" alt="{{ $audienceImages[$index]['alt'] }}" width="600" height="400" loading="lazy" decoding="async"></div>
         @endif
         <div class="audience-body"><h3>{{ $card['title'] ?? '' }}</h3><p>{{ $card['text'] ?? '' }}</p>
           <a href="{{ $card['link_url'] ?? '#programmes' }}" class="btn btn-outline hover-target">{{ $card['link_label'] ?? '' }}</a>

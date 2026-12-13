@@ -259,9 +259,11 @@ class BachelorLandingPageContentSanitizer
             'index, nofollow',
             'noindex, nofollow',
         ], true) ? $seo->robots : 'index, follow';
-        $seo->twitter_card = in_array($seo->twitter_card, ['summary', 'summary_large_image'], true)
-            ? $seo->twitter_card
-            : 'summary';
+        $seo->twitter_card = blank($seo->twitter_card)
+            ? 'summary_large_image'
+            : (in_array($seo->twitter_card, ['summary', 'summary_large_image'], true)
+                ? $seo->twitter_card
+                : 'summary');
 
         return $seo;
     }

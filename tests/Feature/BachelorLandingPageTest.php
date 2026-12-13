@@ -28,6 +28,7 @@ use App\Settings\VoicesTestimonialsSettings;
 use App\Support\BachelorLandingPageContentDefaults;
 use App\Support\TestimonialPages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -1160,6 +1161,8 @@ class BachelorLandingPageTest extends TestCase
             'disk_env' => 'testing',
         ]);
         $admin = User::factory()->create(['is_admin' => true]);
+        $sitemapCacheKey = 'sitemap.xml.'.hash('sha256', request()->getSchemeAndHttpHost());
+        Cache::put($sitemapCacheKey, 'stale sitemap', now()->addMinutes(30));
 
         Livewire::actingAs($admin)
             ->test(ManageSeo::class)
@@ -1179,6 +1182,7 @@ class BachelorLandingPageTest extends TestCase
             ->call('save')
             ->assertHasNoErrors();
 
+        $this->assertFalse(Cache::has($sitemapCacheKey), 'Saving SEO must invalidate the host-specific sitemap cache.');
         app()->forgetInstance(BachelorLandingSeoSettings::class);
         $seo = app(BachelorLandingSeoSettings::class);
         $this->assertSame('Managed Bachelor SEO title', $seo->meta_title);
@@ -1223,6 +1227,31 @@ class BachelorLandingPageTest extends TestCase
             ->assertOk()
             ->assertSee('property="og:image" content="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&amp;q=80&amp;auto=format&amp;fit=crop"', false)
             ->assertSee('name="twitter:image" content="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&amp;q=80&amp;auto=format&amp;fit=crop"', false);
+    }
+
+    public function test_empty_bachelor_seo_values_fall_back_consistently_for_search_social_and_schema(): void
+    {
+        $seo = app(BachelorLandingSeoSettings::class);
+        $seo->meta_title = null;
+        $seo->meta_description = null;
+        $seo->og_title = null;
+        $seo->og_description = null;
+        $seo->twitter_title = null;
+        $seo->twitter_description = null;
+        $seo->twitter_card = null;
+        $seo->save();
+        app()->forgetInstance(BachelorLandingSeoSettings::class);
+
+        $response = $this->get(route('bachelor-landing-page'));
+
+        $response->assertOk()
+            ->assertSee('<title>Bachelor’s Degrees in UAE &amp; GCC | Maverick Business Academy</title>', false)
+            ->assertSee('property="og:title" content="Bachelor’s Degrees in UAE &amp; GCC | Maverick Business Academy"', false)
+            ->assertSee('property="og:description" content="Compare UAE and GCC bachelor’s routes: Rushford’s online BBA, GAU’s North Cyprus BSc options, entry guidance, documents and fee details."', false)
+            ->assertSee('name="twitter:title" content="Bachelor’s Degrees in UAE &amp; GCC | Maverick Business Academy"', false)
+            ->assertSee('name="twitter:card" content="summary_large_image"', false)
+            ->assertSee('"name":"Bachelor’s Degrees in UAE \\u0026 GCC | Maverick Business Academy"', false)
+            ->assertSee('"description":"Compare UAE and GCC bachelor’s routes: Rushford’s online BBA, GAU’s North Cyprus BSc options, entry guidance, documents and fee details."', false);
     }
 
     public function test_admin_content_form_is_prefilled_when_database_copy_is_empty(): void

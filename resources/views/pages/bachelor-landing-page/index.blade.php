@@ -3,26 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ $seo->meta_title ?: 'Bachelor’s Degrees in UAE & GCC | Maverick Business Academy' }}</title>
-<meta name="description" content="{{ $seo->meta_description ?: 'Compare UAE and GCC bachelor’s routes: Rushford’s online BBA, GAU’s North Cyprus BSc options, entry guidance, documents and fee details.' }}">
+<script>
+if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.classList.add('js-motion');
+}
+</script>
+@php
+    $defaultMetaTitle = 'Bachelor’s Degrees in UAE & GCC | Maverick Business Academy';
+    $defaultMetaDescription = 'Compare UAE and GCC bachelor’s routes: Rushford’s online BBA, GAU’s North Cyprus BSc options, entry guidance, documents and fee details.';
+    $metaTitle = filled($seo->meta_title) ? $seo->meta_title : $defaultMetaTitle;
+    $metaDescription = filled($seo->meta_description) ? $seo->meta_description : $defaultMetaDescription;
+    $socialTitle = filled($seo->og_title) ? $seo->og_title : $metaTitle;
+    $socialDescription = filled($seo->og_description) ? $seo->og_description : $metaDescription;
+    $twitterTitle = filled($seo->twitter_title) ? $seo->twitter_title : $metaTitle;
+    $twitterDescription = filled($seo->twitter_description) ? $seo->twitter_description : $metaDescription;
+    $defaultSocialImage = 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&q=80&auto=format&fit=crop';
+@endphp
+<title>{{ $metaTitle }}</title>
+<meta name="description" content="{{ $metaDescription }}">
 <meta name="robots" content="{{ $seo->robots ?: 'index, follow' }}">
 <link rel="canonical" href="{{ route('bachelor-landing-page') }}">
 <meta property="og:url" content="{{ route('bachelor-landing-page') }}">
-@php($defaultSocialImage = 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&q=80&auto=format&fit=crop')
 <meta property="og:image" content="{{ $seo->og_image_url ?: $defaultSocialImage }}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Maverick Business Academy">
-<meta property="og:title" content="{{ $seo->og_title ?: $seo->meta_title }}">
-<meta property="og:description" content="{{ $seo->og_description ?: $seo->meta_description }}">
-<meta name="twitter:card" content="{{ $seo->twitter_card ?: 'summary' }}">
-<meta name="twitter:title" content="{{ $seo->twitter_title ?: $seo->meta_title }}">
-<meta name="twitter:description" content="{{ $seo->twitter_description ?: $seo->meta_description }}">
+<meta property="og:title" content="{{ $socialTitle }}">
+<meta property="og:description" content="{{ $socialDescription }}">
+<meta name="twitter:card" content="{{ $seo->twitter_card ?: 'summary_large_image' }}">
+<meta name="twitter:title" content="{{ $twitterTitle }}">
+<meta name="twitter:description" content="{{ $twitterDescription }}">
 <meta name="twitter:image" content="{{ $seo->twitter_image_url ?: ($seo->og_image_url ?: $defaultSocialImage) }}">
+<link rel="preload" as="image" href="{{ $heroBackgroundImage }}" fetchpriority="high">
 <script type="application/ld+json">{!! json_encode([
   '@context' => 'https://schema.org',
   '@type' => 'WebPage',
-  'name' => $seo->meta_title,
-  'description' => $seo->meta_description,
+  'name' => $metaTitle,
+  'description' => $metaDescription,
   'url' => route('bachelor-landing-page'),
   'inLanguage' => 'en',
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
@@ -136,8 +152,8 @@ section { position: relative; padding-block: var(--section-padding); overflow: h
 @media (hover:none){ .cursor { display:none; } }
 
 /* ============ PRELOADER ============ */
-.preloader { position: fixed; inset: 0; background: var(--color-mba-dark-blue); z-index: var(--z-preloader); display: flex; align-items:center; justify-content:center; flex-direction: column; gap: 18px; transition: transform 1s cubic-bezier(.76,0,.24,1), opacity .6s ease .4s; }
-.preloader.hidden { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+.preloader { position: fixed; inset: 0; background: var(--color-mba-dark-blue); z-index: var(--z-preloader); display: flex; align-items:center; justify-content:center; flex-direction: column; gap: 18px; transition: transform .35s cubic-bezier(.76,0,.24,1), opacity .2s ease, visibility 0s linear .35s; }
+.preloader.hidden { transform: translateY(-100%); opacity: 0; visibility:hidden; pointer-events:none; }
 .preloader__word { font-family: var(--font-display); font-size: clamp(22px,4vw,40px); color: var(--color-white); overflow: hidden; font-weight:600; }
 .preloader__word span { display: inline-block; transform: translateY(110%); animation: rise .8s cubic-bezier(.25,.46,.45,.94) forwards; }
 .preloader__word span:nth-child(2){ animation-delay: .08s; color: var(--color-accent-light); }
@@ -147,7 +163,7 @@ section { position: relative; padding-block: var(--section-padding); overflow: h
 .preloader__bar i { display:block; height: 100%; width: 0%; background: var(--color-mba-red); animation: load 1.6s ease forwards; }
 @keyframes load { to { width: 100%; } }
 
-.progress-bar { position: fixed; top: 0; left: 0; height: 3px; width: 0%; background: linear-gradient(90deg, var(--color-mba-red), var(--color-accent-light)); z-index: 1001; }
+.progress-bar { position: fixed; top: 0; left: 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: left center; background: linear-gradient(90deg, var(--color-mba-red), var(--color-accent-light)); z-index: 1001; will-change: transform; }
 
 .topbar { background: var(--color-mba-dark-blue); color: var(--color-accent); font-size: var(--fs-caption); overflow: hidden; white-space: nowrap; position: relative; z-index: var(--z-navbar); }
 .topbar__track { display: inline-flex; gap: 60px; padding: 9px 0; animation: marquee 22s linear infinite; }
@@ -181,14 +197,17 @@ section { position: relative; padding-block: var(--section-padding); overflow: h
 @media (min-width:1200px){ .burger{ display:none; } }
 @media (max-width:1199px){ .nav-links{ display:none; } }
 
-/* ============ REVEAL (SINGLE MASK — no word stacking) ============ */
-.reveal { opacity: 0; transform: translateY(40px); transition: opacity .9s cubic-bezier(.25,.46,.45,.94), transform .9s cubic-bezier(.25,.46,.45,.94); }
-.reveal.is-visible { opacity: 1; transform: translateY(0); }
-.reveal--scale { transform: scale(.94); }
-.reveal--scale.is-visible { transform: scale(1); }
-.mask { overflow: hidden; display: block; }
-.mask__inner { display: block; transform: translateY(105%); transition: transform 1s cubic-bezier(.19,1,.22,1); }
-.mask.is-visible .mask__inner { transform: translateY(0); }
+/* Motion is opt-in so content remains readable without JavaScript or IntersectionObserver. */
+.reveal { opacity:1; transform:none; transition:opacity .9s cubic-bezier(.25,.46,.45,.94), transform .9s cubic-bezier(.25,.46,.45,.94); }
+.js-motion .reveal { opacity:0; transform:translateY(40px); }
+.js-motion .reveal.is-visible { opacity:1; transform:translateY(0); }
+.reveal--scale { transform:none; }
+.js-motion .reveal--scale { transform:scale(.94); }
+.js-motion .reveal--scale.is-visible { transform:scale(1); }
+.mask { overflow:hidden; display:block; }
+.mask__inner { display:block; transform:none; transition:transform 1s cubic-bezier(.19,1,.22,1); }
+.js-motion .mask__inner { transform:translateY(105%); }
+.js-motion .mask.is-visible .mask__inner { transform:translateY(0); }
 
 /* ============ HERO ============ */
 .hero { min-height: 100vh; display:flex; flex-direction: column; justify-content:center;}
@@ -388,8 +407,9 @@ tbody tr.fade-hide { display:none; }
 /* ============ FAQ ============ */
 .faq-list { margin-top: var(--grid-gap-loose); max-width: 900px; }
 .faq-item { border-bottom: 1px solid var(--border); }
-.faq-q { display:flex; justify-content:space-between; align-items:center; gap:16px; padding: 24px 0; cursor:pointer; }
-.faq-q h4 { font-size: 16px; font-weight: var(--fw-medium); color: var(--text-h); }
+.faq-q { width:100%; display:flex; justify-content:space-between; align-items:center; gap:16px; padding:24px 0; text-align:left; font:inherit; color:var(--text-h); background:none; border:0; cursor:pointer; }
+.faq-q > span:first-child { font-size:16px; font-weight:var(--fw-medium); }
+.faq-q:focus-visible { outline:2px solid var(--color-mba-blue); outline-offset:4px; border-radius:4px; }
 .faq-plus { width: 26px; height:26px; border-radius:50%; border:1px solid var(--border); flex-shrink:0; position:relative; transition: transform var(--transition-fast), border-color var(--transition-fast); }
 .faq-plus::before, .faq-plus::after { content:""; position:absolute; background: var(--text-strong); top:50%; left:50%; transform: translate(-50%,-50%); }
 .faq-plus::before { width:10px; height:1.5px; }
@@ -693,7 +713,7 @@ footer { padding-block: var(--section-padding) 28px; }
       <img src="{{ asset('assets/images/logo.png') }}" alt="{{ data_get($pageContent, 'ui.chrome.logo_alt', 'Maverick Business Academy Logo') }}"
         class="navbar__logo-img regular-logo" width="1360" height="363" decoding="async" />
   </a>
-    <div class="nav-links">
+    <div class="nav-links" id="bachelor-nav-links">
       <a href="#partners" class="hover-target">{{ data_get($pageContent, 'ui.chrome.nav_partners', 'Partners') }}</a>
       <a href="#study-destinations" class="hover-target">{{ data_get($pageContent, 'ui.chrome.nav_study_mode', 'Study mode') }}</a>
       <a href="#programmes" class="hover-target">{{ data_get($pageContent, 'ui.chrome.nav_courses', 'Courses') }}</a>
@@ -703,7 +723,7 @@ footer { padding-block: var(--section-padding) 28px; }
       <a href="#faq" class="hover-target">{{ data_get($pageContent, 'ui.chrome.nav_faq', 'FAQ') }}</a>
     </div>
     <a href="#hero-enquiry" class="btn btn-primary nav-cta hover-target">{{ data_get($pageContent, 'ui.chrome.nav_cta', 'Enquire') }}</a>
-    <div class="burger hover-target" id="burger"><span></span><span></span><span></span></div>
+    <button type="button" class="burger hover-target" id="burger" aria-label="Open navigation" aria-expanded="false" aria-controls="bachelor-nav-links"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
   </div>
 </nav>
 
@@ -752,6 +772,7 @@ if (bachelorEnquiryForm) {
   let enquirySetupFailed = false;
   let recaptchaEnabled = false;
   let recaptchaWidget = null;
+  let enquirySetupPromise = null;
 
   const setFormStatus = (message, state = '') => {
     formStatus.textContent = message;
@@ -768,33 +789,40 @@ if (bachelorEnquiryForm) {
     document.head.appendChild(script);
   });
 
-  (async () => {
-    try {
-      const response = await fetch('/bachelor-enquiry/config', { headers: { Accept: 'application/json' } });
-      if (!response.ok) throw new Error('The enquiry form could not be prepared.');
-      const config = await response.json();
-      recaptchaEnabled = Boolean(config.recaptcha_enabled);
+  const prepareEnquiryForm = () => {
+    if (enquirySetupPromise) return enquirySetupPromise;
 
-      if (recaptchaEnabled) {
-        await loadRecaptcha();
-        await new Promise(resolve => window.grecaptcha.ready(resolve));
-        recaptchaWidget = window.grecaptcha.render('heroCaptcha', { sitekey: config.recaptcha_site_key });
+    enquirySetupPromise = (async () => {
+      try {
+        const response = await fetch('/bachelor-enquiry/config', { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error('The enquiry form could not be prepared.');
+        const config = await response.json();
+        recaptchaEnabled = Boolean(config.recaptcha_enabled);
+
+        if (recaptchaEnabled) {
+          await loadRecaptcha();
+          await new Promise(resolve => window.grecaptcha.ready(resolve));
+          recaptchaWidget = window.grecaptcha.render('heroCaptcha', { sitekey: config.recaptcha_site_key });
+        }
+      } catch (error) {
+        // Never assume CAPTCHA is disabled when configuration could not be loaded.
+        enquirySetupFailed = true;
+      } finally {
+        enquiryFormReady = true;
       }
+    })();
 
-      enquiryFormReady = true;
-    } catch (error) {
-      // Do not assume CAPTCHA is disabled when its configuration could not be loaded.
-      // The server may require a verified token, so block submission with a clear retry hint.
-      enquirySetupFailed = true;
-      enquiryFormReady = true;
-    }
-  })();
+    return enquirySetupPromise;
+  };
+
+  // Avoid config/network and reCAPTCHA work until a visitor intends to use the form.
+  bachelorEnquiryForm.addEventListener('focusin', () => { void prepareEnquiryForm(); }, { once: true });
 
   bachelorEnquiryForm.addEventListener('submit', async event => {
     event.preventDefault();
     if (!enquiryFormReady) {
       setFormStatus(bachelorEnquiryForm.dataset.waitMessage);
-      return;
+      await prepareEnquiryForm();
     }
     if (enquirySetupFailed) {
       setFormStatus(bachelorEnquiryForm.dataset.captchaLoadError, 'error');
@@ -840,39 +868,109 @@ if (bachelorEnquiryForm) {
 }
 
 document.getElementById('currentYear').textContent = new Date().getFullYear();
-window.addEventListener('load', () => { document.getElementById('preloader').classList.add('hidden'); });
+const preloader = document.getElementById('preloader');
+const dismissPreloader = () => preloader?.classList.add('hidden');
+dismissPreloader();
 
-const dot = document.getElementById('cursorDot'), ring = document.getElementById('cursorRing');
-let mouseX=0, mouseY=0, ringX=0, ringY=0;
-window.addEventListener('mousemove', e => { mouseX=e.clientX; mouseY=e.clientY; dot.style.left=mouseX+'px'; dot.style.top=mouseY+'px'; dot.classList.add('active'); ring.classList.add('active'); });
-(function animateRing(){ ringX+=(mouseX-ringX)*0.15; ringY+=(mouseY-ringY)*0.15; ring.style.left=ringX+'px'; ring.style.top=ringY+'px'; requestAnimationFrame(animateRing); })();
-document.addEventListener('mouseover', e=>{ if(e.target.closest('.hover-target')) ring.classList.add('grow'); });
-document.addEventListener('mouseout', e=>{ if(e.target.closest('.hover-target')) ring.classList.remove('grow'); });
+const dot = document.getElementById('cursorDot');
+const ring = document.getElementById('cursorRing');
+const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (finePointer && !reducedMotion && dot && ring) {
+  let targetX = 0, targetY = 0, ringX = 0, ringY = 0, cursorFrame = 0;
+  const animateRing = () => {
+    cursorFrame = 0;
+    ringX += (targetX - ringX) * 0.18;
+    ringY += (targetY - ringY) * 0.18;
+    ring.style.left = `${ringX}px`;
+    ring.style.top = `${ringY}px`;
+    if (Math.abs(targetX - ringX) > 0.5 || Math.abs(targetY - ringY) > 0.5) {
+      cursorFrame = requestAnimationFrame(animateRing);
+    }
+  };
+
+  window.addEventListener('mousemove', event => {
+    targetX = event.clientX;
+    targetY = event.clientY;
+    dot.style.left = `${targetX}px`;
+    dot.style.top = `${targetY}px`;
+    dot.classList.add('active');
+    ring.classList.add('active');
+    if (!cursorFrame) cursorFrame = requestAnimationFrame(animateRing);
+  }, { passive: true });
+  document.addEventListener('mouseover', event => {
+    if (event.target.closest?.('.hover-target')) ring.classList.add('grow');
+  });
+  document.addEventListener('mouseout', event => {
+    if (event.target.closest?.('.hover-target')) ring.classList.remove('grow');
+  });
+}
 
 const progressBar = document.getElementById('progressBar');
+const navbar = document.getElementById('navbar');
+let scrollFrame = 0;
+const updateScrollIndicators = () => {
+  scrollFrame = 0;
+  const documentHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = documentHeight > 0 ? window.scrollY / documentHeight : 0;
+  progressBar.style.transform = `scaleX(${Math.max(0, Math.min(1, progress))})`;
+  navbar.classList.toggle('scrolled', window.scrollY > 30);
+};
 window.addEventListener('scroll', () => {
-  const h = document.documentElement;
-  progressBar.style.width = (h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
-  document.getElementById('navbar').classList.toggle('scrolled', h.scrollTop>30);
-});
+  if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScrollIndicators);
+}, { passive: true });
+updateScrollIndicators();
 
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => { if(entry.isIntersecting){ entry.target.classList.add('is-visible'); revealObserver.unobserve(entry.target); } });
-}, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
-document.querySelectorAll('.reveal, .reveal--scale, .mask, .step, .route-flow, .stepper').forEach(el => revealObserver.observe(el));
+const revealTargets = document.querySelectorAll('.reveal, .reveal--scale, .mask, .step, .route-flow, .stepper');
+if ('IntersectionObserver' in window && !reducedMotion) {
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      revealObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+  revealTargets.forEach(element => revealObserver.observe(element));
 
-const sectionObserver = new IntersectionObserver(entries => {
-  entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('section-entered'); });
-}, { threshold: 0.12 });
-document.querySelectorAll('main > section').forEach(section => sectionObserver.observe(section));
+  const sectionObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('section-entered');
+        sectionObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('main > section').forEach(section => sectionObserver.observe(section));
+} else {
+  revealTargets.forEach(element => element.classList.add('is-visible'));
+  document.querySelectorAll('main > section').forEach(section => section.classList.add('section-entered'));
+}
 
 document.querySelectorAll('[data-toggle-route]').forEach(top => top.addEventListener('click', () => top.closest('.route-card').classList.toggle('open')));
 
-document.querySelectorAll('[data-faq]').forEach(q => {
-  q.addEventListener('click', () => {
-    const item = q.closest('.faq-item'), answer = item.querySelector('.faq-a'), wasOpen = item.classList.contains('open');
-    document.querySelectorAll('.faq-item.open').forEach(o => { o.classList.remove('open'); o.querySelector('.faq-a').style.maxHeight=null; });
-    if(!wasOpen){ item.classList.add('open'); answer.style.maxHeight = answer.scrollHeight+'px'; }
+document.querySelectorAll('[data-faq]').forEach(button => {
+  button.addEventListener('click', () => {
+    const item = button.closest('.faq-item');
+    const answer = item?.querySelector('.faq-a');
+    const wasOpen = item?.classList.contains('open') ?? false;
+    if (!item || !answer) return;
+
+    document.querySelectorAll('.faq-item.open').forEach(openItem => {
+      openItem.classList.remove('open');
+      openItem.querySelector('[data-faq]')?.setAttribute('aria-expanded', 'false');
+      const closedAnswer = openItem.querySelector('.faq-a');
+      closedAnswer?.setAttribute('aria-hidden', 'true');
+      closedAnswer?.setAttribute('inert', '');
+      closedAnswer?.style.removeProperty('max-height');
+    });
+
+    if (!wasOpen) {
+      item.classList.add('open');
+      button.setAttribute('aria-expanded', 'true');
+      answer.setAttribute('aria-hidden', 'false');
+      answer.removeAttribute('inert');
+      answer.style.maxHeight = `${answer.scrollHeight}px`;
+    }
   });
 });
 
@@ -915,9 +1013,12 @@ if (catalogueRows.length && catalogueFilters.length) {
 }
 
 
-document.getElementById('burger').addEventListener('click', () => {
-  const nav = document.querySelector('.nav-links');
-  const isOpen = nav.style.display === 'flex';
+document.getElementById('burger').addEventListener('click', event => {
+  const button = event.currentTarget;
+  const nav = document.getElementById('bachelor-nav-links');
+  const isOpen = button.getAttribute('aria-expanded') === 'true';
+  button.setAttribute('aria-expanded', String(!isOpen));
+  button.setAttribute('aria-label', isOpen ? 'Open navigation' : 'Close navigation');
   nav.style.display = isOpen ? 'none' : 'flex';
   nav.style.cssText += 'position:absolute; top:80px; left:0; right:0; background:var(--color-warm-white); flex-direction:column; padding:20px; border-bottom:1px solid rgba(10,10,10,0.1); gap:16px;';
 });

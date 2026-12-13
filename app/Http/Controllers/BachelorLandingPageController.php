@@ -28,6 +28,8 @@ class BachelorLandingPageController extends Controller
         );
         $pageContent = $sanitizer->resolveMediaAssets($pageContent);
         $pageContent = $sanitizer->renderRichText($sanitizer->sanitizeContent($pageContent));
+        $heroBackgroundImage = media_url(data_get($pageContent, 'media.hero_background'))
+            ?? 'https://plus.unsplash.com/premium_photo-1682075199514-0cf57960bfa5?q=80&w=1600&auto=format&fit=crop';
         $directoryData = $directory->get();
         $catalogueRows = $directoryData['rows'];
         $faqItems = data_get($pageContent, 'faq.items', []);
@@ -58,6 +60,7 @@ class BachelorLandingPageController extends Controller
 
         return view('pages.bachelor-landing-page.index', [
             'pageContent' => $pageContent,
+            'heroBackgroundImage' => $heroBackgroundImage,
             'catalogueRows' => array_values($catalogueRows),
             'catalogueFilters' => $catalogueFilters,
             'faqItems' => array_values($faqItems),

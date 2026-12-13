@@ -45,6 +45,9 @@ vm.runInNewContext(source, {
 });
 
 (async () => {
+  assert.equal(fetchCalls, 0, 'reCAPTCHA configuration is deferred until the form receives focus');
+  events.focusin();
+
   // Let the asynchronous config request hit its catch handler.
   await new Promise(resolve => setTimeout(resolve, 0));
 
