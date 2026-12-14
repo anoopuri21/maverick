@@ -182,7 +182,9 @@ class ManagePartners extends Page implements HasForms
         $content['ui']['eyebrows'] = is_array($content['ui']['eyebrows'] ?? null)
             ? $content['ui']['eyebrows']
             : [];
-        $content['ui']['eyebrows']['partners'] = data_get($data, 'content.ui.eyebrows.partners');
+        $content['ui']['eyebrows']['partners'] = trim(strip_tags(
+            sanitize_rich_html((string) data_get($data, 'content.ui.eyebrows.partners')),
+        ));
 
         if ($this->saveSettingsGroup(BachelorLandingPageSettings::class, ['content' => $content])) {
             Notification::make()->title('Bachelor partner content saved')->success()->send();
