@@ -176,6 +176,16 @@ class ManagePartners extends Page implements HasForms
         // while leaving every other Bachelor section untouched.
         $content['partners'] = $partners;
 
+        // The eyebrow shares the page-level UI settings tree; persist only this
+        // field so other section copy continues to be preserved.
+        $content['ui'] = is_array($content['ui'] ?? null) ? $content['ui'] : [];
+        $content['ui']['eyebrows'] = is_array($content['ui']['eyebrows'] ?? null)
+            ? $content['ui']['eyebrows']
+            : [];
+        $content['ui']['eyebrows']['partners'] = trim(strip_tags(
+            sanitize_rich_html((string) data_get($data, 'content.ui.eyebrows.partners')),
+        ));
+
         if ($this->saveSettingsGroup(BachelorLandingPageSettings::class, ['content' => $content])) {
             Notification::make()->title('Bachelor partner content saved')->success()->send();
         }

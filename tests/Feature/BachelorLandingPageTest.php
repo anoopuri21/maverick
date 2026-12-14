@@ -346,7 +346,7 @@ class BachelorLandingPageTest extends TestCase
 
         Livewire::actingAs($admin)
             ->test(ManagePartners::class)
-            ->set('data.content.ui.eyebrows.partners', 'Partner eyebrow updated')
+            ->set('data.content.ui.eyebrows.partners', '  <strong>Partner eyebrow updated</strong><script>alert(1)</script>  ')
             ->set('data.content.partners.heading', 'Partner heading updated')
             ->set('data.content.partners.intro', '<p>Partner introduction with <strong>rich text</strong>.</p>')
             ->set('data.content.partners.cards', $cards)
