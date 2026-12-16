@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Mail\FormAutoReplyMail;
 use App\Mail\GenericFormMail;
+use App\Models\Program;
 use App\Models\ZapierWebhook;
 use App\Settings\SiteSettings;
 use App\Settings\ZohoSettings;
@@ -97,6 +99,7 @@ class ContactFeatureTest extends TestCase
                    $values->get('Email') === 'johndoe@example.com' &&
                    $values->get('Message') === 'Hello, I would like to inquire about Executive MBA programs.';
         });
+        Mail::assertNotSent(FormAutoReplyMail::class);
     }
 
     /**
@@ -215,5 +218,21 @@ class ContactFeatureTest extends TestCase
         $response->assertSessionHasErrors('recaptcha');
         Mail::assertNothingSent();
         Http::assertNotSent(fn ($request) => $request->url() === 'https://hooks.zapier.com/hooks/catch/test');
+    }
+
+    public function test_contact_page_displays_flash_error_and_retains_preferred_program(): void
+    {
+        $program = Program::query()->where('is_active', true)->hasPublicSlug()->first();
+        $this->assertNotNull($program);
+
+        $response = $this->withSession([
+            'error' => 'We could not send your message right now.',
+            '_old_input' => ['preferred_program' => (string) $program->id],
+        ])->get('/contact');
+
+        $response->assertOk();
+        $response->assertSee('We could not send your message right now.');
+        $response->assertSee('class="form-alert form-alert--error"', false);
+        $response->assertSee('value="'.$program->id.'" selected', false);
     }
 }

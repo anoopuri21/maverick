@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\FormAutoReplyMail;
 use App\Mail\GenericFormMail;
 use App\Services\FormMailer;
 use App\Settings\SiteSettings;
@@ -158,5 +159,91 @@ class FormMailerTest extends TestCase
     public function test_send_never_throws_on_empty_fields(): void
     {
         $this->assertFalse(app(FormMailer::class)->send([], 'Empty'));
+    }
+
+    public function test_send_auto_reply_sends_directly_to_visitor_without_bcc_and_with_loop_headers(): void
+    {
+        Mail::fake();
+
+        $zoho = app(ZohoSettings::class);
+        $zoho->enabled = false;
+        $zoho->default_recipient = 'primary@example.com';
+        $zoho->reply_to = 'admissions@example.com';
+        $zoho->username = 'noreply@example.com';
+        $zoho->from_name = 'Maverick Business Academy London';
+        $zoho->additional_recipients = [
+            ['email' => 'ops@example.com'],
+        ];
+        $zoho->save();
+
+        $ok = app(FormMailer::class)->sendAutoReply('  student@example.com  ');
+
+        $this->assertTrue($ok);
+        Mail::assertSent(FormAutoReplyMail::class, function (FormAutoReplyMail $mail): bool {
+            $headers = $mail->headers()->text;
+            $content = $mail->content();
+            $html = $mail->render();
+            $text = view('emails.form-auto-reply-text', $content->with)->render();
+
+            return $mail->hasTo('student@example.com')
+                && $mail->bcc === []
+                && $mail->hasFrom('noreply@example.com', 'Maverick Business Academy London')
+                && $mail->hasReplyTo('admissions@example.com')
+                && $mail->emailSubject === FormAutoReplyMail::DEFAULT_SUBJECT
+                && $mail->envelope()->subject === FormAutoReplyMail::DEFAULT_SUBJECT
+                && $content->text === 'emails.form-auto-reply-text'
+                && ($headers['Auto-Submitted'] ?? null) === 'auto-replied'
+                && ($headers['X-Auto-Response-Suppress'] ?? null) === 'OOF, AutoReply'
+                && ($headers['Precedence'] ?? null) === 'bulk'
+                && str_contains($html, 'Thank you for your interest in Maverick Business Academy London!')
+                && str_contains($html, 'href="https://www.mbalondon.org.uk"')
+                && str_contains($html, 'https://www.youtube.com/watch?v=0p9zgdziZeE')
+                && str_contains($html, 'https://wa.me/message/BXVYSU64TZGHP1')
+                && str_contains($text, 'https://www.mbalondon.org.uk')
+                && str_contains($text, 'https://www.youtube.com/watch?v=0p9zgdziZeE')
+                && str_contains($text, 'https://wa.me/message/BXVYSU64TZGHP1');
+        });
+    }
+
+    public function test_send_auto_reply_falls_back_reply_to_primary_recipient_and_uses_zoho_when_enabled(): void
+    {
+        $zoho = app(ZohoSettings::class);
+        $zoho->enabled = true;
+        $zoho->reply_to = null;
+        $zoho->default_recipient = 'primary@example.com';
+        $zoho->additional_recipients = [['email' => 'ops@example.com']];
+        $zoho->save();
+
+        $pendingMail = \Mockery::mock();
+        $pendingMail->shouldReceive('send')
+            ->once()
+            ->with(\Mockery::on(fn ($mail): bool => $mail instanceof FormAutoReplyMail
+                && $mail->replyToAddress === 'primary@example.com'));
+        $pendingMail->shouldNotReceive('bcc');
+
+        $mailer = \Mockery::mock();
+        $mailer->shouldReceive('to')
+            ->once()
+            ->with('student@example.com')
+            ->andReturn($pendingMail);
+
+        Mail::shouldReceive('mailer')
+            ->once()
+            ->with('zoho')
+            ->andReturn($mailer);
+
+        $this->assertTrue(app(FormMailer::class)->sendAutoReply('student@example.com'));
+    }
+
+    public function test_send_auto_reply_skips_invalid_email_and_handles_smtp_failure(): void
+    {
+        Mail::fake();
+
+        $this->assertFalse(app(FormMailer::class)->sendAutoReply(''));
+        $this->assertFalse(app(FormMailer::class)->sendAutoReply('not-an-email'));
+        Mail::assertNothingSent();
+
+        Mail::shouldReceive('mailer')->andThrow(new \RuntimeException('SMTP down'));
+        $this->assertFalse(app(FormMailer::class)->sendAutoReply('student@example.com'));
     }
 }

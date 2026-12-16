@@ -87,6 +87,8 @@ class MbaMastersLandingController extends Controller
                 ->with('error', 'We could not send your enquiry right now. Please try again or contact us directly.');
         }
 
+        $formMailer->sendAutoReply($data['email'] ?? null);
+
         return redirect()->route('thank-you')->with('thank_you_previous_url', url()->previous());
     }
 }

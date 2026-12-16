@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\FormAutoReplyMail;
 use App\Mail\GenericFormMail;
 use App\Models\ZapierWebhook;
 use App\Settings\ZohoCampaignsSettings;
@@ -61,6 +62,7 @@ class NewsletterSubscribeTest extends TestCase
                 && $values->get('Email') === 'subscriber@example.com'
                 && $values->has('Submitted at');
         });
+        Mail::assertNotSent(FormAutoReplyMail::class);
 
         Http::assertNothingSent();
     }

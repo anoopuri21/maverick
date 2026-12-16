@@ -540,17 +540,36 @@
                 <input type="hidden" name="programme" value="{{ $program->title }}">
                 <h3>Request a call back</h3>
                 <p class="fs">Fields marked * are required.</p>
+                @if(session('error'))
+                    <div class="form-alert form-alert--error" role="alert">{{ session('error') }}</div>
+                @endif
                 <div class="f-row">
-                    <div class="fld"><label for="pd-name">Full Name *</label><input id="pd-name" name="name" type="text" required></div>
-                    <div class="fld"><label for="pd-email">Email *</label><input id="pd-email" name="email" type="email" required></div>
+                    <div class="fld">
+                        <label for="pd-name">Full Name *</label>
+                        <input id="pd-name" name="name" type="text" value="{{ old('name') }}" @error('name') aria-invalid="true" @enderror required>
+                        @error('name')<span class="form-error-msg" role="alert">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="fld">
+                        <label for="pd-email">Email *</label>
+                        <input id="pd-email" name="email" type="email" value="{{ old('email') }}" @error('email') aria-invalid="true" @enderror required>
+                        @error('email')<span class="form-error-msg" role="alert">{{ $message }}</span>@enderror
+                    </div>
                 </div>
                 <div class="f-row">
-                    <div class="fld"><label for="pd-phone">Phone *</label><input id="pd-phone" name="phone" type="tel" required></div>
-                    <div class="fld"><label for="pd-country">Country</label><input id="pd-country" name="country" type="text"></div>
+                    <div class="fld">
+                        <label for="pd-phone">Phone *</label>
+                        <input id="pd-phone" name="phone" type="tel" value="{{ old('phone') }}" @error('phone') aria-invalid="true" @enderror required>
+                        @error('phone')<span class="form-error-msg" role="alert">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="fld">
+                        <label for="pd-country">Country</label>
+                        <input id="pd-country" name="country" type="text" value="{{ old('country') }}" @error('country') aria-invalid="true" @enderror>
+                        @error('country')<span class="form-error-msg" role="alert">{{ $message }}</span>@enderror
+                    </div>
                 </div>
                 <div class="f-row f-row--full">
                     <div class="fld"><label for="pd-preferred-program">Preferred Program</label>
-                        <select id="pd-preferred-program" name="preferred_program">
+                        <select id="pd-preferred-program" name="preferred_program" @error('preferred_program') aria-invalid="true" @enderror>
                             <option value="">Select program</option>
                             @php
                                 $groupedPrograms = $allPrograms->groupBy(fn ($p) => $p->programCategory?->name ?? 'Uncategorized');
@@ -558,17 +577,30 @@
                             @foreach($groupedPrograms as $categoryName => $programs)
                                 <optgroup label="{{ e($categoryName) }}">
                                     @foreach($programs as $prog)
-                                        <option value="{{ $prog->id }}">{{ e($prog->title) }}</option>
+                                        <option value="{{ $prog->id }}" @selected((string) old('preferred_program') === (string) $prog->id)>{{ e($prog->title) }}</option>
                                     @endforeach
                                 </optgroup>
                             @endforeach
                         </select>
+                        @error('preferred_program')<span class="form-error-msg" role="alert">{{ $message }}</span>@enderror
                     </div>
                 </div>
                 <div class="fld"><label for="pd-qualification">Highest Qualification</label>
-                    <select id="pd-qualification" name="qualification"><option value="">Select qualification</option><option value="high-school">High School / Secondary</option><option value="diploma">Diploma</option><option value="bachelor">Bachelor's Degree</option><option value="master">Master's Degree</option><option value="other">Other</option></select>
+                    <select id="pd-qualification" name="qualification" @error('qualification') aria-invalid="true" @enderror>
+                        <option value="">Select qualification</option>
+                        <option value="high-school" @selected(old('qualification') === 'high-school')>High School / Secondary</option>
+                        <option value="diploma" @selected(old('qualification') === 'diploma')>Diploma</option>
+                        <option value="bachelor" @selected(old('qualification') === 'bachelor')>Bachelor's Degree</option>
+                        <option value="master" @selected(old('qualification') === 'master')>Master's Degree</option>
+                        <option value="other" @selected(old('qualification') === 'other')>Other</option>
+                    </select>
+                    @error('qualification')<span class="form-error-msg" role="alert">{{ $message }}</span>@enderror
                 </div>
-                <div class="fld"><label for="pd-message">Message</label><textarea id="pd-message" name="message" rows="3"></textarea></div>
+                <div class="fld">
+                    <label for="pd-message">Message</label>
+                    <textarea id="pd-message" name="message" rows="3" @error('message') aria-invalid="true" @enderror>{{ old('message') }}</textarea>
+                    @error('message')<span class="form-error-msg" role="alert">{{ $message }}</span>@enderror
+                </div>
                 @if (recaptcha_enabled())
                     <div class="fld">
                         <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}" aria-label="reCAPTCHA verification"></div>

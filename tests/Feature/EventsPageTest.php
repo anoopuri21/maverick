@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\FormAutoReplyMail;
 use App\Models\Event;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -189,6 +190,7 @@ class EventsPageTest extends TestCase
 
         $postRes->assertRedirectToRoute('thank-you');
         $postRes->assertSessionHas('thank_you_previous_url', $previousPage);
+        Mail::assertNotSent(FormAutoReplyMail::class);
     }
 
     public function test_event_ajax_registration_uses_clean_thank_you_url_and_flashes_previous_page(): void
@@ -290,5 +292,21 @@ class EventsPageTest extends TestCase
 
         $response->assertSessionHasErrors('recaptcha');
         Mail::assertNothingSent();
+    }
+
+    public function test_event_registration_page_displays_flash_error(): void
+    {
+        $event = Event::create([
+            'title' => 'Flash Error Event',
+            'event_date' => now()->addDays(5)->toDateString(),
+            'is_active' => true,
+        ]);
+
+        $response = $this->withSession(['error' => 'We could not send your registration right now.'])
+            ->get(route('events.register', $event->slug));
+
+        $response->assertOk();
+        $response->assertSee('We could not send your registration right now.');
+        $response->assertSee('class="er-alert-error"', false);
     }
 }

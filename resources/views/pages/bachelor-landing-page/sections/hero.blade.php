@@ -60,7 +60,8 @@
           <div class="form-honeypot" aria-hidden="true"><label for="heroWebsite">{{ data_get($pageContent, 'ui.form_copy.honeypot_label', 'Leave this field empty') }}</label><input id="heroWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
           <button type="submit" class="btn btn-primary hero-form-submit" data-label="{{ data_get($pageContent, 'ui.actions.form_submit', 'Send my enquiry') }}"><span>{{ data_get($pageContent, 'ui.actions.form_submit', 'Send my enquiry') }}</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           <p class="hero-form-privacy">{{ data_get($pageContent, 'ui.form_copy.privacy_text', 'We’ll use your details to respond to this enquiry. Read our') }} <a href="/privacy-policy">{{ data_get($pageContent, 'ui.form_copy.privacy_link_label', 'Privacy Policy') }}</a>.</p>
-          <p class="hero-form-status" id="heroFormStatus" role="status" aria-live="polite"></p>
+          @php($heroFormError = session('error') ?: (isset($errors) ? $errors->first() : null))
+          <p class="hero-form-status" id="heroFormStatus" role="status" aria-live="polite"@if($heroFormError) data-state="error"@endif>{{ $heroFormError }}</p>
         </form>
       </div>
     </div>

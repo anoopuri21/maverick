@@ -8,6 +8,7 @@ use App\Services\GoogleRecaptchaVerifier;
 use App\Services\ZapierWebhookDispatcher;
 use App\Support\ZapierEvents;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 
 class BachelorLandingEnquiryController extends Controller
 {
@@ -26,19 +27,26 @@ class BachelorLandingEnquiryController extends Controller
         FormMailer $formMailer,
         ZapierWebhookDispatcher $zapierWebhookDispatcher,
         GoogleRecaptchaVerifier $recaptchaVerifier
-    ): JsonResponse {
+    ): JsonResponse|RedirectResponse {
         $data = $request->validated();
 
         // Silently discard bot submissions while preserving a generic success response.
         if (filled($data['website'] ?? null)) {
-            return response()->json(['message' => 'Your enquiry has been received.']);
+            return $this->successResponse($request, 'Your enquiry has been received.');
         }
 
         if (! $recaptchaVerifier->verify($request->input('g-recaptcha-response'))) {
-            return response()->json([
-                'message' => 'Complete the security check and try again.',
-                'errors' => ['recaptcha' => ['The security check could not be verified.']],
-            ], 422);
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'message' => 'Complete the security check and try again.',
+                    'errors' => ['recaptcha' => ['The security check could not be verified.']],
+                ], 422);
+            }
+
+            return redirect()
+                ->to(route('bachelor-landing-page').'#hero-enquiry')
+                ->withInput()
+                ->withErrors(['recaptcha' => 'The security check could not be verified.']);
         }
 
         $timelines = [
@@ -79,13 +87,38 @@ class BachelorLandingEnquiryController extends Controller
         ]);
 
         if (! $sent) {
-            return response()->json([
-                'message' => 'We could not send your enquiry just now. Please try again in a moment.',
-            ], 503);
+            $message = 'We could not send your enquiry just now. Please try again in a moment.';
+
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['message' => $message], 503);
+            }
+
+            return redirect()
+                ->to(route('bachelor-landing-page').'#hero-enquiry')
+                ->withInput()
+                ->with('error', $message);
         }
 
-        return response()->json([
-            'message' => 'Thank you. Your enquiry has been sent to admissions.',
-        ]);
+        $formMailer->sendAutoReply($data['email']);
+
+        return $this->successResponse($request, 'Thank you. Your enquiry has been sent to admissions.');
+    }
+
+    private function successResponse(
+        BachelorLandingEnquiryRequest $request,
+        string $message
+    ): JsonResponse|RedirectResponse {
+        $returnUrl = url()->previous(route('bachelor-landing-page'));
+
+        if ($request->ajax() || $request->wantsJson()) {
+            $request->session()->flash('thank_you_previous_url', $returnUrl);
+
+            return response()->json([
+                'message' => $message,
+                'redirect_url' => route('thank-you'),
+            ]);
+        }
+
+        return redirect()->route('thank-you')->with('thank_you_previous_url', $returnUrl);
     }
 }

@@ -820,6 +820,17 @@ if (bachelorEnquiryForm) {
   // Avoid config/network and reCAPTCHA work until a visitor intends to use the form.
   bachelorEnquiryForm.addEventListener('focusin', () => { void prepareEnquiryForm(); }, { once: true });
 
+  const resetSubmitButton = () => {
+    submitButton.disabled = false;
+    submitButton.querySelector('span').textContent = submitButton.dataset.label;
+  };
+
+  window.addEventListener?.('pageshow', event => {
+    if (event?.persisted) {
+      resetSubmitButton();
+    }
+  });
+
   bachelorEnquiryForm.addEventListener('submit', async event => {
     event.preventDefault();
     if (!enquiryFormReady) {
@@ -843,6 +854,7 @@ if (bachelorEnquiryForm) {
     submitButton.querySelector('span').textContent = bachelorEnquiryForm.dataset.sendingLabel;
     setFormStatus('');
 
+    let redirecting = false;
     try {
       const response = await fetch(bachelorEnquiryForm.action, {
         method: 'POST',
@@ -850,21 +862,40 @@ if (bachelorEnquiryForm) {
         headers: { Accept: 'application/json' },
         credentials: 'same-origin'
       });
-      const result = await response.json().catch(() => ({}));
+      const rawResult = await response.json().catch(() => null);
+      const result = rawResult && typeof rawResult === 'object' ? rawResult : {};
       if (!response.ok) {
         const firstError = Object.values(result.errors || {}).flat()[0];
         throw new Error(firstError || result.message || 'We could not send your enquiry. Please try again.');
       }
 
-      setFormStatus(result.message, 'success');
+      let safeRedirectUrl = null;
+      if (typeof result.redirect_url === 'string' && result.redirect_url && window.location) {
+        try {
+          const parsed = new URL(result.redirect_url, window.location.origin);
+          if (parsed.origin === window.location.origin && (parsed.protocol === 'http:' || parsed.protocol === 'https:')) {
+            safeRedirectUrl = parsed.href;
+          }
+        } catch {
+          safeRedirectUrl = null;
+        }
+      }
+
+      setFormStatus(result.message || '', 'success');
       bachelorEnquiryForm.reset();
-      if (recaptchaEnabled) window.grecaptcha.reset(recaptchaWidget);
+      if (recaptchaEnabled && window.grecaptcha && recaptchaWidget !== null) window.grecaptcha.reset(recaptchaWidget);
+
+      if (safeRedirectUrl) {
+        redirecting = true;
+        window.location.assign(safeRedirectUrl);
+      }
     } catch (error) {
       setFormStatus(error.message || bachelorEnquiryForm.dataset.submitError, 'error');
-      if (recaptchaEnabled) window.grecaptcha.reset(recaptchaWidget);
+      if (recaptchaEnabled && window.grecaptcha && recaptchaWidget !== null) window.grecaptcha.reset(recaptchaWidget);
     } finally {
-      submitButton.disabled = false;
-      submitButton.querySelector('span').textContent = submitButton.dataset.label;
+      if (!redirecting) {
+        resetSubmitButton();
+      }
     }
   });
 }

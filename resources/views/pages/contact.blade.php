@@ -145,6 +145,10 @@
                 <h2 class="contact-form__title">{{ $contactPage->form_title ?? 'Send Us a Message' }}</h2>
                 <p class="contact-form__subtitle">{{ $contactPage->form_subtitle ?? 'Fill in the fields below, and our program directors will respond to you within 24 hours.' }}</p>
 
+                @if(session('error'))
+                    <div class="form-alert form-alert--error" role="alert">{{ session('error') }}</div>
+                @endif
+
                 <form action="{{ route('contact.submit') }}" method="POST" class="contact-form">
                     @csrf
 
@@ -225,7 +229,7 @@
                                 @foreach($groupedPrograms as $categoryName => $programs)
                                     <optgroup label="{{ e($categoryName) }}">
                                         @foreach($programs as $prog)
-                                            <option value="{{ $prog->id }}">{{ e($prog->title) }}</option>
+                                            <option value="{{ $prog->id }}" @selected((string) old('preferred_program') === (string) $prog->id)>{{ e($prog->title) }}</option>
                                         @endforeach
                                     </optgroup>
                                 @endforeach

@@ -2717,6 +2717,35 @@
   border-color: var(--color-mba-blue);
   box-shadow: 0 0 0 4px rgba(15, 41, 131, 0.1);
 }
+.page-pd .fld input[aria-invalid="true"],
+.page-pd .fld select[aria-invalid="true"],
+.page-pd .fld textarea[aria-invalid="true"] {
+  border-color: #cc2233;
+}
+.page-pd .fld input[aria-invalid="true"]:focus,
+.page-pd .fld select[aria-invalid="true"]:focus,
+.page-pd .fld textarea[aria-invalid="true"]:focus {
+  border-color: #cc2233;
+  box-shadow: 0 0 0 4px rgba(204, 34, 51, 0.12);
+}
+.page-pd .enq-form .form-alert--error {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  color: #9e1b29;
+  background: #fdf2f3;
+  border: 1px solid #f2c0c5;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+}
+.page-pd .enq-form .form-error-msg {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: #cc2233;
+  margin-top: 6px;
+}
 .page-pd .enq-submit {
   width: 100%;
   background: var(--color-mba-red);

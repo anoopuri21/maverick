@@ -224,6 +224,17 @@
         font-size: 0.85rem;
         margin-top: 6px;
     }
+
+    .er-alert-error {
+        background-color: #fce8e6;
+        border: 1px solid #f6aea9;
+        border-radius: 8px;
+        color: #b3261e;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        margin-bottom: 16px;
+        padding: 14px 18px;
+    }
 </style>
 @endpush
 
@@ -236,6 +247,10 @@
                 <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i> Back to Event Details
             </a>
         </div>
+
+        @if(session('error'))
+            <div class="er-alert-error" role="alert">{{ session('error') }}</div>
+        @endif
 
         <form action="{{ route('events.register.submit', $event->slug ?: $event->id) }}" method="POST" id="event-registration-form">
             @csrf

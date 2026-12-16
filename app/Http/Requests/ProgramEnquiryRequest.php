@@ -27,4 +27,11 @@ class ProgramEnquiryRequest extends FormRequest
             'message' => 'nullable|string|max:2000',
         ];
     }
+
+    protected function getRedirectUrl(): string
+    {
+        $base = explode('#', parent::getRedirectUrl(), 2)[0];
+
+        return $base.'#enquire';
+    }
 }
