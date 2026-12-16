@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Mail\FormAutoReplyMail;
 use App\Mail\GenericFormMail;
 use App\Models\ZapierWebhook;
+use App\Services\FormMailer;
 use App\Support\ZapierEvents;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,7 +25,7 @@ class BachelorLandingEnquiryTest extends TestCase
         Mail::fake();
         $this->fakeRecaptcha();
 
-        $response = $this->postJson('/bachelor-enquiry', [
+        $response = $this->from(route('bachelor-landing-page'))->postJson('/bachelor-enquiry', [
             'name' => 'Jane Doe',
             'email' => 'jane@example.com',
             'phone' => '+971 50 000 0000',
@@ -33,7 +35,12 @@ class BachelorLandingEnquiryTest extends TestCase
             'g-recaptcha-response' => 'test-token',
         ]);
 
-        $response->assertOk()->assertJsonPath('message', 'Thank you. Your enquiry has been sent to admissions.');
+        $response->assertOk()
+            ->assertJsonPath('message', 'Thank you. Your enquiry has been sent to admissions.')
+            ->assertJsonPath('redirect_url', route('thank-you'));
+        $response->assertSessionHas('thank_you_previous_url', route('bachelor-landing-page'));
+        Mail::assertSent(FormAutoReplyMail::class, fn (FormAutoReplyMail $mail): bool => $mail->hasTo('jane@example.com')
+            && $mail->bcc === []);
         Mail::assertSent(GenericFormMail::class, function (GenericFormMail $mail): bool {
             $values = collect($mail->rows)->pluck('value', 'label');
 
@@ -138,7 +145,9 @@ class BachelorLandingEnquiryTest extends TestCase
             'website' => 'https://spam.example',
         ]);
 
-        $response->assertOk()->assertJsonPath('message', 'Your enquiry has been received.');
+        $response->assertOk()
+            ->assertJsonPath('message', 'Your enquiry has been received.')
+            ->assertJsonPath('redirect_url', route('thank-you'));
         Mail::assertNothingSent();
         Http::assertNothingSent();
     }
@@ -254,5 +263,71 @@ class BachelorLandingEnquiryTest extends TestCase
         $this->assertNotContains(ValidateCsrfToken::class, $route->excludedMiddleware());
         $this->assertContains('web', $route->gatherMiddleware());
         $this->assertContains('throttle:5,1', $route->gatherMiddleware());
+    }
+
+    public function test_non_json_bachelor_enquiry_redirects_to_thank_you_page(): void
+    {
+        Mail::fake();
+        $this->fakeRecaptcha();
+
+        $previousPage = route('bachelor-landing-page');
+        $response = $this->from($previousPage)->post('/bachelor-enquiry', [
+            'name' => 'Jane Doe',
+            'email' => 'jane@example.com',
+            'phone' => '+971 50 000 0000',
+            'g-recaptcha-response' => 'test-token',
+        ]);
+
+        $response->assertRedirectToRoute('thank-you');
+        $response->assertSessionHas('thank_you_previous_url', $previousPage);
+        Mail::assertSent(FormAutoReplyMail::class, fn (FormAutoReplyMail $mail): bool => $mail->hasTo('jane@example.com'));
+    }
+
+    public function test_auto_reply_failure_does_not_block_bachelor_enquiry_success(): void
+    {
+        $this->fakeRecaptcha();
+        $this->mock(FormMailer::class, function ($mock): void {
+            $mock->shouldReceive('send')->once()->andReturn(true);
+            $mock->shouldReceive('sendAutoReply')->once()->with('jane@example.com')->andReturn(false);
+        });
+
+        $response = $this->from(route('bachelor-landing-page'))->postJson('/bachelor-enquiry', [
+            'name' => 'Jane Doe',
+            'email' => 'jane@example.com',
+            'phone' => '+971 50 000 0000',
+            'g-recaptcha-response' => 'test-token',
+        ]);
+
+        $response->assertOk()->assertJsonPath('redirect_url', route('thank-you'));
+    }
+
+    public function test_non_json_bachelor_enquiry_failures_redirect_to_hero_anchor(): void
+    {
+        $validationResponse = $this->post('/bachelor-enquiry', []);
+        $validationResponse->assertRedirect(route('bachelor-landing-page').'#hero-enquiry');
+        $validationResponse->assertSessionHasErrors(['name', 'email', 'phone']);
+
+        Mail::fake();
+        $this->fakeRecaptcha(false);
+        $recaptchaResponse = $this->post('/bachelor-enquiry', [
+            'name' => 'Jane Doe',
+            'email' => 'jane@example.com',
+            'phone' => '+971 50 000 0000',
+            'g-recaptcha-response' => 'invalid-token',
+        ]);
+        $recaptchaResponse->assertRedirect(route('bachelor-landing-page').'#hero-enquiry');
+        $recaptchaResponse->assertSessionHasErrors('recaptcha');
+        Mail::assertNothingSent();
+
+        $this->fakeRecaptcha();
+        Mail::shouldReceive('mailer')->andThrow(new \RuntimeException('SMTP down'));
+        $mailFailResponse = $this->post('/bachelor-enquiry', [
+            'name' => 'Jane Doe',
+            'email' => 'jane@example.com',
+            'phone' => '+971 50 000 0000',
+            'g-recaptcha-response' => 'test-token',
+        ]);
+        $mailFailResponse->assertRedirect(route('bachelor-landing-page').'#hero-enquiry');
+        $mailFailResponse->assertSessionHas('error');
     }
 }

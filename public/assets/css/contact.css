@@ -345,6 +345,18 @@
 }
 
 /* Error inline styling */
+.form-alert--error {
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.5;
+    color: #9e1b29;
+    background-color: #fdf2f3;
+    border: 1px solid #f2c0c5;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+}
+
 .form-error-msg {
     font-family: var(--font-body);
     font-size: 12px;

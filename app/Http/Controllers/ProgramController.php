@@ -214,7 +214,7 @@ class ProgramController extends Controller
         if (! $recaptchaVerifier->verify($request->input('g-recaptcha-response'))) {
             throw ValidationException::withMessages([
                 'recaptcha' => 'Please complete the reCAPTCHA verification and try again.',
-            ]);
+            ])->redirectTo($this->enquiryRedirectUrl());
         }
 
         $qualifications = [
@@ -254,9 +254,19 @@ class ProgramController extends Controller
         ]));
 
         if (! $sent) {
-            return back()->withInput()->with('error', 'We could not send your enquiry right now. Please try again or contact us directly.');
+            return redirect()
+                ->to($this->enquiryRedirectUrl())
+                ->withInput()
+                ->with('error', 'We could not send your enquiry right now. Please try again or contact us directly.');
         }
 
         return redirect()->route('thank-you')->with('thank_you_previous_url', url()->previous());
+    }
+
+    private function enquiryRedirectUrl(): string
+    {
+        $base = explode('#', url()->previous(route('programs.index')), 2)[0];
+
+        return $base.'#enquire';
     }
 }

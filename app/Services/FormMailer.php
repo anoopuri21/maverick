@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Mail\FormAutoReplyMail;
 use App\Mail\GenericFormMail;
 use App\Settings\SiteSettings;
 use App\Settings\ZohoSettings;
@@ -38,15 +39,9 @@ class FormMailer
             $site = safe_settings(SiteSettings::class);
 
             $toRecipients = $this->normalizeRecipients($options['to'] ?? null);
-            $toRecipients = $toRecipients !== []
-                ? $toRecipients
-                : $this->normalizeRecipients($zoho->default_recipient ?? null);
-            $toRecipients = $toRecipients !== []
-                ? $toRecipients
-                : $this->normalizeRecipients($site->email ?? null);
-            $toRecipients = $toRecipients !== []
-                ? $toRecipients
-                : [filled(config('site.fallback_email')) ? config('site.fallback_email') : 'fazil@mbalondon.org.uk'];
+            if ($toRecipients === []) {
+                $toRecipients = $this->resolvePrimaryRecipients($zoho, $site);
+            }
 
             $bccRecipients = $this->normalizeRecipients($zoho->additional_recipients ?? []);
             $toLookup = array_fill_keys(array_map('strtolower', $toRecipients), true);
@@ -59,8 +54,7 @@ class FormMailer
                 ?? (filled($zoho->reply_to ?? null) ? $zoho->reply_to : null)
                 ?? $this->firstEmailValue($rows);
 
-            $fromAddress = filled($zoho->username ?? null) ? $zoho->username : null;
-            $fromName = filled($zoho->from_name ?? null) ? $zoho->from_name : null;
+            [$fromAddress, $fromName] = $this->resolveSender($zoho);
 
             $mailable = new GenericFormMail(
                 $subject,
@@ -70,7 +64,7 @@ class FormMailer
                 $replyTo,
             );
 
-            $mailer = ! empty($zoho->enabled) ? Mail::mailer('zoho') : Mail::mailer();
+            $mailer = $this->resolveMailer($zoho);
             $pendingMail = $mailer->to($toRecipients);
 
             if ($bccRecipients !== []) {
@@ -87,6 +81,95 @@ class FormMailer
 
             return false;
         }
+    }
+
+    /**
+     * Send a non-blocking thank-you confirmation email directly to the visitor.
+     * Uses the configured Zoho/default mailer without BCCing admin recipients.
+     */
+    public function sendAutoReply(?string $recipientEmail, ?string $subject = null): bool
+    {
+        $mailSubject = filled($subject)
+            ? trim((string) $subject)
+            : FormAutoReplyMail::DEFAULT_SUBJECT;
+
+        try {
+            $recipients = $this->normalizeRecipients($recipientEmail);
+
+            if ($recipients === []) {
+                logger()->info('FormMailer skipped auto-reply: invalid or empty recipient email.');
+
+                return false;
+            }
+
+            $zoho = safe_settings(ZohoSettings::class);
+            $site = safe_settings(SiteSettings::class);
+
+            [$fromAddress, $fromName] = $this->resolveSender($zoho);
+            $replyTo = $this->normalizeRecipients($zoho->reply_to ?? null)[0]
+                ?? $this->resolvePrimaryRecipients($zoho, $site)[0]
+                ?? null;
+
+            $mailable = new FormAutoReplyMail(
+                $mailSubject,
+                $fromAddress,
+                $fromName ?: 'Maverick Business Academy London',
+                $replyTo,
+            );
+
+            $this->resolveMailer($zoho)
+                ->to($recipients[0])
+                ->send($mailable);
+
+            return true;
+        } catch (Throwable $e) {
+            logger()->error('FormMailer auto-reply failed: '.$e->getMessage(), [
+                'subject' => $mailSubject,
+            ]);
+
+            return false;
+        }
+    }
+
+    /**
+     * @return \Illuminate\Contracts\Mail\Mailer
+     */
+    private function resolveMailer(object $zoho)
+    {
+        return ! empty($zoho->enabled) ? Mail::mailer('zoho') : Mail::mailer();
+    }
+
+    /**
+     * @return array{0: ?string, 1: ?string}
+     */
+    private function resolveSender(object $zoho): array
+    {
+        $fromAddress = filled($zoho->username ?? null) ? trim((string) $zoho->username) : null;
+        $fromName = filled($zoho->from_name ?? null) ? trim((string) $zoho->from_name) : null;
+
+        return [$fromAddress, $fromName];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function resolvePrimaryRecipients(object $zoho, object $site): array
+    {
+        $recipients = $this->normalizeRecipients($zoho->default_recipient ?? null);
+        if ($recipients !== []) {
+            return $recipients;
+        }
+
+        $recipients = $this->normalizeRecipients($site->email ?? null);
+        if ($recipients !== []) {
+            return $recipients;
+        }
+
+        $fallback = filled(config('site.fallback_email'))
+            ? trim((string) config('site.fallback_email'))
+            : 'fazil@mbalondon.org.uk';
+
+        return [$fallback];
     }
 
     /**

@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Mail\FormAutoReplyMail;
 use App\Mail\GenericFormMail;
 use App\Models\UniversityPartner;
 use App\Models\ZapierWebhook;
+use App\Services\FormMailer;
 use App\Settings\MbaMastersCareerSettings;
 use App\Settings\MbaMastersMbaSettings;
 use App\Settings\MbaMastersTestimonialsSettings;
@@ -593,5 +595,38 @@ class MbaMastersLandingTest extends TestCase
         $response->assertSessionHasErrors('recaptcha');
         Mail::assertNothingSent();
         Http::assertNotSent(fn ($request) => $request->url() === 'https://hooks.zapier.com/hooks/catch/mba-landing');
+    }
+
+    public function test_enquiry_sends_auto_reply_and_ignores_auto_reply_failure(): void
+    {
+        Mail::fake();
+        $this->fakeRecaptcha();
+
+        $response = $this->from('/online-mba-masters-uae')->post('/online-mba-masters-uae/enquire', [
+            'name' => 'Alex Student',
+            'email' => 'alex@example.com',
+            'phone' => '+971500000000',
+            'website' => '',
+            'g-recaptcha-response' => 'test-token',
+        ]);
+
+        $response->assertRedirectToRoute('thank-you');
+        Mail::assertSent(FormAutoReplyMail::class, fn (FormAutoReplyMail $mail): bool => $mail->hasTo('alex@example.com')
+            && $mail->bcc === []);
+
+        $this->mock(FormMailer::class, function ($mock): void {
+            $mock->shouldReceive('send')->once()->andReturn(true);
+            $mock->shouldReceive('sendAutoReply')->once()->with('alex@example.com')->andReturn(false);
+        });
+
+        $retryResponse = $this->from('/online-mba-masters-uae')->post('/online-mba-masters-uae/enquire', [
+            'name' => 'Alex Student',
+            'email' => 'alex@example.com',
+            'phone' => '+971500000000',
+            'website' => '',
+            'g-recaptcha-response' => 'test-token',
+        ]);
+
+        $retryResponse->assertRedirectToRoute('thank-you');
     }
 }

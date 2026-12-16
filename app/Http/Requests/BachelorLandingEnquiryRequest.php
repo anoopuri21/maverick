@@ -42,4 +42,9 @@ class BachelorLandingEnquiryRequest extends FormRequest
             'g-recaptcha-response' => 'nullable|string|max:5000',
         ];
     }
+
+    protected function getRedirectUrl(): string
+    {
+        return route('bachelor-landing-page').'#hero-enquiry';
+    }
 }
