@@ -83,9 +83,12 @@ RewriteRule ^global\-opportunities\-new/?$ /global-opportunities [R=301,L,NC]
     # the live site). Order matters: known paths first, catch-alls last.
     # -----------------------------------------------------------------------
 
-    # Old WordPress blog permalinks -> the same article's live root permalink.
-    # The /feed/ variants are already handled by the rules above.
-    RewriteRule ^news-blog/([^/]+)/?$ /$1 [R=301,L,NC]
+    # Old WordPress blog/news index and permalinks -> strip /news-blog/ (articles
+    # live at the root permalink). The /feed/ variants are already handled above.
+    # Leading [^/]+ prevents emitting a protocol-relative // redirect.
+    RewriteRule ^news-blog/?$ /blogs [R=301,L,NC]
+    RewriteRule ^news-blog/page/[0-9]+/?$ /blogs [R=301,L,NC]
+    RewriteRule ^news-blog/([^/]+(?:/[^/]+)*)/?$ /$1 [R=301,L,NC]
 
     # Old "business-courses" catalogue and its dead WordPress filter URLs.
     # Trailing "?" drops the legacy ?terms[]=&category[]= query string.
@@ -132,6 +135,16 @@ RewriteRule ^global\-opportunities\-new/?$ /global-opportunities [R=301,L,NC]
 
     # Old WordPress asset / junk paths.
     RewriteRule ^wp-content(/.*)?$ / [R=301,L,NC]
+
+    # -----------------------------------------------------------------------
+    # Legacy 404 cleanup — batch 3 (GSC audit verified against live site and
+    # sitemap). Sources without a live equivalent redirect to the homepage.
+    # -----------------------------------------------------------------------
+    RewriteRule ^our-events/?$ /events [R=301,L,NC]
+    RewriteRule ^contact-mav/?$ /contact [R=301,L,NC]
+    RewriteRule ^privacy-policy-2/?$ /privacy-policy [R=301,L,NC]
+    # Matches the /feed/ rule above; article no longer exists at any path.
+    RewriteRule ^global-entrepreneurs-graduate-in-glory-at-the-8th-maverick-business-academys-doctoral-convocation/?$ / [R=301,L,NC]
 
     # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
