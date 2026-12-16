@@ -956,7 +956,19 @@ if ('IntersectionObserver' in window && !reducedMotion) {
   document.querySelectorAll('main > section').forEach(section => section.classList.add('section-entered'));
 }
 
-document.querySelectorAll('[data-toggle-route]').forEach(top => top.addEventListener('click', () => top.closest('.route-card').classList.toggle('open')));
+document.querySelectorAll('[data-toggle-route]').forEach(top => {
+  const card = top.closest('.route-card');
+  const sync = () => top.setAttribute('aria-expanded', card.classList.contains('open') ? 'true' : 'false');
+  top.addEventListener('click', () => { card.classList.toggle('open'); sync(); });
+  top.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      card.classList.toggle('open');
+      sync();
+    }
+  });
+  sync();
+});
 
 // Progressive enhancement: the server renders answers open (no-JS readers
 // see and reach every answer); this script collapses them for assistive

@@ -15,7 +15,7 @@
     <div class="routes-grid">
       @foreach(data_get($pageContent, 'programmes.routes', []) as $routeItem)
       <div class="route-card reveal open card-3d">
-        <div class="route-card__top" data-toggle-route>
+        <div class="route-card__top" data-toggle-route role="button" tabindex="0" aria-expanded="true">
           <div><div class="route-icon"><svg class="icon"><use href="#i-{{ $routeItem['icon'] ?? 'book' }}"/></svg></div><h3>{{ $routeItem['title'] ?? '' }}</h3><div class="uni">{{ $routeItem['subtitle'] ?? '' }}</div></div>
           <div class="route-toggle">+</div>
         </div>
