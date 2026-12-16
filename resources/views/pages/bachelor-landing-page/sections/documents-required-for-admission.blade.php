@@ -7,7 +7,6 @@
     <div class="bachelor-documents__grid">
       @foreach(data_get($pageContent, 'documents.groups', []) as $group)
       <article class="bachelor-document-card reveal card-3d">
-        <span class="bachelor-document-card__number">{{ $group['number'] ?? '' }}</span>
         <h3>{{ $group['title'] ?? '' }} @if(filled($group['qualifier'] ?? null))<small>{{ $group['qualifier'] }}</small>@endif</h3>
         <ul>
           @foreach($group['items'] ?? [] as $item)

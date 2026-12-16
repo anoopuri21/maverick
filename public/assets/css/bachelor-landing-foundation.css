@@ -1,0 +1,1217 @@
+/*
+ * Bachelor landing page — design foundation (style entry point).
+ *
+ * Scope: every rule in this file is anchored to the `.bachelor-landing` root
+ * class on <body>, so nothing here can leak into Filament admin, other Blade
+ * pages, other landing pages, or shared form components. Zero-specificity
+ * defaults use :where(body.bachelor-landing) so they only apply where no other
+ * rule (existing page CSS included) already decides.
+ *
+ * Token values are the exact source values documented in
+ * docs/bachelor-redesign/source-audit.md §3 — no new hues, no new fonts.
+ *
+ * Loaded after bachelor-landing-responsive.css via cached_asset() so this file
+ * wins the cascade for the header treatment it owns.
+ *
+ * Deliberately NOT redeclared on <body>: --section-padding, --container-padding,
+ * --grid-gap and --grid-gap-loose. bachelor-landing-responsive.css redefines
+ * them on :root at each breakpoint; a body-scoped copy would shadow those
+ * breakpoint overrides and break the responsive spacing system.
+ */
+
+/* ============================================================
+   1. Design tokens — exact source values
+   ============================================================ */
+body.bachelor-landing {
+  /* Brand colours (12-colour source palette) */
+  --color-black: #000000;
+  --color-near-black: #0a0a0a;
+  --color-dark-charcoal: #111111;
+  --color-muted-grey: #2a2a2a;
+  --color-light-grey: #a0a0a0;
+  --color-mba-blue: #0f2983;
+  --color-mba-dark-blue: #071444;
+  --color-mba-red: #b20202;
+  --color-warm-white: #f5f0eb;
+  --color-white: #ffffff;
+  --color-accent: #ebebf3;
+  --color-accent-light: #beafff;
+
+  /* Neutrals and surfaces (exact theme-context values) */
+  --landing-surface-light: #ffffff;
+  --landing-surface-warm: #f5f0eb;
+  --landing-surface-dark: #071444;
+  --landing-surface-glass: rgba(255, 255, 255, 0.05);
+  --landing-scrim-light: rgba(10, 10, 10, 0.03);
+  --landing-text-on-light: rgba(10, 10, 10, 0.64);
+  --landing-text-on-dark: rgba(245, 240, 235, 0.68);
+  --landing-border-light: rgba(10, 10, 10, 0.1);
+  --landing-border-dark: rgba(255, 255, 255, 0.14);
+
+  /* Font families and weights (unchanged from source) */
+  --font-display: "PP Neue Montreal", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Poppins", sans-serif;
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Fluid typography scale (exact source clamps) */
+  --fs-hero: clamp(42px, 8vw, 120px);
+  --fs-hero-sub: clamp(32px, 5vw, 72px);
+  --fs-section-title: clamp(32px, 4.2vw, 56px);
+  --fs-card-title: clamp(20px, 2.5vw, 32px);
+  --fs-body: clamp(15px, 1.2vw, 18px);
+  --fs-caption: 13px;
+
+  /* Content widths */
+  --max-width: 1400px;
+  --landing-page-gutter: clamp(20px, 3vw, 40px);
+  --landing-measure: 68ch;
+  --landing-measure-narrow: 46ch;
+
+  /* Fluid spacing rhythm (density-based section rhythm for later phases;
+     existing --section-padding/--container-padding/--grid-gap* stay managed
+     by responsive.css at :root — see file header) */
+  --landing-space-section-cinema: clamp(96px, 12vh, 160px);
+  --landing-space-section-dense: clamp(56px, 7vh, 96px);
+  --landing-space-block: clamp(24px, 3vw, 48px);
+
+  /* Borders, radii and shadows derived from the old design */
+  --landing-radius-sm: 12px;
+  --radius-card: 20px;
+  --landing-radius-lg: 28px;
+  --landing-radius-pill: 100px;
+  --shadow-blue: 0 24px 64px rgba(7, 20, 68, 0.14);
+
+  /* Layer / z-index conventions (source scale + scene layer for the 3D phase) */
+  --z-base: 1;
+  --z-content: 10;
+  --z-overlay: 100;
+  --z-navbar: 1000;
+  --z-preloader: 9999;
+  --z-cursor: 99999;
+  --landing-z-scene: 0;
+  --landing-z-content: 1;
+  --landing-z-chrome: 1000;
+
+  /* Motion variables (exact source values) */
+  --motion-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --landing-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --landing-dur-fast: 0.3s;
+  --landing-dur-base: 0.6s;
+  --landing-dur-slow: 1s;
+  --landing-stagger: 55ms;
+
+  /* Scene layer contract (used by the later 3D phase — no markup yet):
+     <canvas> will be position: fixed; inset: 0; z-index: var(--landing-z-scene);
+     pointer-events: none; aria-hidden="true". Sections stack at
+     --landing-z-content; header chrome keeps --landing-z-chrome and above. */
+}
+
+/* ============================================================
+   2. Accessible base behaviour
+   ============================================================ */
+
+/* Semantic text selection — brand palette, works on light and dark surfaces. */
+body.bachelor-landing ::selection {
+  background: var(--color-mba-blue);
+  color: var(--color-white);
+}
+
+/* Visible keyboard focus baseline; component-level focus styles with higher
+   specificity (faq-q, hero form fields, questions links) still win. */
+body.bachelor-landing :focus-visible {
+  outline: 3px solid var(--color-mba-blue);
+  outline-offset: 2px;
+}
+body.bachelor-landing
+  :is(.theme-dark, .topbar, .preloader, .wa-float, .hero__actions)
+  :focus-visible {
+  outline-color: var(--color-accent-light);
+}
+
+/* Responsive media defaults at zero specificity — they never beat an existing
+   rule that sizes an image deliberately (hero background, logo, portraits). */
+:where(body.bachelor-landing) :where(img, video, canvas, svg, audio, iframe) {
+  max-width: 100%;
+}
+:where(body.bachelor-landing) :where(img, video) {
+  height: auto;
+}
+:where(body.bachelor-landing) {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* No accidental horizontal scrolling (reaffirms the source body rule). */
+:where(body.bachelor-landing) {
+  overflow-x: hidden;
+}
+
+/* Comfortable reading measures — tokens above; opt-in utility for prose
+   blocks (applied to sections as they are redesigned in later phases). */
+body.bachelor-landing .landing-prose {
+  max-width: var(--landing-measure);
+}
+body.bachelor-landing .landing-prose--narrow {
+  max-width: var(--landing-measure-narrow);
+}
+
+/* Reduced-motion CSS defaults — scoped to this page; content stays fully
+   visible and interactions stay immediate. */
+@media (prefers-reduced-motion: reduce) {
+  :where(body.bachelor-landing) {
+    scroll-behavior: auto;
+  }
+  :where(body.bachelor-landing) :where(*, *::before, *::after) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   3. Header / navigation (page-specific treatment)
+   ------------------------------------------------------------
+   Open state at the top of the page: airy, borderless, un-blurred surface
+   that reads as part of the light page and the dark hero below it — at 88%
+   alpha it stays legible if the future scene passes behind it (no
+   glassmorphism, no backdrop blur anywhere).
+   On scroll (.scrolled, toggled by the existing script): solid warm-white
+   surface, hairline border, soft lift, tighter logo — a compact, always
+   legible bar over any background, including the future globe.
+   ============================================================ */
+
+body.bachelor-landing .navbar {
+  background: rgba(245, 240, 235, 0.88);
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  transition:
+    background-color var(--landing-dur-fast) ease,
+    border-bottom-color var(--landing-dur-fast) ease,
+    box-shadow var(--landing-dur-fast) ease;
+}
+
+body.bachelor-landing .navbar.scrolled {
+  background: var(--color-warm-white);
+  border-bottom-color: rgba(10, 10, 10, 0.08);
+  box-shadow: 0 12px 32px rgba(7, 20, 68, 0.08);
+}
+
+body.bachelor-landing .navbar__logo-img.regular-logo {
+  transition: height var(--landing-dur-fast) var(--motion-expo);
+}
+
+body.bachelor-landing .navbar.scrolled .navbar__logo-img.regular-logo {
+  height: 36px;
+}
+
+body.bachelor-landing .navbar .nav-links a {
+  transition: color var(--landing-dur-fast) ease;
+}
+
+body.bachelor-landing .navbar .nav-links a:hover {
+  color: var(--color-mba-blue);
+}
+
+/* Burger — visual open/close state (panel itself opens via body.nav-open). */
+body.bachelor-landing .burger span {
+  transition:
+    transform var(--landing-dur-fast) var(--motion-expo),
+    opacity var(--landing-dur-fast) ease;
+}
+
+body.bachelor-landing.nav-open .burger span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+body.bachelor-landing.nav-open .burger span:nth-child(2) {
+  opacity: 0;
+}
+
+body.bachelor-landing.nav-open .burger span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* Mobile navigation panel — class-driven (replaces the old inline-style
+   injection): solid brand surface so it is always readable over the page or
+   the future scene, comfortable 44px+ rows, hairline dividers. */
+@media (max-width: 1199px) {
+  body.bachelor-landing.nav-open .nav-links {
+    display: flex;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 3;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px var(--container-padding, 22px) 18px;
+    background: var(--color-warm-white);
+    border: 1px solid rgba(10, 10, 10, 0.08);
+    border-top: none;
+    border-radius: 0 0 18px 18px;
+    box-shadow: 0 24px 48px rgba(7, 20, 68, 0.14);
+  }
+
+  body.bachelor-landing.nav-open .nav-links a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 4px 2px;
+    font-size: 15px;
+    color: var(--color-dark-charcoal);
+    border-bottom: 1px solid rgba(10, 10, 10, 0.06);
+    white-space: normal;
+  }
+
+  body.bachelor-landing.nav-open .nav-links a:last-child {
+    border-bottom: none;
+  }
+
+  body.bachelor-landing.nav-open .nav-links a::after {
+    display: none;
+  }
+
+  body.bachelor-landing.nav-open .nav-links a:hover {
+    color: var(--color-mba-blue);
+  }
+}
+
+/* ============================================================
+   4. Scene layer — cinematic 3D foundation (decorative only)
+   ------------------------------------------------------------
+   One fixed canvas behind every section (z: var(--landing-z-scene)).
+   Contract (docs/bachelor-redesign/redesign-blueprint.md §F.3):
+   - decorative + aria-hidden: no essential content, no focusable nodes
+   - pointer-events: none — never intercepts links, forms or text selection
+   - opacity is driven per frame by the scene bootstrap; it starts at 0 so
+     the page is fully styled before (and without) any scene code
+   - html.scene-off (capability gate failed) and prefers-reduced-motion
+     remove it from rendering entirely; all content stays intact
+   Stable section identifiers (the scroll-waypoint contract) are the
+   existing section ids (#hero, #online-degrees-uae, #accreditations,
+   #partners, #programmes, #catalogue, #mlp-testimonials, #questions,
+   #benefits, #audience, #process, #admission-documents,
+   #cost-time-advantage, #fees, #route-checklist, #counsellor, #faq, #cta)
+   plus footer. No visible stage labels, scene numbers, section counts or
+   container counts exist anywhere in this file.
+   ============================================================ */
+.scene-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: transparent;
+  z-index: var(--landing-z-scene);
+  pointer-events: none;
+  opacity: 0;
+}
+
+html.scene-off .scene-layer {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-layer {
+    display: none !important;
+  }
+}
+
+/* ============================================================
+   5. Hero composition + handoff (Phase 5 — editorial cover)
+   ------------------------------------------------------------
+   Content contract: sections/hero.blade.php markup is untouched — every
+   rule here restyles existing elements only (H1, sub, points, CTAs,
+   form panel, decorative surreal layer). Copy, URLs, media and the whole
+   form contract stay verbatim.
+
+   Cinema mode (html.scene-live, added by the scene only when the
+   renderer is up): the section fill opens up and the hero photo dims so
+   the scroll-scrubbed globe composes behind the cover; without the
+   scene (scene-off / reduced-motion / no WebGL) every fallback rule
+   below reverts to the existing full-photo visual.
+
+   Layer intent: left column = dense copy on a dark brand scrim; right
+   column = opaque form slab; the globe lives in the reserved band above
+   the panel and through the column gap — never behind paragraphs or
+   controls.
+   ============================================================ */
+
+/* --- 5.1 Scene-aware background ------------------------------------- */
+
+html.scene-live #hero {
+  background: transparent;
+}
+
+html.scene-live #hero .hero-bg img {
+  opacity: 0.38;
+  transition: opacity 0.9s ease;
+}
+
+/* Copy-safe scrim: heavy on the left where text sits, open on the right
+   where the globe and panel compose; a soft brand radial adds depth. */
+html.scene-live #hero .hero-bg::after {
+  background:
+    linear-gradient(90deg, rgba(7, 20, 68, 0.9) 0%, rgba(7, 20, 68, 0.6) 46%, rgba(7, 20, 68, 0.26) 100%),
+    linear-gradient(180deg, rgba(7, 20, 68, 0.3) 0%, rgba(7, 20, 68, 0.06) 52%, rgba(7, 20, 68, 0.2) 100%),
+    radial-gradient(circle at 74% 30%, rgba(190, 175, 255, 0.12), transparent 36%);
+}
+
+/* --- 5.2 Asymmetric grid: copy centred, form slab bottom-anchored ---- */
+
+@media (min-width: 900px) {
+  body #hero .hero__grid {
+    flex: 1 1 auto;
+    grid-template-rows: 1fr;
+    align-items: center;
+  }
+
+  body #hero .hero-copy-frame {
+    align-self: center;
+  }
+
+  body #hero .hero-enquiry {
+    align-self: end;
+  }
+}
+
+/* --- 5.3 Editorial H1 scale (existing display stack, weight 700) ----- */
+
+body #hero .hero h1 {
+  max-width: min(680px, 100%);
+  font-size: clamp(36px, 4.6vw, 66px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+@media (max-width: 899px) {
+  body #hero .hero h1 {
+    max-width: 20ch;
+  }
+}
+
+@media (max-width: 600px) {
+  body #hero .hero h1 {
+    max-width: 15ch;
+    font-size: clamp(34px, 8.6vw, 44px);
+  }
+}
+
+/* --- 5.4 Copy frame: hairline editorial frame, not a glass card ------ */
+
+body #hero .hero-copy-frame {
+  background: linear-gradient(180deg, rgba(7, 20, 68, 0.16), rgba(7, 20, 68, 0.04));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* --- 5.5 Highlights as a hairline-divided list ----------------------- */
+
+body #hero .hero__points {
+  gap: 0;
+  row-gap: 0;
+  column-gap: 28px;
+  margin-top: 24px;
+  border-top: 1px solid rgba(245, 240, 235, 0.22);
+}
+
+body #hero .hero__points li {
+  min-height: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  border: 0;
+  border-bottom: 1px solid rgba(245, 240, 235, 0.16);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: rgba(245, 240, 235, 0.92);
+  font-size: 13.5px;
+}
+
+/* nth-child(n) matches every item and matches the specificity of the
+   per-child clay treatments in cover.css so the brand tints win. */
+body #hero .hero__points li:nth-child(n) .hero-point-icon {
+  width: 34px;
+  height: 34px;
+  flex-basis: 34px;
+  border: 1px solid rgba(190, 175, 255, 0.4);
+  border-radius: 10px;
+  background: rgba(190, 175, 255, 0.1);
+  box-shadow: none;
+}
+
+body #hero .hero-point-icon .icon {
+  width: 17px;
+  height: 17px;
+  color: var(--color-accent-light);
+}
+
+/* --- 5.6 Primary action stays obvious on the dark cover -------------- */
+
+body #hero .hero__actions {
+  gap: 14px;
+  margin-top: 28px;
+}
+
+body #hero .hero__actions .btn-primary {
+  background: var(--color-white);
+  color: var(--color-mba-blue);
+  box-shadow: 0 14px 34px rgba(7, 20, 68, 0.32);
+}
+
+body #hero .hero__actions .btn-primary:hover {
+  box-shadow: 0 18px 40px rgba(7, 20, 68, 0.42);
+}
+
+/* --- 5.7 Form panel: fully opaque reading slab, compact, bottom edge -- */
+
+body #hero .hero-enquiry {
+  background: var(--color-white);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: rgba(10, 10, 10, 0.08);
+  padding: clamp(20px, 2.2vw, 30px);
+}
+
+body #hero .hero-enquiry::before {
+  display: none;
+}
+
+body #hero .hero-enquiry h2 {
+  font-size: clamp(21px, 1.9vw, 26px);
+  margin-bottom: 6px;
+}
+
+body #hero .hero-enquiry .small {
+  margin-bottom: 14px;
+}
+
+body #hero .hero-enquiry .field {
+  margin-bottom: 11px;
+}
+
+.hero-form-kicker {
+  margin-bottom: 7px;
+}
+
+.hero-captcha {
+  margin: 6px 0 9px;
+}
+
+.hero-form-privacy {
+  margin-top: 9px;
+}
+
+.hero-form-status {
+  margin-top: 8px;
+}
+
+/* --- 5.8 Entrance: wrapper clip for H1 (existing mask), staggered
+       support copy only when motion is allowed — immediate otherwise --- */
+
+body #hero .hero__sub,
+body #hero .hero__actions {
+  opacity: 1;
+  animation: none;
+  transform: none;
+}
+
+html.js-motion body #hero .hero__sub {
+  opacity: 0;
+  animation: hero-rise 0.9s var(--motion-expo) 1.05s forwards;
+}
+
+html.js-motion body #hero .hero__actions {
+  opacity: 0;
+  animation: hero-rise 0.9s var(--motion-expo) 1.55s forwards;
+}
+
+html.js-motion body #hero .hero__points li {
+  opacity: 0;
+  animation: hero-rise 0.8s var(--motion-expo) forwards;
+}
+
+html.js-motion body #hero .hero__points li:nth-child(1) { animation-delay: 1.25s; }
+html.js-motion body #hero .hero__points li:nth-child(2) { animation-delay: 1.34s; }
+html.js-motion body #hero .hero__points li:nth-child(3) { animation-delay: 1.43s; }
+html.js-motion body #hero .hero__points li:nth-child(4) { animation-delay: 1.52s; }
+
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js-motion body #hero .hero__sub,
+  html.js-motion body #hero .hero__actions,
+  html.js-motion body #hero .hero__points li {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* --- 5.9 Surreal layer: quiet orbital armature around the globe ------ */
+
+#hero .hero-surreal {
+  top: 20%;
+  right: clamp(-40px, 3vw, 60px);
+  width: clamp(320px, 38vw, 540px);
+  opacity: 0.6;
+}
+
+#hero .hero-surreal__orbit {
+  border-color: rgba(190, 175, 255, 0.32);
+}
+
+#hero .hero-surreal__orbit--tilt {
+  border-color: rgba(245, 240, 235, 0.2);
+}
+
+#hero .hero-surreal__eclipse {
+  top: 26%;
+  right: 6%;
+  width: 15%;
+}
+
+#hero .hero-surreal__folio {
+  top: -14%;
+  left: 24%;
+  width: 52%;
+  min-height: 0;
+  gap: 8px;
+  padding: clamp(12px, 1.4vw, 18px);
+  background: linear-gradient(142deg, rgba(15, 41, 131, 0.5), rgba(7, 20, 68, 0.66));
+  border-color: rgba(245, 240, 235, 0.35);
+  box-shadow: 0 18px 44px rgba(7, 20, 68, 0.3);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transform: perspective(800px) rotateY(-16deg) rotateX(7deg) rotateZ(-7deg) translateZ(24px);
+}
+
+/* --- 5.10 Narrow screens: single-column cover + shallow globe crescent
+       handled by bachelor-scene/responsive.js; scrim stays copy-safe. -- */
+
+@media (max-width: 899px) {
+  html.scene-live #hero .hero-bg::after {
+    background:
+      linear-gradient(90deg, rgba(7, 20, 68, 0.92) 0%, rgba(7, 20, 68, 0.8) 58%, rgba(7, 20, 68, 0.62) 100%),
+      linear-gradient(180deg, rgba(7, 20, 68, 0.34) 0%, rgba(7, 20, 68, 0.14) 55%, rgba(7, 20, 68, 0.3) 100%);
+  }
+
+  #hero .hero-surreal {
+    top: 4%;
+    right: -24%;
+    width: min(62vw, 340px);
+    opacity: 0.26;
+  }
+
+  #hero .hero-surreal__folio {
+    top: 34%;
+    left: -10%;
+    width: 58%;
+    padding: 13px;
+  }
+}
+
+/* --- 5.11 Handoff into the next section: the scene stays visible across
+       the seam, then the cream reading field fades in above the fold of
+       the section's own content (first text starts below the gradient). -- */
+
+#online-degrees-uae {
+  padding-top: clamp(124px, 15vh, 168px);
+  background: linear-gradient(
+    180deg,
+    rgba(245, 240, 235, 0) 0,
+    rgba(245, 240, 235, 0.55) 48px,
+    rgba(245, 240, 235, 0.94) 88px,
+    var(--color-warm-white) 104px
+  );
+}
+
+/* ============================================================
+   6. Overview editorial composition (#online-degrees-uae)
+   ------------------------------------------------------------
+   Content contract: sections/online-bachelor-s-routes-seo-overview.blade.php
+   keeps every item, loop, data_get() and link verbatim; the only markup
+   change is one wrapper div (.study-overview__reading) that groups the
+   dense blocks onto a single opaque reading slab.
+
+   Composition (blueprint Row 2 + §B reading-surface rule):
+   - Handoff band + open opener: eyebrow/H2/lede/secondary sit left on the
+     cream field; the degree-model figure floats in the right scene column
+     where the globe composes at story 1 (state 2 — narrative opening).
+   - Reading slab: guide rows, CTA row, route rows and the closing note
+     share one opaque surface; from ≥1120px the slab stops at column 10 so
+     a narrow scene lane keeps the camera change visible while reading.
+   - Guide = full-width hairline rows (label column + text column);
+     routes = divided editorial rows (icon+title | body | arrow link);
+     callout = bordered note strip. No cards, no numbering, no clay.
+   ============================================================ */
+
+/* --- 6.1 Handoff band that reopens into the opener's scene column ----- */
+
+#online-degrees-uae {
+  padding-top: clamp(124px, 15vh, 168px);
+  background: linear-gradient(
+    180deg,
+    rgba(245, 240, 235, 0) 0,
+    rgba(245, 240, 235, 0.55) 48px,
+    rgba(245, 240, 235, 0.94) 88px,
+    var(--color-warm-white) 116px,
+    var(--color-warm-white) 210px,
+    rgba(245, 240, 235, 0) 380px
+  );
+}
+
+/* --- 6.2 Opener: editorial split, no panel on the copy column --------- */
+
+#online-degrees-uae .study-overview__intro .section-title {
+  font-size: var(--fs-section-title);
+  max-width: 760px;
+}
+
+#online-degrees-uae .study-overview__copy {
+  max-width: 740px;
+}
+
+/* Credential figure: smaller, thinner orbital linework, still the same
+   content (aria-label, overline, YOUR/DEGREE, issuer, caption, 4 nodes). */
+#online-degrees-uae .degree-model {
+  min-height: clamp(340px, 30vw, 420px);
+}
+
+#online-degrees-uae .degree-model::before {
+  opacity: 0.75;
+}
+
+#online-degrees-uae .degree-model__orbit {
+  border-color: rgba(15, 41, 131, 0.18);
+  box-shadow: none;
+}
+
+#online-degrees-uae .degree-model__orbit--two {
+  border-color: rgba(178, 2, 2, 0.16);
+}
+
+/* --- 6.3 The reading slab -------------------------------------------- */
+
+.study-overview__reading {
+  position: relative;
+  grid-column: 1 / -1;
+  margin-top: clamp(36px, 5vh, 64px);
+  padding: clamp(30px, 3.6vw, 52px) clamp(18px, 2.6vw, 40px) clamp(10px, 1.4vw, 20px);
+  background: var(--color-warm-white);
+  border-top: 1px solid rgba(10, 10, 10, 0.1);
+  box-shadow: 0 -18px 44px rgba(7, 20, 68, 0.07);
+}
+
+@media (min-width: 1120px) {
+  /* Stop the slab at column 10 — the open scene lane keeps the globe's
+     story 1 → 2 drift visible beside dense reading. */
+  .study-overview__reading {
+    grid-column: 1 / 11;
+  }
+}
+
+/* --- 6.4 Guide: full-width hairline rows (label column + text column) - */
+
+#online-degrees-uae .study-overview__guide {
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+#online-degrees-uae .study-overview__guide::before,
+#online-degrees-uae .study-overview__guide::after {
+  display: none;
+}
+
+#online-degrees-uae .study-overview__guide-kicker {
+  color: var(--color-mba-blue);
+  background: rgba(15, 41, 131, 0.06);
+  border-color: rgba(15, 41, 131, 0.16);
+  box-shadow: none;
+}
+
+#online-degrees-uae .study-overview__guide-kicker::before {
+  background: var(--color-mba-red);
+  box-shadow: 0 0 0 4px rgba(178, 2, 2, 0.12);
+}
+
+#online-degrees-uae .study-overview__guide h3 {
+  color: var(--color-dark-charcoal);
+  font-size: clamp(21px, 2.2vw, 28px);
+}
+
+#online-degrees-uae .study-overview__guide-heading > p {
+  color: rgba(10, 10, 10, 0.64);
+}
+
+#online-degrees-uae .study-overview__guide ul {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-top: 22px;
+  padding: 0;
+  border-top: 1px solid rgba(10, 10, 10, 0.1);
+  perspective: none;
+}
+
+#online-degrees-uae .study-overview__guide li {
+  min-height: 0;
+  padding: 17px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(10, 10, 10, 0.1);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  transform-style: flat;
+}
+
+#online-degrees-uae .study-overview__guide li p {
+  display: grid;
+  grid-template-columns: minmax(140px, 210px) minmax(0, 1fr);
+  gap: 6px 26px;
+  align-items: baseline;
+  color: rgba(10, 10, 10, 0.72);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+#online-degrees-uae .study-overview__guide li strong {
+  color: var(--color-mba-blue);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* Rows are not interactive — no clay lift on hover. */
+#online-degrees-uae .study-overview__guide li:hover,
+#online-degrees-uae .study-overview__guide li:nth-child(even):hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* Restrained row stagger, coordinated with the section's one-shot reveal. */
+html.js-motion #online-degrees-uae .study-overview__guide li {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.7s var(--motion-expo),
+    transform 0.7s var(--motion-expo);
+}
+
+html.js-motion #online-degrees-uae .study-overview__guide.is-visible li {
+  opacity: 1;
+  transform: none;
+}
+
+html.js-motion #online-degrees-uae .study-overview__guide.is-visible li:nth-child(1) { transition-delay: 0.06s; }
+html.js-motion #online-degrees-uae .study-overview__guide.is-visible li:nth-child(2) { transition-delay: 0.14s; }
+html.js-motion #online-degrees-uae .study-overview__guide.is-visible li:nth-child(3) { transition-delay: 0.22s; }
+html.js-motion #online-degrees-uae .study-overview__guide.is-visible li:nth-child(4) { transition-delay: 0.3s; }
+
+/* --- 6.5 CTA row ------------------------------------------------------ */
+
+#online-degrees-uae .study-overview__cta {
+  margin-top: clamp(24px, 3vw, 34px);
+  padding: 0;
+}
+
+/* --- 6.6 Route cards → divided editorial rows ------------------------- */
+
+#online-degrees-uae .study-route-cards {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-top: clamp(24px, 3vw, 34px);
+}
+
+#online-degrees-uae .study-route-card {
+  display: grid;
+  grid-template-columns: 56px minmax(200px, 300px) minmax(0, 1fr);
+  grid-template-areas:
+    "badge title body"
+    "badge title link";
+  column-gap: clamp(18px, 2.5vw, 36px);
+  row-gap: 8px;
+  align-items: start;
+  min-height: 0;
+  padding: clamp(22px, 2.6vw, 30px) 0;
+  border: 0;
+  border-top: 1px solid rgba(10, 10, 10, 0.1);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+#online-degrees-uae .study-route-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+#online-degrees-uae .study-route-card .icon-badge {
+  grid-area: badge;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  align-self: start;
+}
+
+#online-degrees-uae .study-route-card h3 {
+  grid-area: title;
+  margin: 0;
+  color: var(--color-near-black);
+  font-size: clamp(19px, 1.9vw, 27px);
+  line-height: 1.2;
+}
+
+#online-degrees-uae .study-route-card p {
+  grid-area: body;
+  margin: 0;
+  color: rgba(10, 10, 10, 0.64);
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+#online-degrees-uae .study-route-card a {
+  grid-area: link;
+  margin-top: 0;
+  font-size: 13px;
+  align-self: start;
+}
+
+@media (max-width: 899px) {
+  #online-degrees-uae .study-route-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "badge title"
+      "body body"
+      "link link";
+  }
+}
+
+/* --- 6.7 Closing callout → bordered note strip ------------------------ */
+
+#online-degrees-uae .study-overview__footer {
+  margin-top: clamp(28px, 3.4vw, 40px);
+  padding: clamp(20px, 2.4vw, 28px) clamp(20px, 2.6vw, 32px);
+  border: 1px solid rgba(15, 41, 131, 0.22);
+  border-radius: 16px;
+  background: rgba(15, 41, 131, 0.045);
+  color: rgba(10, 10, 10, 0.78);
+}
+
+#online-degrees-uae .study-overview__footer > .icon {
+  color: var(--color-mba-blue);
+}
+
+#online-degrees-uae .study-overview__footer p {
+  font-size: 13.5px;
+}
+
+#online-degrees-uae .study-overview__footer p strong {
+  color: var(--color-dark-charcoal);
+}
+
+#online-degrees-uae .study-overview__footer a {
+  color: var(--color-mba-blue);
+}
+
+/* --- 6.8 Narrow screens: stacked editorial flow, figure after intro --- */
+
+@media (max-width: 899px) {
+  #online-degrees-uae .study-overview__guide li p {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  #online-degrees-uae .study-overview__guide li strong {
+    font-size: 15px;
+  }
+
+  .study-overview__reading {
+    padding-inline: clamp(16px, 4vw, 24px);
+    margin-top: 32px;
+  }
+}
+
+/* ============================================================
+   7. FAQ editorial accordion (#faq) — blueprint Row 17
+   ------------------------------------------------------------
+   Content contract: sections/faq-light.blade.php is untouched —
+   eyebrow, H2, the $faqItems loop (7 questions + answers + the 2
+   optional links) and the data-faq button / aria-expanded /
+   aria-controls / aria-hidden / inert / single-open contract all stay
+   verbatim; the decorative numeric prefix is already gone (audit §5).
+   CSS-only redesign:
+   - full-width hairline row list across container columns 2-11 (>=1120)
+   - question text at display scale (--fs-card-title), answers at
+     --fs-body across --measure, on the existing opaque white surface
+   - flat rows: the card-3d card box is retired here; rows keep the
+     existing one-shot reveal fade-up and the existing max-height
+     accordion (safe, lightweight, instant under reduced motion)
+   - scroll measurements after height changes already refresh through
+     the scene's ResizeObserver on <body> (scene.js header contract)
+   ============================================================ */
+
+#faq .faq-list {
+  max-width: none;
+  width: 100%;
+  margin-top: clamp(28px, 4vw, 46px);
+  border-top: 1px solid var(--border);
+}
+
+@media (min-width: 1120px) {
+  #faq .faq-list {
+    width: 84%;
+    margin-inline: auto;
+  }
+}
+
+/* Flat hairline rows — retire the card box (cards-3d + inline rules). */
+#faq .faq-item.card-3d {
+  margin-bottom: 0;
+  padding-inline: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Question row: display-scale text, generous rhythm, existing +/-. */
+#faq .faq-q {
+  min-height: 0;
+  padding-block: clamp(20px, 2.4vw, 28px);
+}
+
+#faq .faq-q > span:first-child {
+  font-family: var(--font-display);
+  font-size: var(--fs-card-title);
+  font-weight: var(--fw-medium);
+  line-height: 1.3;
+  color: var(--text-h);
+}
+
+/* Answers: body copy at the reading measure; the answer surface carries
+   the closing rhythm so plain answers and linked answers match. */
+#faq .faq-a {
+  padding-bottom: clamp(20px, 2.4vw, 28px);
+}
+
+#faq .faq-a p {
+  margin: 0;
+  padding-bottom: 10px;
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  color: var(--text-body);
+  max-width: var(--landing-measure);
+}
+
+#faq .faq-a p:last-child {
+  padding-bottom: 0;
+}
+
+#faq .faq-a a {
+  display: inline-block;
+  color: var(--color-mba-blue);
+  font-weight: var(--fw-medium);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#faq .faq-a a:hover {
+  color: var(--color-mba-red);
+}
+
+/* ============================================================
+   8. Final CTA composition (#cta) — blueprint Row 18
+   ------------------------------------------------------------
+   Content contract: sections/final-cta-dark.blade.php keeps the
+   background image + alt, eyebrow, H2, intro, "Go to the enquiry
+   form" -> #hero-enquiry and all 4 reassurance items verbatim (the
+   only markup change: the panel gains the existing .reveal one-shot
+   so it fades in with the section). CSS-only:
+   - the section surface becomes a dark alpha so the resolving globe
+     stays visible behind the composition (theme-dark was opaque)
+   - photo dimmed toward the blueprint's ~0.3; the decorative aurora
+     loop is stilled — no continuous motion behind conversion copy
+   - content column 640px, H2 at --fs-hero-sub, the existing opaque
+     white form-panel treatment stays, reassurance becomes one chip row
+   - scene: waypoint #cta = story 5.5 (globe small/calm behind the
+     panel); opacity eases to 0 exactly at the footer top (story 6)
+   ============================================================ */
+
+#cta {
+  background: rgba(7, 20, 68, 0.82);
+}
+
+#cta .cta-final-bg img {
+  opacity: 0.28;
+}
+
+#cta::before {
+  animation: none;
+}
+
+#cta .section-title {
+  font-size: var(--fs-hero-sub);
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+/* Reassurance: one divided chip row instead of four floating cards. */
+#cta .reassure-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 640px;
+  margin: clamp(26px, 3vw, 36px) auto 0;
+}
+
+#cta .reassure-grid > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 9px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--landing-radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: none;
+  color: rgba(245, 240, 235, 0.88);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* ============================================================
+   9. Footer + floating enquiry (page chrome) — blueprint Row 19
+   ------------------------------------------------------------
+   Content contract: the page footer in index.blade.php keeps brand,
+   description, the 3 link columns (11 links), the (c) #currentYear
+   line and the floating button's anchor + aria-label verbatim.
+   The scene is already released here: waypoint footer = story 6 ->
+   canvas opacity 0 -> the rAF loop stops (scene.js), canvas is
+   pointer-events: none, and the footer surface is solid and opaque.
+   CSS-only surface/typography polish on the existing theme-dark
+   structure; no entrance motion — the footer is arrival.
+   ============================================================ */
+
+footer.theme-dark {
+  background: var(--color-mba-dark-blue);
+}
+
+footer .footer-grid h5 {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(245, 240, 235, 0.92);
+  margin-bottom: 18px;
+}
+
+footer .footer-grid a {
+  color: rgba(245, 240, 235, 0.66);
+  transition: color 0.25s ease;
+}
+
+footer .footer-grid a:hover {
+  color: var(--color-accent-light);
+}
+
+footer .footer-grid p {
+  color: rgba(245, 240, 235, 0.6);
+  font-size: 13.5px;
+  line-height: 1.7;
+  max-width: 34ch;
+}
+
+footer .footer-bottom {
+  color: rgba(245, 240, 235, 0.5);
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Floating enquiry button: brand tokens, quiet hover, static otherwise
+   (the existing pulse keyframes animate box-shadow only and are
+   neutralised by the page-wide reduced-motion rule). */
+.wa-float {
+  transition: transform 0.3s var(--motion-expo);
+}
+
+.wa-float:hover {
+  transform: scale(1.06);
+}
+
+/* ============================================================
+   10. Choreography integration (scene windows + no-JS resilience)
+   ------------------------------------------------------------
+   A. Scene windows — the two dark act-breaks carry the scrubbed
+      narrative between the opaque reading planes, at the exact alpha
+      the blueprint specifies (§E row 9 ~0.8, row 13 ~0.88): the
+      transformation peak glows through benefits, the convergence is
+      visible through cost/time. Same palette colour, alpha only — no
+      new hue. Body copy re-uses the existing warm-white text token at
+      a higher alpha so contrast stays >= 7:1 even over the lightest
+      (warm-white) composite behind the section.
+   B. No-JS resilience — the head snippet flags `js` before first
+      paint; without it (script disabled or failed early) FAQ answers
+      and route-card bodies render open and the preloader never
+      covers the page. A timed CSS fallback also clears the preloader
+      if the dismiss handler itself fails late.
+   ============================================================ */
+
+/* A. Scene windows (dark alpha over the resolving scene). */
+#benefits {
+  background: rgba(7, 20, 68, 0.8);
+  --text-body: rgba(245, 240, 235, 0.88);
+}
+
+#cost-time-advantage {
+  background: rgba(7, 20, 68, 0.88);
+  --text-body: rgba(245, 240, 235, 0.85);
+}
+
+/* B. No-JS / script-failure resilience. */
+html:not(.js) .faq-a {
+  max-height: none;
+}
+
+html:not(.js) .route-body {
+  max-height: none;
+}
+
+html:not(.js) .preloader {
+  display: none;
+}
+
+@keyframes preloader-autohide {
+  to {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.preloader {
+  animation: preloader-autohide 0.01s linear 4s forwards;
+}

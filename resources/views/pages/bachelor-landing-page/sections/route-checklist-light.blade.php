@@ -8,7 +8,6 @@
       @foreach(data_get($pageContent, 'checklist.items', []) as $item)
       <article class="bachelor-checklist-card reveal">
         <div class="bachelor-checklist-card__meta">
-          <span class="bachelor-checklist-card__number">{{ sprintf('%02d', $loop->iteration) }}</span>
           <span class="bachelor-checklist-card__mark" aria-hidden="true">
             <svg viewBox="0 0 20 20" focusable="false"><path d="m5 10.2 3.2 3.2L15.5 6" /></svg>
           </span>

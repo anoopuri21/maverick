@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
+document.documentElement.classList.add('js');
 if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   document.documentElement.classList.add('js-motion');
 }
@@ -551,7 +552,6 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
 .study-route-cards { grid-column:1/-1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--grid-gap); }
 .study-route-card { min-height:280px; position:relative; overflow:hidden; padding:28px; background:var(--color-white); border:1px solid rgba(7,20,68,.09); border-radius:20px; box-shadow:0 12px 32px rgba(7,20,68,.045); transition:transform .55s var(--motion-expo),box-shadow .55s var(--motion-expo); }
 .study-route-card:hover { transform:translateY(-7px); box-shadow:var(--shadow-blue); }
-.study-route-card__number { position:absolute; right:20px; top:15px; color:rgba(15,41,131,.11); font-family:var(--font-display); font-weight:700; font-size:54px; line-height:1; }
 .study-route-card .icon-badge { width:46px; height:46px; display:grid; place-items:center; margin-bottom:18px; background:rgba(15,41,131,.08); border-radius:12px; }
 .study-route-card .icon { width:22px; height:22px; color:var(--color-mba-blue); }
 .study-route-card h3 { position:relative; color:var(--color-near-black); font-size:19px; margin-bottom:10px; }
@@ -618,8 +618,7 @@ section { border-radius:0; transition: background-color 1s var(--motion-expo), b
 .study-overview__guide { margin-top:22px; padding:20px; border:1px solid rgba(15,41,131,.12); border-radius:20px; background:rgba(255,255,255,.62); }
 .study-overview__guide h3 { color:var(--color-mba-dark-blue); font-size:15px; margin-bottom:12px; }
 .study-overview__guide ul { display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; }
-.study-overview__guide li { display:grid; grid-template-columns:26px 1fr; gap:9px; align-items:start; }
-.study-overview__guide li > span { width:25px; height:25px; display:grid; place-items:center; border-radius:50%; color:var(--color-mba-blue); background:rgba(15,41,131,.08); font-size:9px; font-weight:700; }
+.study-overview__guide li { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; }
 .study-overview__guide li p { color:rgba(10,10,10,.62); font-size:10.5px; line-height:1.55; }
 .study-overview__guide li strong { color:var(--color-near-black); }
 .degree-model { perspective:1000px; }
@@ -657,8 +656,17 @@ footer { padding-block: var(--section-padding) 28px; }
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-surreal.css') }}">
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-cards-3d.css') }}">
 <link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-responsive.css') }}">
+<link rel="stylesheet" href="{{ cached_asset('assets/css/bachelor-landing-foundation.css') }}">
 </head>
-<body>
+<body class="bachelor-landing">
+
+{{--
+    Cinematic 3D foundation (decorative only): fixed scene canvas behind all
+    content. aria-hidden, pointer-events:none, and hidden outright by
+    html.scene-off / prefers-reduced-motion in the foundation stylesheet.
+    No essential content lives here — see docs/bachelor-redesign/redesign-blueprint.md §F.3.
+--}}
+<canvas id="bachelor-scene" class="scene-layer" aria-hidden="true" data-scene-layer></canvas>
 
 <svg width="0" height="0" style="position:absolute">
 <defs>
@@ -950,6 +958,15 @@ if ('IntersectionObserver' in window && !reducedMotion) {
 
 document.querySelectorAll('[data-toggle-route]').forEach(top => top.addEventListener('click', () => top.closest('.route-card').classList.toggle('open')));
 
+// Progressive enhancement: the server renders answers open (no-JS readers
+// see and reach every answer); this script collapses them for assistive
+// tech the moment the accordion initializes — same runtime contract as
+// before (aria-hidden + inert while collapsed, single-open toggling).
+document.querySelectorAll('.faq-a').forEach(answer => {
+  answer.setAttribute('aria-hidden', 'true');
+  answer.setAttribute('inert', '');
+});
+
 document.querySelectorAll('[data-faq]').forEach(button => {
   button.addEventListener('click', () => {
     const item = button.closest('.faq-item');
@@ -1015,15 +1032,54 @@ if (catalogueRows.length && catalogueFilters.length) {
 }
 
 
-document.getElementById('burger').addEventListener('click', event => {
-  const button = event.currentTarget;
-  const nav = document.getElementById('bachelor-nav-links');
-  const isOpen = button.getAttribute('aria-expanded') === 'true';
-  button.setAttribute('aria-expanded', String(!isOpen));
-  button.setAttribute('aria-label', isOpen ? 'Open navigation' : 'Close navigation');
-  nav.style.display = isOpen ? 'none' : 'flex';
-  nav.style.cssText += 'position:absolute; top:80px; left:0; right:0; background:var(--color-warm-white); flex-direction:column; padding:20px; border-bottom:1px solid rgba(10,10,10,0.1); gap:16px;';
-});
+const bachelorNavBurger = document.getElementById('burger');
+const bachelorNavLinks = document.getElementById('bachelor-nav-links');
+if (bachelorNavBurger && bachelorNavLinks) {
+  const setBurgerOpen = (open, options = {}) => {
+    bachelorNavBurger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    bachelorNavBurger.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    document.body.classList.toggle('nav-open', open);
+    if (open) {
+      bachelorNavLinks.querySelector('a')?.focus();
+    } else if (options.returnFocus) {
+      bachelorNavBurger.focus();
+    }
+  };
+
+  bachelorNavBurger.addEventListener('click', () => {
+    setBurgerOpen(bachelorNavBurger.getAttribute('aria-expanded') !== 'true');
+  });
+
+  // Follow a navigation link, then close the panel.
+  bachelorNavLinks.addEventListener('click', event => {
+    if (event.target.closest('a')) setBurgerOpen(false);
+  });
+
+  // Escape dismisses the open panel and returns focus to the burger.
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && bachelorNavBurger.getAttribute('aria-expanded') === 'true') {
+      setBurgerOpen(false, { returnFocus: true });
+    }
+  });
+
+  // A click outside the navbar dismisses the open panel.
+  document.addEventListener('click', event => {
+    if (
+      bachelorNavBurger.getAttribute('aria-expanded') === 'true' &&
+      !event.target.closest('#navbar')
+    ) {
+      setBurgerOpen(false);
+    }
+  });
+
+  // Reset the disclosure when the desktop navigation takes over.
+  window.matchMedia('(min-width: 1200px)').addEventListener('change', event => {
+    if (event.matches) setBurgerOpen(false);
+  });
+}
 </script>
+{{-- Cinematic 3D foundation: page-scoped, gated (capability checks run before
+     any scene code is fetched), with a clean static fallback. --}}
+<script type="module" src="{{ cached_asset('assets/js/bachelor-landing-scene.js') }}"></script>
 </body>
 </html>

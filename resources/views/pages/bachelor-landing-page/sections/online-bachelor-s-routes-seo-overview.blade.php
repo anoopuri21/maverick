@@ -30,6 +30,9 @@
       <p class="degree-model-caption"><span></span> {{ data_get($pageContent, 'ui.overview_graphic.caption', 'Explore bachelor’s routes available to students in the UAE and GCC.') }}</p>
     </div>
 
+    {{-- Reading slab: the dense blocks share one opaque surface so the scene
+         stays open only at the handoff band + opener (blueprint §B rule). --}}
+    <div class="study-overview__reading">
     <div class="study-overview__guide reveal" aria-labelledby="study-guide-title">
       <div class="study-overview__guide-heading">
         <span class="study-overview__guide-kicker">{{ data_get($pageContent, 'ui.overview_guide.kicker', 'Your degree checklist') }}</span>
@@ -37,10 +40,10 @@
         <p>{{ data_get($pageContent, 'ui.overview_guide.intro', 'Use these four questions to assess which route best fits your goals, schedule and academic background.') }}</p>
       </div>
       <ul>
-        <li><span>01</span><p><strong>{{ data_get($pageContent, 'ui.overview_guide.award_label', 'Award and university') }}:</strong> {{ data_get($pageContent, 'ui.overview_guide.award_text', 'confirm the awarding institution and exact degree title.') }}</p></li>
-        <li><span>02</span><p><strong>{{ data_get($pageContent, 'ui.overview_guide.format_label', 'Study format') }}:</strong> {{ data_get($pageContent, 'ui.overview_guide.format_text', 'ask about live classes, weekly workload, assessments and student support.') }}</p></li>
-        <li><span>03</span><p><strong>{{ data_get($pageContent, 'ui.overview_guide.entry_label', 'Entry route') }}:</strong> {{ data_get($pageContent, 'ui.overview_guide.entry_text', 'have diplomas, HNDs or previous credits checked against the university\'s requirements.') }}</p></li>
-        <li><span>04</span><p><strong>{{ data_get($pageContent, 'ui.overview_guide.cost_label', 'Total cost') }}:</strong> {{ data_get($pageContent, 'ui.overview_guide.cost_text', 'request the full fee and instalment plan in writing before you enrol.') }}</p></li>
+        <li><p><strong>{{ data_get($pageContent, 'ui.overview_guide.award_label', 'Award and university') }}:</strong> {{ data_get($pageContent, 'ui.overview_guide.award_text', 'confirm the awarding institution and exact degree title.') }}</p></li>
+        <li><p><strong>{{ data_get($pageContent, 'ui.overview_guide.format_label', 'Study format') }}:</strong> {{ data_get($pageContent, 'ui.overview_guide.format_text', 'ask about live classes, weekly workload, assessments and student support.') }}</p></li>
+        <li><p><strong>{{ data_get($pageContent, 'ui.overview_guide.entry_label', 'Entry route') }}:</strong> {{ data_get($pageContent, 'ui.overview_guide.entry_text', 'have diplomas, HNDs or previous credits checked against the university\'s requirements.') }}</p></li>
+        <li><p><strong>{{ data_get($pageContent, 'ui.overview_guide.cost_label', 'Total cost') }}:</strong> {{ data_get($pageContent, 'ui.overview_guide.cost_text', 'request the full fee and instalment plan in writing before you enrol.') }}</p></li>
       </ul>
     </div>
 
@@ -51,21 +54,18 @@
 
     <div class="study-route-cards">
       <article class="study-route-card reveal card-3d">
-        <span class="study-route-card__number">01</span>
         <div class="icon-badge"><svg class="icon"><use href="#i-briefcase"/></svg></div>
         <h3>{{ data_get($pageContent, 'ui.overview_routes.bba_title', 'Online BBA in the UAE') }}</h3>
         <p>{{ data_get($pageContent, 'ui.overview_routes.bba_text', 'Explore Rushford Business School’s online BBA, delivered with live lectures and listed at 20–24 months. Ask Rushford or admissions to confirm the current specialisation choices, programme length and entry requirements for your intake.') }}</p>
         <a href="#programmes">{{ data_get($pageContent, 'ui.overview_routes.bba_link', 'View the BBA route') }} <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="study-route-card reveal card-3d">
-        <span class="study-route-card__number">02</span>
         <div class="icon-badge"><svg class="icon"><use href="#i-book"/></svg></div>
         <h3>{{ data_get($pageContent, 'ui.overview_routes.gau_title', 'GAU BSc programmes') }}</h3>
         <p>{{ data_get($pageContent, 'ui.overview_routes.gau_text', 'Review the GAU BSc titles in the catalogue. Business & Economics faculty programmes require classroom attendance; confirm location, duration, entry and intake availability for your chosen degree with GAU.') }}</p>
         <a href="#catalogue">{{ data_get($pageContent, 'ui.overview_routes.gau_link', 'Browse the programme catalogue') }} <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="study-route-card reveal card-3d">
-        <span class="study-route-card__number">03</span>
         <div class="icon-badge"><svg class="icon"><use href="#i-layers"/></svg></div>
         <h3>{{ data_get($pageContent, 'ui.overview_routes.additional_title', 'Additional award and top-up enquiries') }}</h3>
         <p>{{ data_get($pageContent, 'ui.overview_routes.additional_text', 'A UWS partner listing names BA Global Business (Level 9), but does not establish it as a BA (Hons) route or confirm current delivery details. Ask UWS to verify the exact award and arrangement. Diploma, HND and university-credit holders can also request an individual top-up review.') }}</p>
@@ -77,6 +77,7 @@
       <svg class="icon"><use href="#i-shield"/></svg>
       <p><strong>{{ data_get($pageContent, 'ui.overview_footer.lead', 'Comparing a bachelor’s route in the UAE or GCC?') }}</strong> {{ data_get($pageContent, 'ui.overview_footer.text', 'Check the awarding institution, exact programme, study format, entry requirements, full fee and refund terms in writing before you decide.') }}</p>
       <a href="#route-checklist">{{ data_get($pageContent, 'ui.actions.overview_secondary', 'Review route details') }} <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
     </div>
   </div>
 </section>
