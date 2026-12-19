@@ -227,7 +227,7 @@ class EventResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\ImageColumn::make('display_image')
+                \App\Filament\Tables\Columns\MediaImageColumn::make('display_image')
                     ->square(),
                 Tables\Columns\TextColumn::make('title')
                     ->searchable()

@@ -34,7 +34,7 @@
                     <x-filament::input
                         type="search"
                         wire:model.live.debounce.300ms="search"
-                        placeholder="Name or public ID…"
+                        placeholder="Search images or folders…"
                     />
                 </x-filament::input.wrapper>
             </div>
@@ -73,17 +73,23 @@
         <div wire:loading.remove wire:target="search,folderFilter,showAllFolders,gotoPage,previousPage,nextPage">
             @if ($assets->isEmpty())
                 <div class="rounded-xl border border-dashed border-gray-300 px-4 py-10 text-center text-sm text-gray-500 dark:border-white/10 dark:text-gray-400">
-                    No media assets found for this environment.
+                    No images found. Try another folder or search.
                 </div>
             @else
                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
                     @foreach ($assets as $asset)
                         @php
-                            $isSelected = $selectedAssetId === $asset->id;
+                            $isSelected = $asset->id !== null && $selectedAssetId === $asset->id;
                         @endphp
                         <button
                             type="button"
-                            wire:click="selectAsset({{ $asset->id }})"
+                            @if ($asset->id !== null)
+                                wire:click="selectAsset({{ $asset->id }})"
+                            @else
+                                wire:click="selectLocalAsset('{{ $asset->source }}', '{{ base64_encode($asset->path) }}')"
+                            @endif
+                            @disabled($asset->missing)
+                            x-data="{ broken: {{ $asset->missing ? 'true' : 'false' }} }"
                             @class([
                                 'group relative overflow-hidden rounded-xl border bg-white text-left transition dark:bg-white/5',
                                 'border-primary-600 ring-2 ring-primary-500/30 dark:border-primary-400' => $isSelected,
@@ -96,16 +102,18 @@
                                 </span>
                             @endif
                             <div class="aspect-square overflow-hidden bg-gray-100 dark:bg-gray-800">
-                                <img
-                                    src="{{ $asset->url }}"
-                                    alt="{{ $asset->original_name ?: 'Media' }}"
-                                    class="h-full w-full object-cover transition group-hover:scale-105"
-                                    loading="lazy"
-                                />
+                                @if ($asset->url)
+                                    <img
+                                        src="{{ $asset->url }}"
+                                        alt="{{ $asset->name }}"
+                                        class="h-full w-full object-cover transition group-hover:scale-105"
+                                        loading="lazy" x-show="!broken" x-on:error="broken = true"
+                                    />
+                                @endif
+                                <span x-show="broken" class="flex h-full items-center justify-center p-2 text-center text-xs text-gray-600 dark:text-gray-300">Image unavailable</span>
                             </div>
-                            <div class="truncate px-2 py-1.5 text-xs text-gray-700 dark:text-gray-300">
-                                {{ $asset->original_name ?: 'Asset #'.$asset->id }}
-                            </div>
+                            <div class="truncate px-2 pt-1.5 text-xs text-gray-700 dark:text-gray-300">{{ $asset->name }}</div>
+                            <div class="truncate px-2 pb-1.5 text-xs text-gray-500 dark:text-gray-400">{{ ucfirst($asset->source) }} · {{ $asset->folder }}</div>
                         </button>
                     @endforeach
                 </div>

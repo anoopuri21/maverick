@@ -11,7 +11,7 @@ use Filament\Forms\Form;
 use Filament\Forms\Set;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Columns\ImageColumn;
+use App\Filament\Tables\Columns\MediaImageColumn as ImageColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 

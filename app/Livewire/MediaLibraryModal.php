@@ -4,6 +4,8 @@ namespace App\Livewire;
 
 use App\Models\MediaAsset;
 use App\Services\MediaLibraryService;
+use App\Services\LocalMediaCatalog;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Filament\Notifications\Notification;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -45,8 +47,8 @@ class MediaLibraryModal extends Component
         $this->selectedAssetId = $selectedAssetId;
         $this->initialTab = in_array($initialTab, ['browse', 'upload'], true) ? $initialTab : 'browse';
         $this->tab = $this->initialTab;
-        $this->folderFilter = $folder;
-        $this->showAllFolders = blank($folder);
+        $this->folderFilter = null;
+        $this->showAllFolders = true;
     }
 
     public function updatingSearch(): void
@@ -85,9 +87,9 @@ class MediaLibraryModal extends Component
             ->scopeLibrary(MediaAsset::query())
             ->find($assetId);
 
-        if (! $asset) {
+        if (! $asset || ! app(LocalMediaCatalog::class)->preview($asset->url)) {
             Notification::make()
-                ->title('Asset not found')
+                ->title('Asset not found or image unavailable')
                 ->danger()
                 ->send();
 
@@ -96,6 +98,21 @@ class MediaLibraryModal extends Component
 
         $this->selectedAssetId = $assetId;
         $this->emitSelection($asset->id);
+    }
+
+    public function selectLocalAsset(string $source, string $encodedPath): void
+    {
+        $path = base64_decode($encodedPath, true);
+        try {
+            if ($path === false) {
+                throw new \RuntimeException('Invalid image path.');
+            }
+            $asset = app(LocalMediaCatalog::class)->select($source, $path);
+            $this->selectedAssetId = $asset->id;
+            $this->emitSelection($asset->id);
+        } catch (Throwable $e) {
+            Notification::make()->title('Image unavailable')->body($e->getMessage())->danger()->send();
+        }
     }
 
     public function saveUpload(): void
@@ -150,43 +167,34 @@ class MediaLibraryModal extends Component
     }
 
     #[Computed]
+    public function catalog(): Collection
+    {
+        return app(LocalMediaCatalog::class)->items();
+    }
+
+    #[Computed]
     public function folderOptions(): Collection
     {
-        return app(MediaLibraryService::class)
-            ->scopeLibrary(MediaAsset::query())
-            ->whereNotNull('folder')
-            ->where('folder', '!=', '')
-            ->distinct()
-            ->orderBy('folder')
-            ->pluck('folder', 'folder');
+        return $this->catalog->pluck('folder')->filter()->unique()->sort()->mapWithKeys(fn ($folder) => [$folder => $folder]);
     }
 
     public function render(): View
     {
-        $query = app(MediaLibraryService::class)
-            ->scopeLibrary(MediaAsset::query())
-            ->orderByDesc('id');
-
+        $items = $this->catalog;
         if (filled($this->search)) {
-            $term = '%'.$this->search.'%';
-            $query->where(function ($q) use ($term) {
-                $q->where('original_name', 'like', $term)
-                    ->orWhere('storage_path', 'like', $term)
-                    ->orWhere('source_url', 'like', $term)
-                    ->orWhere('cloudinary_public_id', 'like', $term);
-            });
+            $term = mb_strtolower($this->search);
+            $items = $items->filter(fn ($item) => str_contains(mb_strtolower($item->name.' '.$item->folder.' '.($item->path ?? '').' '.($item->url ?? '').' '.($item->searchText ?? '')), $term));
         }
-
         if (! $this->showAllFolders && filled($this->folderFilter)) {
-            $filter = $this->folderFilter;
-            $query->where(function ($q) use ($filter) {
-                $q->where('folder', $filter)
-                    ->orWhere('folder', 'like', '%/'.$filter);
-            });
+            $items = $items->filter(fn ($item) => $item->folder === $this->folderFilter);
         }
-
-        return view('livewire.media-library-modal', [
-            'assets' => $query->paginate(24, pageName: 'mediaPage'),
+        $items = $items->values();
+        $page = max(1, (int) $this->getPage('mediaPage'));
+        $assets = new LengthAwarePaginator($items->forPage($page, 24)->values(), $items->count(), 24, $page, [
+            'path' => LengthAwarePaginator::resolveCurrentPath(),
+            'pageName' => 'mediaPage',
         ]);
+
+        return view('livewire.media-library-modal', ['assets' => $assets]);
     }
 }

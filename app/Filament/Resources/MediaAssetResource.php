@@ -10,7 +10,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Columns\ImageColumn;
+use App\Filament\Tables\Columns\MediaImageColumn as ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -68,7 +68,9 @@ class MediaAssetResource extends Resource
                     ->label('Storage')
                     ->content(fn (?MediaAsset $record): string => $record?->storage_path
                         ? ($record->storage_disk ?: 'public').': '.$record->storage_path
-                        : 'Legacy remote asset (not yet recovered)')
+                        : ($record?->disk_env === 'local-reference'
+                            ? 'Existing public file (not managed by the library)'
+                            : 'Legacy remote asset (not yet recovered)'))
                     ->visibleOn('edit'),
                 Forms\Components\Placeholder::make('used_display')
                     ->label('Used')

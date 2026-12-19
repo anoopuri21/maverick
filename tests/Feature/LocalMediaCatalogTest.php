@@ -1,0 +1,102 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Tables\Columns\MediaImageColumn;
+use App\Livewire\MediaLibraryModal;
+use App\Models\MediaAsset;
+use App\Services\LocalMediaCatalog;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class LocalMediaCatalogTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_picker_discovers_public_files_without_registering_them_until_selection(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('insight-content-images/example.png', 'image');
+        Storage::disk('public')->put('livewire-tmp/secret.png', 'temporary');
+        Storage::disk('public')->put('.private/hidden.png', 'hidden');
+        $folder = public_path('assets/catalog-test-'.uniqid());
+        mkdir($folder, 0755, true);
+        file_put_contents($folder.'/example asset.jpg', 'image');
+        $assetPath = basename($folder).'/example asset.jpg';
+
+        try {
+            $catalog = app(LocalMediaCatalog::class);
+            $items = $catalog->items();
+            $this->assertTrue($items->contains(fn ($item) => $item->url === '/storage/insight-content-images/example.png'));
+            $this->assertTrue($items->contains(fn ($item) => $item->url === '/assets/'.basename($folder).'/example%20asset.jpg'));
+            $this->assertFalse($items->contains(fn ($item) => str_contains($item->url ?? '', 'livewire-tmp')));
+            $this->assertFalse($items->contains(fn ($item) => str_contains($item->url ?? '', '.private')));
+            $this->assertSame(0, MediaAsset::query()->count());
+
+            Livewire::test(MediaLibraryModal::class, ['statePath' => 'data.image_asset_id', 'folder' => 'other'])
+                ->assertSet('showAllFolders', true)
+                ->set('search', 'example asset')
+                ->assertSee('example asset.jpg')
+                ->assertDontSee('example.png')
+                ->set('search', '')
+                ->set('showAllFolders', false)
+                ->set('folderFilter', 'storage/insight-content-images')
+                ->assertSee('example.png')
+                ->assertDontSee('example asset.jpg');
+            $this->assertSame(0, MediaAsset::query()->count());
+
+            $storageAsset = $catalog->select('storage', 'insight-content-images/example.png');
+            $this->assertNull($storageAsset->storage_path);
+            $this->assertCount(1, $catalog->items()->filter(fn ($item) => $item->url === $storageAsset->url));
+            $storageAsset->forceDelete();
+            Storage::disk('public')->assertExists('insight-content-images/example.png');
+
+            $selected = $catalog->select('assets', $assetPath);
+            $this->assertNull($selected->storage_path);
+            $this->assertSame($selected->id, $catalog->select('assets', $assetPath)->id);
+            $this->assertCount(1, $catalog->items()->filter(fn ($item) => $item->url === $selected->url));
+            $selected->forceDelete();
+            $this->assertFileExists($folder.'/example asset.jpg');
+        } finally {
+            @unlink($folder.'/example asset.jpg');
+            @rmdir($folder);
+        }
+    }
+
+    public function test_local_previews_missing_files_and_external_urls(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('media/cover.jpg', 'image');
+        $column = MediaImageColumn::make('url');
+        $this->assertSame('/storage/media/cover.jpg', $column->getImageUrl('/storage/media/cover.jpg'));
+        $this->assertSame('/storage/media/cover.jpg', $column->getImageUrl('media/cover.jpg'));
+        $this->assertSame('https://cdn.example.com/image.jpg', $column->getImageUrl('https://cdn.example.com/image.jpg'));
+        $this->assertNull($column->getImageUrl('/storage/missing.jpg'));
+        $this->assertStringStartsWith('data:image/svg+xml,', $column->getDefaultImageUrl());
+
+        MediaAsset::create(['hash' => str_repeat('a', 64), 'url' => '/storage/missing.jpg', 'folder' => 'media', 'disk_env' => 'self-hosted']);
+        MediaAsset::create(['hash' => str_repeat('b', 64), 'url' => 'https://cdn.example.com/image.jpg', 'folder' => 'legacy', 'disk_env' => 'shared']);
+        $items = app(LocalMediaCatalog::class)->items();
+        $this->assertTrue($items->contains(fn ($item) => $item->folder === 'media' && $item->missing));
+        $this->assertTrue($items->contains(fn ($item) => $item->url === 'https://cdn.example.com/image.jpg' && ! $item->missing));
+    }
+
+    public function test_selection_rejects_traversal_and_symlinks(): void
+    {
+        Storage::fake('public');
+        $catalog = app(LocalMediaCatalog::class);
+        $this->assertNull($catalog->file('storage', '../private/image.png'));
+        $this->assertNull($catalog->file('unknown', 'image.png'));
+        $this->assertNull($catalog->file('assets', '.hidden.png'));
+        Storage::disk('public')->put('original.png', 'image');
+        $link = Storage::disk('public')->path('link.png');
+        if (symlink(Storage::disk('public')->path('original.png'), $link)) {
+            $this->assertNull($catalog->file('storage', 'link.png'));
+            unlink($link);
+        }
+        $this->expectException(\RuntimeException::class);
+        $catalog->select('storage', '../private/image.png');
+    }
+}

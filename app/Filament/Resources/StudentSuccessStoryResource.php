@@ -62,7 +62,7 @@ class StudentSuccessStoryResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('sort_order')->sortable(),
-                Tables\Columns\ImageColumn::make('photo')
+                \App\Filament\Tables\Columns\MediaImageColumn::make('photo')
                     ->label('Photo')
                     ->getStateUsing(static fn (StudentSuccessStory $record): ?string => media_url($record->photo))
                     ->circular()
