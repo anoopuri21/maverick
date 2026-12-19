@@ -111,7 +111,10 @@ class MediaLibraryModal extends Component
             $this->selectedAssetId = $asset->id;
             $this->emitSelection($asset->id);
         } catch (Throwable $e) {
-            Notification::make()->title('Image unavailable')->body($e->getMessage())->danger()->send();
+            report($e);
+            Notification::make()->title('Image unavailable')
+                ->body('The image could not be selected. Refresh the library and try again.')
+                ->danger()->send();
         }
     }
 

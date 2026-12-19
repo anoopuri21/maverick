@@ -98,6 +98,21 @@ class LocalMediaCatalogTest extends TestCase
         $this->assertCount(1, $items);
     }
 
+    public function test_selecting_a_discovered_file_registers_and_dispatches_the_asset(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('editor/selected.png', 'image');
+        $url = '/storage/editor/selected.png';
+        $this->assertDatabaseMissing('media_assets', ['url' => $url]);
+
+        Livewire::test(MediaLibraryModal::class, ['statePath' => 'data.image_asset_id'])
+            ->call('selectLocalAsset', 'storage', base64_encode('editor/selected.png'))
+            ->assertDispatched('media-asset-selected');
+
+        $this->assertDatabaseHas('media_assets', ['url' => $url, 'disk_env' => 'local-reference', 'storage_path' => null]);
+        Storage::disk('public')->assertExists('editor/selected.png');
+    }
+
     public function test_upload_tab_does_not_scan_the_catalog(): void
     {
         $this->mock(LocalMediaCatalog::class)->shouldNotReceive('items');
