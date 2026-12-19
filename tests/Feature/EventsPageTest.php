@@ -40,6 +40,45 @@ class EventsPageTest extends TestCase
         $response->assertSee('Past Events');
     }
 
+    public function test_event_images_support_storage_urls_legacy_paths_and_external_urls(): void
+    {
+        $event = Event::create([
+            'title' => 'Event with images',
+            'event_date' => now()->addDay()->toDateString(),
+            'display_image' => '/storage/media/cloudinary/cover.jpg',
+            'gallery_images' => [
+                ['url' => '/storage/media/cloudinary/gallery.jpg'],
+                ['url' => 'storage/media/gallery-2.jpg'],
+                ['url' => 'events/legacy.jpg'],
+                ['url' => 'https://example.com/external.jpg'],
+            ],
+            'is_active' => true,
+        ]);
+
+        $cover = asset('storage/media/cloudinary/cover.jpg');
+        $gallery = [
+            asset('storage/media/cloudinary/gallery.jpg'),
+            asset('storage/media/gallery-2.jpg'),
+            asset('storage/events/legacy.jpg'),
+            'https://example.com/external.jpg',
+        ];
+
+        $this->assertSame($cover, $event->display_image_url);
+        $this->assertSame($gallery, $event->gallery_image_urls);
+
+        $this->get(route('events'))->assertOk()->assertSee($cover);
+        $detail = $this->get(route('events.show', $event->slug))->assertOk()->assertSee($cover);
+        foreach ($gallery as $url) {
+            $detail->assertSee($url);
+        }
+        $detail->assertDontSee('/storage/storage/');
+
+        $event->display_image = 'events/legacy-cover.jpg';
+        $this->assertSame(asset('storage/events/legacy-cover.jpg'), $event->display_image_url);
+        $event->display_image = 'https://example.com/cover.jpg';
+        $this->assertSame('https://example.com/cover.jpg', $event->display_image_url);
+    }
+
     public function test_events_ajax_infinite_load_returns_json()
     {
         for ($i = 1; $i <= 15; $i++) {

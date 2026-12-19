@@ -99,11 +99,7 @@ class Event extends Model
             return null;
         }
 
-        if (Str::startsWith($this->display_image, ['http://', 'https://'])) {
-            return $this->display_image;
-        }
-
-        return asset('storage/' . ltrim($this->display_image, '/'));
+        return $this->imageUrl($this->display_image);
     }
 
     public function getGalleryImageUrlsAttribute(): array
@@ -126,14 +122,21 @@ class Event extends Model
                 continue;
             }
 
-            if (Str::startsWith($path, ['http://', 'https://'])) {
-                $urls[] = $path;
-            } else {
-                $urls[] = asset('storage/' . ltrim($path, '/'));
-            }
+            $urls[] = $this->imageUrl($path);
         }
 
         return array_values(array_unique($urls));
+    }
+
+    private function imageUrl(string $path): string
+    {
+        if (Str::startsWith($path, ['http://', 'https://'])) {
+            return $path;
+        }
+
+        $path = ltrim($path, '/');
+
+        return asset(Str::startsWith($path, 'storage/') ? $path : 'storage/' . $path);
     }
 
     public function getFormattedVideosAttribute(): array
