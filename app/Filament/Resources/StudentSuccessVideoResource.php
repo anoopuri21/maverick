@@ -73,7 +73,7 @@ class StudentSuccessVideoResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('sort_order')->sortable(),
-                Tables\Columns\ImageColumn::make('thumbnail_url')
+                \App\Filament\Tables\Columns\MediaImageColumn::make('thumbnail_url')
                     ->label('Thumbnail')
                     ->size(72)
                     ->defaultImageUrl(fn ($record) => $record?->auto_thumbnail),

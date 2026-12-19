@@ -26,6 +26,7 @@
         }
     }
 
+    $previewUrl = app(\App\Services\LocalMediaCatalog::class)->preview($asset?->url ?: $fallbackUrl);
     $clearAction = "\$set('{$statePath}', null)";
     if ($urlStatePath) {
         $clearAction .= "; \$set('{$urlStatePath}', null)";
@@ -48,11 +49,14 @@
     >
         @if ($asset || filled($fallbackUrl))
             <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 dark:border-white/10 dark:bg-white/5">
-                <img
-                    src="{{ $asset?->url ?: $fallbackUrl }}"
-                    alt="{{ $asset?->original_name ?: 'Selected media' }}"
-                    class="h-16 w-16 rounded-lg object-cover ring-1 ring-gray-950/5 dark:ring-white/10"
-                />
+                <div x-data="{ broken: {{ $previewUrl ? 'false' : 'true' }} }" class="h-16 w-16 shrink-0">
+                    @if ($previewUrl)
+                        <img src="{{ $previewUrl }}" alt="{{ $asset?->original_name ?: 'Selected media' }}"
+                             x-show="!broken" x-on:error="broken = true"
+                             class="h-16 w-16 rounded-lg object-cover ring-1 ring-gray-950/5 dark:ring-white/10" />
+                    @endif
+                    <span x-show="broken" class="flex h-16 w-16 items-center justify-center rounded-lg bg-gray-100 p-1 text-center text-xs text-gray-600">Image unavailable</span>
+                </div>
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-sm font-medium text-gray-950 dark:text-white">
                         {{ $asset?->original_name ?: 'Current image' }}
