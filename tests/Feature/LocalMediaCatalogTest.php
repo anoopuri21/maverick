@@ -27,13 +27,14 @@ class LocalMediaCatalogTest extends TestCase
         $assetPath = basename($folder).'/example asset.jpg';
 
         try {
+            $initialCount = MediaAsset::query()->count();
             $catalog = app(LocalMediaCatalog::class);
             $items = $catalog->items();
             $this->assertTrue($items->contains(fn ($item) => $item->url === '/storage/insight-content-images/example.png'));
             $this->assertTrue($items->contains(fn ($item) => $item->url === '/assets/'.basename($folder).'/example%20asset.jpg'));
             $this->assertFalse($items->contains(fn ($item) => str_contains($item->url ?? '', 'livewire-tmp')));
             $this->assertFalse($items->contains(fn ($item) => str_contains($item->url ?? '', '.private')));
-            $this->assertSame(0, MediaAsset::query()->count());
+            $this->assertSame($initialCount, MediaAsset::query()->count());
 
             Livewire::test(MediaLibraryModal::class, ['statePath' => 'data.image_asset_id', 'folder' => 'other'])
                 ->assertSet('showAllFolders', true)
@@ -45,7 +46,7 @@ class LocalMediaCatalogTest extends TestCase
                 ->set('folderFilter', 'storage/insight-content-images')
                 ->assertSee('example.png')
                 ->assertDontSee('example asset.jpg');
-            $this->assertSame(0, MediaAsset::query()->count());
+            $this->assertSame($initialCount, MediaAsset::query()->count());
 
             $storageAsset = $catalog->select('storage', 'insight-content-images/example.png');
             $this->assertNull($storageAsset->storage_path);
@@ -102,7 +103,7 @@ class LocalMediaCatalogTest extends TestCase
         $this->mock(LocalMediaCatalog::class)->shouldNotReceive('items');
         Livewire::test(MediaLibraryModal::class, [
             'statePath' => 'data.image_asset_id', 'initialTab' => 'upload',
-        ])->assertSee('Upload & Select');
+        ])->assertSee('Upload & Select', false);
     }
 
     public function test_selection_rejects_traversal_and_symlinks(): void
