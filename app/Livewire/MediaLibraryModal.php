@@ -180,6 +180,11 @@ class MediaLibraryModal extends Component
 
     public function render(): View
     {
+        // Upload interactions do not need a full database and filesystem scan.
+        if ($this->tab !== 'browse') {
+            return view('livewire.media-library-modal');
+        }
+
         $items = $this->catalog;
         if (filled($this->search)) {
             $term = mb_strtolower($this->search);

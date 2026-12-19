@@ -83,6 +83,28 @@ class LocalMediaCatalogTest extends TestCase
         $this->assertTrue($items->contains(fn ($item) => $item->url === 'https://cdn.example.com/image.jpg' && ! $item->missing));
     }
 
+    public function test_registered_storage_paths_do_not_appear_twice_when_url_is_absolute(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('media/example.jpg', 'image');
+        MediaAsset::create([
+            'hash' => str_repeat('c', 64), 'original_name' => 'example.jpg',
+            'url' => 'https://example.com/storage/media/example.jpg', 'folder' => 'media',
+            'storage_disk' => 'public', 'storage_path' => 'media/example.jpg', 'disk_env' => 'self-hosted',
+        ]);
+
+        $items = app(LocalMediaCatalog::class)->items()->filter(fn ($item) => $item->name === 'example.jpg');
+        $this->assertCount(1, $items);
+    }
+
+    public function test_upload_tab_does_not_scan_the_catalog(): void
+    {
+        $this->mock(LocalMediaCatalog::class)->shouldNotReceive('items');
+        Livewire::test(MediaLibraryModal::class, [
+            'statePath' => 'data.image_asset_id', 'initialTab' => 'upload',
+        ])->assertSee('Upload & Select');
+    }
+
     public function test_selection_rejects_traversal_and_symlinks(): void
     {
         Storage::fake('public');

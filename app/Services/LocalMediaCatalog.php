@@ -101,6 +101,11 @@ class LocalMediaCatalog
         $known = [];
         $items = collect();
         foreach ($records as $asset) {
+            // The saved URL may be absolute or stale; storage metadata is the
+            // authoritative identity of an already-registered local file.
+            if ($asset->storage_disk === 'public' && filled($asset->storage_path)) {
+                $known['/storage/'.ltrim($asset->storage_path, '/')] = true;
+            }
             $url = (string) $asset->url;
             $preview = $this->preview($url);
             if ($preview && Str::startsWith($preview, ['/storage/', '/assets/'])) {
