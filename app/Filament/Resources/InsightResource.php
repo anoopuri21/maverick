@@ -58,6 +58,7 @@ class InsightResource extends Resource
 
                 RichEditor::make('content')
                     ->columnSpanFull()
+                    ->fileAttachmentsDisk('public')
                     ->fileAttachmentsDirectory('insight-content-images'),
             ]),
 

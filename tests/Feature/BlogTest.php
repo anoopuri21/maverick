@@ -83,6 +83,44 @@ class BlogTest extends TestCase
         $response->assertSee('The Shift in Global Executive Leadership');
     }
 
+    public function test_blog_and_news_share_a_table_of_contents_with_working_unique_heading_anchors(): void
+    {
+        foreach (['blogs', 'news'] as $category) {
+            $post = Insight::factory()->create([
+                'slug' => 'sidebar-'.$category,
+                'categories' => [$category],
+                'published_at' => now(),
+                'content' => '<h2 class="section">Leadership <em>&amp; Growth</em></h2><h3 id="existing">Next Steps</h3><h2>Leadership &amp; Growth</h2>',
+            ]);
+
+            $response = $this->get(route('insights.show', $post->slug))->assertOk();
+            $response->assertSee('Table of Contents');
+            $response->assertSee('href="#leadership-growth"', false);
+            $response->assertSee('id="leadership-growth"', false);
+            $response->assertSee('href="#existing"', false);
+            $response->assertSee('id="existing"', false);
+            $response->assertSee('href="#leadership-growth-2"', false);
+            $response->assertSee('id="leadership-growth-2"', false);
+            $response->assertSee('css/pages/article-sidebar.css', false);
+            $response->assertSee('Share on LinkedIn');
+        }
+    }
+
+    public function test_articles_without_headings_hide_only_the_table_of_contents(): void
+    {
+        foreach (['blogs', 'news'] as $category) {
+            $post = Insight::factory()->create([
+                'slug' => 'no-headings-'.$category,
+                'categories' => [$category],
+                'published_at' => now(),
+                'content' => '<p>Body without headings.</p>',
+            ]);
+            $this->get(route('insights.show', $post->slug))->assertOk()
+                ->assertDontSee('Table of Contents')
+                ->assertSee('Share on LinkedIn');
+        }
+    }
+
     /**
      * Test blog detail returns 404 for unknown slug.
      */

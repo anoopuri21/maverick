@@ -1745,3 +1745,10 @@
     font-size: 11px;
   }
 }
+
+/* Match the blog sidebar on short desktop viewports. */
+@media (min-width: 1025px) and (max-height: 700px) {
+  .news-detail-sidebar {
+    position: static;
+  }
+}

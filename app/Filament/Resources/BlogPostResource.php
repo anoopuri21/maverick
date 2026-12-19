@@ -62,6 +62,7 @@ class BlogPostResource extends Resource
 
                 RichEditor::make('content')
                     ->columnSpanFull()
+                    ->fileAttachmentsDisk('public')
                     ->fileAttachmentsDirectory('blog-content-images'),
             ]),
 
