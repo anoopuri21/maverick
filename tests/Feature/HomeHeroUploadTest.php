@@ -35,7 +35,7 @@ class HomeHeroUploadTest extends TestCase
             ->set('data.video_source', 'upload')
             // FilePond removes the current single-file selection before uploading a replacement.
             ->set('data.video_upload', [])
-            ->set('data.video_upload', UploadedFile::fake()->createWithContent('hero.mp4', "\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom"))
+            ->set('data.video_upload', UploadedFile::fake()->create('hero.mp4', 100, 'video/mp4'))
             ->call('save');
         $this->assertSame([], $component->errors()->messages());
 
