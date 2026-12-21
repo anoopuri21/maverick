@@ -66,6 +66,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Support\Facades\Validator::extend(
+            'temporary_media_upload',
+            \App\Rules\TemporaryMediaUpload::class.'@passes',
+            'The file must be an image up to 5 MB, or an MP4/WebM video up to 50 MB for administrators.'
+        );
+
         // Preview / reverse-proxy: generate asset URLs from the incoming host
         // so CSS/JS load on the sandbox preview domain (local only). The host
         // must be explicitly allowed; never trust a raw forwarded-host header.

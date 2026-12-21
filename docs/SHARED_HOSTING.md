@@ -128,7 +128,7 @@ When `QUEUE_CONNECTION=database`, the scheduler drains the queue each minute wit
 
 - Apache/LiteSpeed: hardened `public/.htaccess` (gzip/brotli, long-cache CSS/JS/images, no-cache HTML/PHP, basic security headers)
 - Nginx: see `deploy/nginx-shared-hosting.conf.example`
-- PHP limits: `public/.user.ini` (`upload_max_filesize=8M`, `memory_limit=256M`, OPCache hints)
+- PHP limits: `public/.user.ini` (`upload_max_filesize=50M`, `post_max_size=55M`, `memory_limit=256M`, OPCache hints)
 
 ## P4 — Media / uploads
 
