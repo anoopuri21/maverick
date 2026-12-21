@@ -122,9 +122,17 @@ class HomeHeroUploadTest extends TestCase
         $this->assertTrue(Validator::make(['file' => $image], ['file' => $rules])->fails());
     }
 
+    public function test_filename_generation_rejects_unexpected_mime_types(): void
+    {
+        $this->assertStringEndsWith('.mp4', HeroVideoStorage::filename('video/mp4'));
+        $this->assertStringEndsWith('.webm', HeroVideoStorage::filename('video/webm'));
+        $this->expectException(\InvalidArgumentException::class);
+        HeroVideoStorage::filename('application/octet-stream');
+    }
+
     public function test_livewire_upload_endpoint_accepts_admin_video_and_rejects_non_admin_video(): void
     {
-        Storage::fake('local');
+        Storage::fake('tmp-for-tests');
         $url = app(\Livewire\Features\SupportFileUploads\GenerateSignedUploadUrl::class)->forLocal();
         $this->postJson($url, ['files' => [UploadedFile::fake()->create('hero.mp4', 10, 'video/mp4')]])
             ->assertUnprocessable();
