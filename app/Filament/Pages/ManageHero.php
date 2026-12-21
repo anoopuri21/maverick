@@ -51,7 +51,7 @@ class ManageHero extends SettingsPage
                     TextInput::make('video_url')
                         ->label('Background Video URL')
                         ->nullable()
-                        ->helperText('Paste a YouTube link or a direct MP4/WebM video URL (for example, /storage/videos/hero.mp4). YouTube videos must allow embedding.')
+                        ->helperText('Use a URL hosted on your own server. WebM format is recommended.')
                         ->columnSpanFull(),
                 ]),
         ]);

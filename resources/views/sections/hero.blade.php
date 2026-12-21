@@ -2,20 +2,15 @@
     $hero = $hero ?? null;
     $heroPrimaryHref = edu_href($hero->cta_primary_url ?? null);
     $heroSecondaryHref = edu_href($hero->cta_secondary_url ?? null);
-    $heroVideo = \App\Support\HomeHeroVideo::resolve($hero->video_url ?? null);
 @endphp
 <section id="hero" class="hero" aria-label="Hero Maverick Business Academy">
     <div class="hero__video-wrapper" aria-hidden="true">
-        <div class="hero__video-fallback img-placeholder"></div>
-        @if(($heroVideo['type'] ?? null) === 'youtube')
-            <div class="hero__video hero__video--youtube">
-                <iframe src="{{ $heroVideo['url'] }}&amp;enablejsapi=1&amp;origin={{ urlencode(request()->getSchemeAndHttpHost()) }}"
-                        title="Background video" tabindex="-1"
-                        allow="autoplay; encrypted-media; picture-in-picture"></iframe>
-            </div>
-        @elseif(($heroVideo['type'] ?? null) === 'file')
-            <video class="hero__video" src="{{ $heroVideo['url'] }}" autoplay muted loop playsinline preload="metadata"
-                   onerror="this.style.display='none'"></video>
+        @if(isset($hero) && $hero && filled($hero->video_url ?? null))
+            <video class="hero__video" autoplay muted loop playsinline preload="metadata">
+                <source src="{{ $hero->video_url }}" type="video/webm" />
+            </video>
+        @else
+            <div class="hero__video-fallback img-placeholder"></div>
         @endif
     </div>
 
@@ -88,9 +83,3 @@
         </div>
     </div>
 </section>
-
-@if(($heroVideo['type'] ?? null) === 'youtube')
-    @push('scripts')
-        <script src="{{ cached_asset('assets/js/home-hero-youtube.js') }}" defer></script>
-    @endpush
-@endif
