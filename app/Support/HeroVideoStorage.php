@@ -20,7 +20,13 @@ class HeroVideoStorage
 
     public static function filename(string $mime): string
     {
-        return Str::uuid()->toString().($mime === 'video/webm' ? '.webm' : '.mp4');
+        $extension = match ($mime) {
+            'video/mp4' => 'mp4',
+            'video/webm' => 'webm',
+            default => throw new \InvalidArgumentException('Unsupported hero video type.'),
+        };
+
+        return Str::uuid()->toString().'.'.$extension;
     }
 
     public static function deletePrevious(?string $oldUrl, ?string $newUrl): void
@@ -29,8 +35,15 @@ class HeroVideoStorage
             return;
         }
 
-        if (! Storage::disk('public')->delete($path)) {
-            logger()->warning('Could not delete previous homepage hero video.', ['path' => $path]);
+        try {
+            if (Storage::disk('public')->delete($path)) {
+                return;
+            }
+        } catch (\Throwable $exception) {
+            report($exception);
         }
+
+        // Saving already succeeded; don't claim it failed just because cleanup failed.
+        logger()->warning('Could not delete previous homepage hero video.', ['path' => $path]);
     }
 }

@@ -33,6 +33,8 @@ class HomeHeroUploadTest extends TestCase
 
         Livewire::actingAs($admin)->test(ManageHero::class)
             ->set('data.video_source', 'upload')
+            // FilePond removes the current single-file selection before uploading a replacement.
+            ->set('data.video_upload', [])
             ->set('data.video_upload', UploadedFile::fake()->createWithContent('hero.mp4', "\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom"))
             ->call('save')
             ->assertHasNoErrors();
@@ -118,6 +120,18 @@ class HomeHeroUploadTest extends TestCase
         $this->assertTrue(Validator::make(['file' => $oversized], ['file' => $rules])->fails());
         $image = UploadedFile::fake()->image('image.png')->size(5121);
         $this->assertTrue(Validator::make(['file' => $image], ['file' => $rules])->fails());
+    }
+
+    public function test_livewire_upload_endpoint_accepts_admin_video_and_rejects_non_admin_video(): void
+    {
+        Storage::fake('local');
+        $url = app(\Livewire\Features\SupportFileUploads\GenerateSignedUploadUrl::class)->forLocal();
+        $this->postJson($url, ['files' => [UploadedFile::fake()->create('hero.mp4', 10, 'video/mp4')]])
+            ->assertUnprocessable();
+
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->postJson($url, ['files' => [UploadedFile::fake()->create('hero.mp4', 10, 'video/mp4')]])
+            ->assertOk()->assertJsonStructure(['paths']);
     }
 
     private function setVideo(?string $url): void
