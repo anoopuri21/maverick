@@ -64,9 +64,9 @@ return [
     */
 
     'temporary_file_upload' => [
-        // Temp only — permanent media goes to Cloudinary via MediaLibraryService.
+        // Temporary uploads only. Hero videos are stored on the public disk after validation.
         'disk' => 'local',
-        'rules' => ['required', 'file', 'image', 'max:5120'], // 5MB; matches Filament + config/media.php
+        'rules' => ['required', 'file', 'temporary_media_upload'],
         'directory' => 'livewire-tmp',
         'middleware' => 'throttle:30,1',
         'preview_mimes' => [

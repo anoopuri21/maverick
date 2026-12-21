@@ -7,7 +7,7 @@
     <div class="hero__video-wrapper" aria-hidden="true">
         @if(isset($hero) && $hero && filled($hero->video_url ?? null))
             <video class="hero__video" autoplay muted loop playsinline preload="metadata">
-                <source src="{{ $hero->video_url }}" type="video/webm" />
+                <source src="{{ $hero->video_url }}" />
             </video>
         @else
             <div class="hero__video-fallback img-placeholder"></div>
