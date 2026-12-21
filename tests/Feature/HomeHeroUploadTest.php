@@ -31,13 +31,13 @@ class HomeHeroUploadTest extends TestCase
         Storage::disk('public')->put(self::OLD, 'old');
         $admin = User::factory()->create(['is_admin' => true]);
 
-        Livewire::actingAs($admin)->test(ManageHero::class)
+        $component = Livewire::actingAs($admin)->test(ManageHero::class)
             ->set('data.video_source', 'upload')
             // FilePond removes the current single-file selection before uploading a replacement.
             ->set('data.video_upload', [])
             ->set('data.video_upload', UploadedFile::fake()->createWithContent('hero.mp4', "\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom"))
-            ->call('save')
-            ->assertHasNoErrors();
+            ->call('save');
+        $this->assertSame([], $component->errors()->messages());
 
         app()->forgetInstance(HeroSettings::class);
         $url = app(HeroSettings::class)->video_url;
