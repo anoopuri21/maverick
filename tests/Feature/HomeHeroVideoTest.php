@@ -28,6 +28,7 @@ class HomeHeroVideoTest extends TestCase
         $this->assertSame($url, app(HeroSettings::class)->video_url);
         $html = $this->heroHtml();
         $this->assertStringContainsString('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=dQw4w9WgXcQ', $html);
+        $this->assertStringContainsString('&amp;enablejsapi=1&amp;origin=', $html);
         $this->assertStringContainsString('allow="autoplay; encrypted-media; picture-in-picture"', $html);
         $this->assertStringNotContainsString('<video ', $html);
     }

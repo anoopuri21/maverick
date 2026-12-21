@@ -9,7 +9,8 @@
         <div class="hero__video-fallback img-placeholder"></div>
         @if(($heroVideo['type'] ?? null) === 'youtube')
             <div class="hero__video hero__video--youtube">
-                <iframe src="{{ $heroVideo['url'] }}" title="Background video" tabindex="-1"
+                <iframe src="{{ $heroVideo['url'] }}&amp;enablejsapi=1&amp;origin={{ urlencode(request()->getSchemeAndHttpHost()) }}"
+                        title="Background video" tabindex="-1"
                         allow="autoplay; encrypted-media; picture-in-picture"></iframe>
             </div>
         @elseif(($heroVideo['type'] ?? null) === 'file')
@@ -87,3 +88,9 @@
         </div>
     </div>
 </section>
+
+@if(($heroVideo['type'] ?? null) === 'youtube')
+    @push('scripts')
+        <script src="{{ cached_asset('assets/js/home-hero-youtube.js') }}" defer></script>
+    @endpush
+@endif
