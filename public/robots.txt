@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /pay
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 Sitemap: https://mbalondon.org.uk/sitemap.xml
