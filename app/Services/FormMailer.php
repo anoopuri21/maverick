@@ -6,6 +6,7 @@ use App\Mail\FormAutoReplyMail;
 use App\Mail\GenericFormMail;
 use App\Settings\SiteSettings;
 use App\Settings\ZohoSettings;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
@@ -18,11 +19,13 @@ class FormMailer
         '_method',
         'website',
         'honeypot',
+        'resume',
+        'g-recaptcha-response',
     ];
 
     /**
      * @param  array<string, mixed>  $fields
-     * @param  array<string, mixed>  $options  to (email or email list), reply_to, labels
+     * @param  array<string, mixed>  $options  to (email or email list), reply_to, labels, attachments (UploadedFile list)
      */
     public function send(array $fields, string $subject, array $options = []): bool
     {
@@ -63,6 +66,8 @@ class FormMailer
                 $fromName,
                 $replyTo,
             );
+
+            $this->attachUploadedFiles($mailable, $options['attachments'] ?? []);
 
             $mailer = $this->resolveMailer($zoho);
             $pendingMail = $mailer->to($toRecipients);
@@ -129,6 +134,80 @@ class FormMailer
 
             return false;
         }
+    }
+
+    /**
+     * Attach temporary uploads without copying them to a filesystem disk.
+     *
+     * @param  mixed  $attachments
+     */
+    private function attachUploadedFiles(GenericFormMail $mailable, mixed $attachments): void
+    {
+        if ($attachments === null || $attachments === []) {
+            return;
+        }
+
+        if (! is_array($attachments)) {
+            throw new \InvalidArgumentException('Email attachments must be provided as a list of uploaded files.');
+        }
+
+        foreach ($attachments as $attachment) {
+            if (! $attachment instanceof UploadedFile) {
+                throw new \InvalidArgumentException('Email attachments must be uploaded files.');
+            }
+
+            $path = $attachment->getRealPath();
+
+            if (! is_string($path) || $path === '' || ! is_file($path)) {
+                throw new \InvalidArgumentException('The uploaded attachment could not be read.');
+            }
+
+            $mailable->attach($path, [
+                'as' => $this->attachmentName($attachment),
+                'mime' => $this->attachmentMimeType($attachment),
+            ]);
+        }
+    }
+
+    private function attachmentName(UploadedFile $attachment): string
+    {
+        $originalName = str_replace('\\', '/', (string) $attachment->getClientOriginalName());
+        $name = basename($originalName);
+        $name = preg_replace('/[^A-Za-z0-9._-]+/', '_', $name) ?? 'resume';
+        $name = trim($name);
+
+        if ($name === '' || $name === '.' || $name === '..') {
+            $name = 'resume';
+        }
+
+        return mb_substr($name, 0, 180);
+    }
+
+    private function attachmentMimeType(UploadedFile $attachment): string
+    {
+        // The request has already validated the upload. Use fixed MIME values
+        // rather than trusting a client-supplied Content-Type header.
+        $mime = match (strtolower((string) $attachment->getClientOriginalExtension())) {
+            'pdf' => 'application/pdf',
+            'doc' => 'application/msword',
+            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            default => null,
+        };
+
+        if ($mime) {
+            return $mime;
+        }
+
+        $mime = $attachment->getMimeType();
+        $allowed = [
+            'application/pdf',
+            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        ];
+
+        return is_string($mime) && in_array($mime, $allowed, true)
+            ? $mime
+            : 'application/octet-stream';
     }
 
     /**
