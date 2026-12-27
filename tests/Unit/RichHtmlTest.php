@@ -63,4 +63,107 @@ class RichHtmlTest extends TestCase
         $this->assertStringContainsString('<img src="/one.jpg" loading="lazy" decoding="async">', $optimized);
         $this->assertStringContainsString('<img src="/two.jpg" loading="eager" decoding="async" />', $optimized);
     }
+
+    public function test_quoted_attribute_boundary_cannot_hide_event_handlers(): void
+    {
+        $html = '<p>Safe copy</p><img src="/photo.jpg"onerror="alert(1)">'
+            .'<a href="/safe"onclick="alert(2)">Link</a>';
+
+        $rendered = rich_html($html);
+
+        $this->assertStringContainsString('<p>Safe copy</p>', $rendered);
+        $this->assertStringNotContainsString('onerror', $rendered);
+        $this->assertStringNotContainsString('onclick', $rendered);
+    }
+
+    public function test_safe_editor_html_and_relative_urls_are_preserved_exactly(): void
+    {
+        $html = '<p class="lead" data-kind="intro" style="color: red">'
+            .'<a href="/programs">Programs</a><img src="/photo.jpg" alt="Photo"></p>';
+
+        $this->assertSame($html, rich_html($html));
+    }
+
+    public function test_quoted_greater_than_does_not_corrupt_image_helpers(): void
+    {
+        $html = '<p>Safe</p><img alt="1 > 0" src="/photo.jpg">';
+
+        $rendered = lazy_load_rich_content_images($html);
+
+        $this->assertStringContainsString('alt="1 &gt; 0"', $rendered);
+        $this->assertStringContainsString('loading="lazy"', $rendered);
+        $this->assertStringContainsString('decoding="async"', $rendered);
+    }
+
+    public function test_event_handler_fragment_in_unquoted_url_is_not_preserved(): void
+    {
+        $rendered = rich_html('<p>Safe</p><img src=x/onerror=alert(1)>');
+
+        $this->assertStringNotContainsString('onerror', $rendered);
+        $this->assertStringContainsString('<p>Safe</p>', $rendered);
+    }
+
+    public function test_media_helpers_sanitize_before_adding_image_hints(): void
+    {
+        $html = '<p>Safe copy</p><img src="/photo.jpg"onerror="alert(1)">';
+
+        $rendered = lazy_load_rich_content_images($html);
+
+        $this->assertStringNotContainsString('onerror', $rendered);
+        $this->assertStringContainsString('loading="lazy"', $rendered);
+        $this->assertStringContainsString('decoding="async"', $rendered);
+    }
+
+    public function test_form_association_ping_and_unknown_url_schemes_are_removed(): void
+    {
+        $rendered = rich_html(
+            '<p>Safe</p><button form="contact" formaction="https://evil.example" formmethod="post">Send</button>'
+            .'<a href="/safe" ping="https://evil.example">Safe link</a>'
+            .'<a href="unknown:value">Unknown scheme</a>'
+        );
+
+        $this->assertStringContainsString('<p>Safe</p>', $rendered);
+        $this->assertStringNotContainsString('form=', $rendered);
+        $this->assertStringNotContainsString('formaction', $rendered);
+        $this->assertStringNotContainsString('formmethod', $rendered);
+        $this->assertStringNotContainsString('ping=', $rendered);
+        $this->assertStringNotContainsString('unknown:value', $rendered);
+    }
+
+    public function test_malformed_attribute_quotes_do_not_leave_truncated_css(): void
+    {
+        $rendered = rich_html('<p style="background-image:image-set("javascript:alert(1)")">Safe</p>');
+
+        $this->assertSame('<p>Safe</p>', $rendered);
+        $this->assertStringNotContainsString('style=', $rendered);
+        $this->assertStringNotContainsString('javascript:', strtolower($rendered));
+    }
+
+    public function test_media_attributes_do_not_inherit_link_url_schemes(): void
+    {
+        $rendered = rich_html('<p>Safe</p><img src="ftp:example.com/photo.jpg"><img src="mailto:user@example.com">');
+
+        $this->assertStringContainsString('<p>Safe</p>', $rendered);
+        $this->assertStringNotContainsString('ftp:', $rendered);
+        $this->assertStringNotContainsString('mailto:', $rendered);
+
+        $link = rich_html('<p>Safe</p><a href="mailto:user@example.com">Email</a>');
+        $this->assertStringContainsString('href="mailto:user@example.com"', $link);
+    }
+
+    public function test_html_filled_treats_nbsp_as_empty_but_preserves_invalid_utf8_content(): void
+    {
+        $this->assertFalse(html_filled("\xC2\xA0"));
+        $this->assertFalse(html_filled("<p>\xC2\xA0</p>"));
+        $this->assertTrue(html_filled("\xFF"));
+    }
+
+    public function test_invalid_utf8_is_scrubbed_without_erasing_safe_markup(): void
+    {
+        $rendered = rich_html("<p>Safe</p>\xFF");
+
+        $this->assertStringContainsString('<p>Safe</p>', $rendered);
+        $this->assertStringNotContainsString("\xFF", $rendered);
+        $this->assertSame(1, preg_match('//u', $rendered));
+    }
 }

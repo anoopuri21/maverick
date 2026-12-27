@@ -5,7 +5,7 @@
 
 @php
     $blogHero = $blogHero ?? safe_settings(\App\Settings\BlogHeroSettings::class);
-    $blogHeroImage = mlp_image_url($blogHero->image_url ?? null, ['w' => 1600]);
+    $blogHeroImage = mlp_image_url(settings_media_url($blogHero, 'image_url'), ['w' => 1600]);
     $topTags = collect($topTags ?? []);
 @endphp
 

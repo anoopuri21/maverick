@@ -14,14 +14,14 @@ class AccreditationController extends Controller
     {
         $cinematicSettings = safe_settings(AccreditationCinematicSettings::class);
         $cached = PublicContentCache::remember(PublicContentCache::ACCREDITATIONS, function () {
-            $accreditationLogos = PartnerLogo::select('id', 'name', 'logo_url', 'type', 'sort_order')
+            $accreditationLogos = PartnerLogo::select('id', 'name', 'logo_url', 'logo_url_asset_id', 'type', 'sort_order')
                 ->whereIn('type', ['accreditation', 'recognition'])
                 ->where('is_active', true)
                 ->orderBy('sort_order')
                 ->get();
 
             $awardLogos = PublicContentCache::serializeRows(
-                PartnerLogo::select('id', 'name', 'logo_url', 'type', 'description', 'sort_order')
+                PartnerLogo::select('id', 'name', 'logo_url', 'logo_url_asset_id', 'type', 'description', 'sort_order')
                     ->where('type', 'award')
                     ->where('is_active', true)
                     ->orderBy('sort_order')

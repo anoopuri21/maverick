@@ -5,7 +5,7 @@
 
 @php
     $newsHero = $newsHero ?? safe_settings(\App\Settings\NewsHeroSettings::class);
-    $newsHeroImage = mlp_image_url($newsHero->image_url ?? null, ['w' => 1600]);
+    $newsHeroImage = mlp_image_url(settings_media_url($newsHero, 'image_url'), ['w' => 1600]);
 @endphp
 
 @push('head')
@@ -132,7 +132,7 @@
                     <div class="news-featured__image">
                         <div class="news-featured__image-accent" aria-hidden="true"></div>
                         @php
-                            $featuredImageUrl = $featured->featuredImageAsset?->url ?: $featured->featured_image_url;
+                            $featuredImageUrl = $featured->resolvedFeaturedImageUrl();
                             $featuredImageAlt = $featured->featured_image_alt ?: $featured->featuredImageAsset?->alt ?: $featured->title;
                         @endphp
                         @if(filled($featuredImageUrl))

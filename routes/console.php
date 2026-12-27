@@ -20,3 +20,10 @@ if (config('queue.default') === 'database') {
         ->everyMinute()
         ->withoutOverlapping(5);
 }
+
+// The outbox is durable even on shared hosting with the sync queue. The
+// existing schedule:run cron can retry failed deliveries without requiring a
+// long-running queue worker.
+Schedule::command('career:process-outbox')
+    ->everyMinute()
+    ->withoutOverlapping(5);

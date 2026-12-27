@@ -69,8 +69,14 @@ class LocalMediaCatalog
         if (blank($value)) {
             return null;
         }
-        if (Str::startsWith($value, ['http://', 'https://', '//', 'data:'])) {
+        if (preg_match('/[\x00-\x1F\x7F]/', $value) === 1) {
+            return null;
+        }
+        if (str_starts_with($value, '//') || preg_match('/^https?:/i', $value) === 1) {
             return $value;
+        }
+        if (preg_match('/^[a-z][a-z0-9+.-]*:/i', $value) === 1) {
+            return null;
         }
         $parts = parse_url($value);
         if ($parts === false) {

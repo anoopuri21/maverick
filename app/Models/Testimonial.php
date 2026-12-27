@@ -39,7 +39,7 @@ class Testimonial extends Model
      */
     public function getAutoThumbnailAttribute(): string
     {
-        return youtube_thumbnail_url($this->video_url, $this->thumbnail_url)
+        return youtube_thumbnail_url($this->video_url, $this->getMediaUrl('thumbnail_url'))
             ?: asset('assets/images/homepage/mba.jpg');
     }
 }

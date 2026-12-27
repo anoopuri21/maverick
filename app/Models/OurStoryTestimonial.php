@@ -138,7 +138,12 @@ class OurStoryTestimonial extends Model
      */
     public function getResolvedPhotoUrlAttribute(): ?string
     {
-        $photo = trim((string) ($this->mediaAsset?->url ?: $this->photo ?: ''));
+        // A referenced asset is authoritative. If it is missing or soft-deleted,
+        // do not revive an older denormalized portrait URL.
+        $photo = ! empty($this->media_asset_id)
+            ? $this->mediaAsset?->url
+            : $this->photo;
+        $photo = trim((string) ($photo ?: ''));
 
         if ($photo === '') {
             return null;

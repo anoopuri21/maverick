@@ -1,6 +1,6 @@
 @foreach($articles as $article)
     @php
-        $articleImageUrl = $article->featuredImageAsset?->url ?: $article->featured_image_url;
+        $articleImageUrl = $article->resolvedFeaturedImageUrl();
         $fallbackImageUrl = cached_asset('assets/images/edutainment/international-students-university-campus-1.jpg');
         $hasArticleImage = filled($articleImageUrl);
         $imageSrc = $hasArticleImage

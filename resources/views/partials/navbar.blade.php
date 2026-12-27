@@ -149,6 +149,10 @@
         </li>
 
         <li class="navbar__item" role="none">
+          <a href="{{ route('career') }}" class="navbar__link" role="menuitem">Career</a>
+        </li>
+
+        <li class="navbar__item" role="none">
           <a href="{{ route('contact') }}" class="navbar__link" role="menuitem">Contact Us</a>
         </li>
 
@@ -295,6 +299,10 @@
                 <a href="{{ url('/student-success/') }}" class="navbar__mobile-sublink">Student Success</a>
               </li>
             </ul>
+          </li>
+
+          <li class="navbar__mobile-item">
+            <a href="{{ route('career') }}" class="navbar__mobile-link">Career</a>
           </li>
 
           <li class="navbar__mobile-item">

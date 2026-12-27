@@ -8,6 +8,7 @@ use App\Models\Program;
 use App\Support\PreferredOrigin;
 use App\Settings\AccreditationsSeoSettings;
 use App\Settings\BachelorLandingSeoSettings;
+use App\Settings\CareerSeoSettings;
 use App\Settings\ContactSeoSettings;
 use App\Settings\CsrSeoSettings;
 use App\Settings\DualMbaSeoSettings;
@@ -147,6 +148,7 @@ class SitemapController extends Controller
             ['edutainment', EdutainmentSeoSettings::class],
             ['dual-mba', DualMbaSeoSettings::class],
             ['mba-masters-landing', MbaMastersSeoSettings::class],
+            ['career', CareerSeoSettings::class],
             ['contact', ContactSeoSettings::class],
             ['blogs.index', null],
             ['news.index', null],

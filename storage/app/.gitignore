@@ -1,4 +1,5 @@
 *
 !private/
+!private-career/
 !public/
 !.gitignore

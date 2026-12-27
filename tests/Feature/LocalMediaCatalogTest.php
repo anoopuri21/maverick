@@ -76,6 +76,9 @@ class LocalMediaCatalogTest extends TestCase
         $this->assertSame('https://cdn.example.com/image.jpg', $column->getImageUrl('https://cdn.example.com/image.jpg'));
         $this->assertNull($column->getImageUrl('/storage/missing.jpg'));
         $this->assertStringStartsWith('data:image/svg+xml,', $column->getDefaultImageUrl());
+        $catalog = app(LocalMediaCatalog::class);
+        $this->assertNull($catalog->preview('data:text/html,<script>alert(1)</script>'));
+        $this->assertNull($catalog->preview('blob:https://example.com/id'));
 
         MediaAsset::create(['hash' => str_repeat('a', 64), 'url' => '/storage/missing.jpg', 'folder' => 'media', 'disk_env' => 'self-hosted']);
         MediaAsset::create(['hash' => str_repeat('b', 64), 'url' => 'https://cdn.example.com/image.jpg', 'folder' => 'legacy', 'disk_env' => 'shared']);

@@ -105,7 +105,7 @@
         @if($photoCount > 0)
             <div class="gallery__masonry" id="galleryMasonry" data-masonry>
                 @foreach($photos as $index => $photo)
-                    @php $photoUrl = media_url($photo->image_url ?? null); @endphp
+                    @php $photoUrl = media_url($photo->getMediaUrl('image_url')); @endphp
                     @if(! $photoUrl) @continue @endif
                     <figure class="gallery-item gallery-item--{{ $photo->size ?: 'medium' }}"
                             data-category="{{ $photo->category ?: 'all' }}"

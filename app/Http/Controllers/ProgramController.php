@@ -47,7 +47,7 @@ class ProgramController extends Controller
             $programs = PublicContentCache::serializeRows(
                 Program::select([
                     'id', 'program_category_id', 'university_partner_id', 'title', 'slug',
-                    'duration', 'level', 'short_description', 'image_url', 'sort_order',
+                    'duration', 'level', 'short_description', 'image_url', 'image_url_asset_id', 'sort_order',
                 ])
                     ->with([
                         'programCategory:id,name,slug',
@@ -65,7 +65,7 @@ class ProgramController extends Controller
                     'duration' => $program->duration,
                     'level' => $program->level,
                     'short_description' => $program->short_description,
-                    'image_url' => $program->image_url,
+                    'image_url' => $program->getMediaUrl('image_url'),
                     'sort_order' => $program->sort_order,
                     'program_category' => $program->programCategory
                         ? [

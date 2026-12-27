@@ -146,7 +146,7 @@ class PageController extends Controller
         ];
 
         $cached = PublicContentCache::remember(PublicContentCache::HOMEPAGE, function () {
-            $accreditationLogos = PartnerLogo::select('id', 'name', 'logo_url', 'sort_order')
+            $accreditationLogos = PartnerLogo::select('id', 'name', 'logo_url', 'logo_url_asset_id', 'sort_order')
                 ->whereIn('type', ['accreditation', 'recognition'])
                 ->where('is_active', true)
                 ->orderBy('sort_order')
@@ -162,14 +162,15 @@ class PageController extends Controller
                     'faculty_role' => $insight->faculty_role,
                     'country' => $insight->country,
                     'content' => $insight->content,
-                    'image_url' => $insight->image_url ?? $insight->featuredImageUrl(),
+                    'image_url' => $insight->featuredImageUrl(),
+                    'image_url_asset_id' => $insight->image_url_asset_id,
                     'link_url' => $insight->link_url,
                     'sort_order' => $insight->sort_order,
                 ]
             );
 
             $testimonials = PublicContentCache::serializeRows(
-                Testimonial::select('name', 'designation', 'company', 'thumbnail_url', 'video_url')
+                Testimonial::select('name', 'designation', 'company', 'thumbnail_url', 'thumbnail_url_asset_id', 'video_url')
                     ->where('is_active', true)
                     ->orderBy('sort_order')
                     ->limit(9)
@@ -240,17 +241,17 @@ class PageController extends Controller
         ];
 
         $cached = PublicContentCache::remember(PublicContentCache::OUR_STORY, function () {
-            $timelines = \App\Models\OurStoryTimeline::select('id', 'year', 'title', 'description', 'icon_url', 'sort_order')
+            $timelines = \App\Models\OurStoryTimeline::select('id', 'year', 'title', 'description', 'icon_url', 'icon_url_asset_id', 'sort_order')
                 ->where('is_active', true)
                 ->orderBy('sort_order')
                 ->get();
 
-            $galleryImages = \App\Models\OurStoryGalleryImage::select('id', 'image_url', 'caption', 'category', 'sort_order')
+            $galleryImages = \App\Models\OurStoryGalleryImage::select('id', 'image_url', 'image_url_asset_id', 'caption', 'category', 'sort_order')
                 ->where('is_active', true)
                 ->orderBy('sort_order')
                 ->get();
 
-            $accreditationLogos = PartnerLogo::select('id', 'name', 'logo_url', 'sort_order')
+            $accreditationLogos = PartnerLogo::select('id', 'name', 'logo_url', 'logo_url_asset_id', 'sort_order')
                 ->whereIn('type', ['accreditation', 'recognition'])
                 ->where('is_active', true)
                 ->orderBy('sort_order')
@@ -410,14 +411,14 @@ class PageController extends Controller
         }
 
         $alumniLogos = PartnerLogo::query()
-            ->select('id', 'name', 'logo_url', 'sort_order')
+            ->select('id', 'name', 'logo_url', 'logo_url_asset_id', 'sort_order')
             ->where('type', 'alumni')
             ->where('is_active', true)
             ->orderBy('sort_order')
             ->get();
 
         $accreditationLogos = PartnerLogo::query()
-            ->select('id', 'name', 'logo_url', 'sort_order')
+            ->select('id', 'name', 'logo_url', 'logo_url_asset_id', 'sort_order')
             ->whereIn('type', ['accreditation', 'recognition'])
             ->where('is_active', true)
             ->orderBy('sort_order')
@@ -708,6 +709,7 @@ class PageController extends Controller
             $photos = \App\Models\MediaGalleryPhoto::select(
                 'id',
                 'image_url',
+                'image_url_asset_id',
                 'caption',
                 'category',
                 'size',
@@ -724,6 +726,7 @@ class PageController extends Controller
                     'title',
                     'video_url',
                     'thumbnail_url',
+                    'thumbnail_url_asset_id',
                     'duration',
                     'category',
                     'sort_order',
@@ -736,7 +739,7 @@ class PageController extends Controller
                     'id' => $video->id,
                     'title' => $video->title,
                     'video_url' => $video->video_url,
-                    'thumbnail_url' => $video->thumbnail_url,
+                    'thumbnail_url' => $video->getMediaUrl('thumbnail_url'),
                     'auto_thumbnail' => $video->auto_thumbnail,
                     'duration' => $video->duration,
                     'category' => $video->category,
@@ -785,7 +788,7 @@ class PageController extends Controller
     {
         $cached = PublicContentCache::remember(PublicContentCache::GLOBAL_PARTNERS, function () {
             $galleryModels = PartnershipGalleryItem::query()
-                ->select('id', 'image_url', 'category', 'badge', 'event_date', 'title', 'caption', 'size', 'sort_order')
+                ->select('id', 'image_url', 'image_url_asset_id', 'category', 'badge', 'event_date', 'title', 'caption', 'size', 'sort_order')
                 ->where('is_active', true)
                 ->orderBy('sort_order')
                 ->get();
@@ -826,7 +829,7 @@ class PageController extends Controller
 
             $partnerUniversities = PublicContentCache::serializeRows(
                 GupPartnerUniversity::query()
-                    ->select('id', 'slug', 'name', 'abbreviation', 'country', 'flag_emoji', 'recognition', 'logo_url', 'cta_url', 'cta_label', 'sort_order')
+                    ->select('id', 'slug', 'name', 'abbreviation', 'country', 'flag_emoji', 'recognition', 'logo_url', 'logo_url_asset_id', 'cta_url', 'cta_label', 'sort_order')
                     ->where('is_active', true)
                     ->hasPublicSlug()
                     ->orderBy('sort_order')

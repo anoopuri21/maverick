@@ -1,7 +1,7 @@
 {{-- §11 Alumni / company proof — The Light Archive / Moving Employer Ribbon --}}
 @php
   $logos = collect($alumniLogos ?? [])
-      ->filter(fn ($logo) => filled(media_url($logo->logo_url ?? null)))
+      ->filter(fn ($logo) => filled(media_url($logo->resolvedLogoUrl())))
       ->values();
   $fallbackLogos = [
     ['name' => 'Goldman Sachs', 'src' => 'assets/images/alumni/alumn-7.png'],
@@ -12,7 +12,7 @@
     ['name' => 'stc', 'src' => 'assets/images/alumni/alumn-12.png'],
   ];
   $renderLogos = $logos->isNotEmpty()
-    ? $logos->map(fn ($logo) => ['name' => $logo->name ?? '', 'src' => media_url($logo->logo_url)])
+    ? $logos->map(fn ($logo) => ['name' => $logo->name ?? '', 'src' => media_url($logo->resolvedLogoUrl())])
     : collect($fallbackLogos)->map(fn ($logo) => ['name' => $logo['name'], 'src' => cached_asset($logo['src'])]);
 @endphp
 

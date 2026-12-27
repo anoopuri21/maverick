@@ -29,7 +29,7 @@
     <div class="programs__track">
       @foreach($featuredPrograms as $program)
         <div class="programs__card">
-          @if($url = media_url($program->image_url ?? null, 'assets/images/homepage/mba.jpg'))
+          @if($url = media_url($program->getMediaUrl('image_url'), 'assets/images/homepage/mba.jpg'))
           <img class="programs__card-media"
                src="{{ $url }}"
                alt="{{ $program->title }}"

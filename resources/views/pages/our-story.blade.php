@@ -33,8 +33,8 @@
 @if($hero ?? false)
 <section id="story-hero" class="os-hero" aria-label="Our Story Hero">
   <div class="os-hero__bg" aria-hidden="true">
-    @if($hero->image_url)
-    <div class="os-hero__bg-image" style="background-image: url('{{ $hero->image_url }}')"></div>
+    @if($heroImage = settings_media_url($hero, 'image_url'))
+    <div class="os-hero__bg-image" style="background-image: url('{{ $heroImage }}')"></div>
     @endif
     <div class="os-hero__gradient"></div>
     <div class="os-hero__noise"></div>
@@ -298,7 +298,7 @@
           </div>
           <div class="os-journey__slide-right">
             <span class="os-journey__big-year" aria-hidden="true">{{ $yearStr }}</span>
-            @if($url = media_url($item->icon_url ?? null))
+            @if($url = media_url($item->getMediaUrl('icon_url')))
             <div class="os-journey__slide-image">
               <img src="{{ $url }}" alt="{{ $item->title ?? $yearStr }}" loading="lazy" />
             </div>
@@ -336,7 +336,7 @@
               @if($item->description)
               <div class="os-journey__mobile-card-desc">{!! rich_html($item->description ?? null) !!}</div>
               @endif
-              @if($url = media_url($item->icon_url ?? null))
+              @if($url = media_url($item->getMediaUrl('icon_url')))
               <div class="os-journey__mobile-card-image">
                 <img src="{{ $url }}" alt="{{ $item->title ?? $yearStr }}" loading="lazy" />
               </div>

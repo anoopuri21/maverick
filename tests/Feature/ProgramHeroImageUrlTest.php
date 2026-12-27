@@ -7,9 +7,12 @@ use App\Filament\Resources\ProgramResource\Pages\CreateProgram;
 use App\Filament\Resources\ProgramResource\Pages\EditProgram;
 use App\Models\MediaAsset;
 use App\Models\Program;
+use App\Models\BlogPost;
+use App\Models\Insight;
 use App\Models\ProgramCategory;
 use App\Models\UniversityPartner;
 use App\Models\User;
+use App\Services\BachelorLandingPageContentSanitizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -152,6 +155,96 @@ class ProgramHeroImageUrlTest extends TestCase
 
         $this->assertSame('https://cdn.example.com/edited-hero.jpg', $program->image_url);
         $this->assertNull($program->image_url_asset_id);
+    }
+
+    public function test_missing_asset_clears_stale_denormalized_urls_without_erasing_reference(): void
+    {
+        $result = MediaPicker::syncFieldFromAsset([
+            'image_url' => 'https://cdn.example.com/stale.jpg',
+            'image_url_asset_id' => 999999,
+        ], 'image_url');
+
+        $this->assertNull($result['image_url']);
+        $this->assertSame(999999, $result['image_url_asset_id']);
+
+        $result = MediaPicker::syncUrlFromAsset([
+            'photo' => 'https://cdn.example.com/stale-photo.jpg',
+            'media_asset_id' => 999999,
+        ]);
+
+        $this->assertNull($result['photo']);
+        $this->assertSame(999999, $result['media_asset_id']);
+
+        $program = new Program([
+            'image_url' => 'https://cdn.example.com/stale.jpg',
+            'image_url_asset_id' => 999999,
+        ]);
+        $this->assertNull($program->getMediaUrl('image_url'));
+        $this->assertNull(settings_media_url($program->toArray(), 'image_url'));
+    }
+
+    public function test_soft_deleted_asset_does_not_fall_back_to_legacy_url(): void
+    {
+        $asset = MediaAsset::query()->create([
+            'hash' => str_repeat('d', 64),
+            'original_name' => 'deleted-hero.jpg',
+            'mime_type' => 'image/jpeg',
+            'cloudinary_public_id' => 'programs/deleted-hero',
+            'url' => 'https://cdn.example.com/deleted-hero.jpg',
+            'folder' => 'programs',
+            'disk_env' => 'testing',
+        ]);
+        $asset->delete();
+
+        $result = MediaPicker::syncFieldFromAsset([
+            'image_url' => 'https://cdn.example.com/stale.jpg',
+            'image_url_asset_id' => $asset->id,
+        ], 'image_url');
+
+        $this->assertNull($result['image_url']);
+        $this->assertSame($asset->id, $result['image_url_asset_id']);
+
+        $program = new Program([
+            'image_url' => 'https://cdn.example.com/stale.jpg',
+            'image_url_asset_id' => $asset->id,
+        ]);
+        $this->assertNull($program->getMediaUrl('image_url'));
+        $this->assertNull(settings_media_url($program->toArray(), 'image_url'));
+
+        $attributes = [
+            'featured_image_url' => 'https://cdn.example.com/stale-news.jpg',
+            'featured_image_url_asset_id' => $asset->id,
+            'featured_image_alt' => 'Current program briefing',
+        ];
+        $post = new BlogPost($attributes);
+        $insight = new Insight($attributes);
+
+        $this->assertNull($post->resolvedFeaturedImageUrl());
+        $this->assertNull($insight->resolvedFeaturedImageUrl());
+        $this->assertSame('Current program briefing', $post->resolvedFeaturedImageAlt());
+        $this->assertSame('Current program briefing', $insight->resolvedFeaturedImageAlt());
+    }
+
+    public function test_bachelor_media_resolver_does_not_restore_missing_asset_urls(): void
+    {
+        $resolver = app(BachelorLandingPageContentSanitizer::class);
+
+        $resolved = $resolver->resolveMediaAssets([
+            'media' => [
+                'hero_background' => 'https://cdn.example.com/stale-hero.jpg',
+                'hero_background_asset_id' => 999999,
+                'counsellor_image' => 999999,
+            ],
+        ]);
+
+        $this->assertNull($resolved['media']['hero_background']);
+        $this->assertNull($resolved['media']['counsellor_image']);
+        $this->assertSame(999999, $resolved['media']['hero_background_asset_id']);
+
+        $legacyUrl = $resolver->resolveMediaAssets([
+            'media' => ['hero_background' => 'https://cdn.example.com/legacy.jpg'],
+        ]);
+        $this->assertSame('https://cdn.example.com/legacy.jpg', $legacyUrl['media']['hero_background']);
     }
 
     /**

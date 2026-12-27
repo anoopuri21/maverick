@@ -53,7 +53,7 @@
               {{-- Left: 1/3 Media - CLS safe with aspect-ratio --}}
               <div class="insights__card-media">
                 <div class="insights__card-image">
-                  @if($url = media_url($insight->image_url ?? null))
+                  @if($url = media_url($insight->featuredImageUrl()))
                     <img src="{{ $url }}"
                          alt="{{ $insight->title }}"
                          width="480"

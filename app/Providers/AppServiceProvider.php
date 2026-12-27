@@ -113,7 +113,7 @@ class AppServiceProvider extends ServiceProvider
                     PublicContentCache::FEATURED_PROGRAMS,
                     Program::class,
                     function () {
-                        return Program::select('id', 'title', 'slug', 'university_partner_id', 'short_description', 'image_url', 'sort_order')
+                        return Program::select('id', 'title', 'slug', 'university_partner_id', 'short_description', 'image_url', 'image_url_asset_id', 'sort_order')
                             ->with('universityPartner:id,name')
                             ->where('is_featured', true)
                             ->where('is_active', true)
@@ -281,7 +281,7 @@ class AppServiceProvider extends ServiceProvider
                     PublicContentCache::ALUMNI_LOGOS,
                     PartnerLogo::class,
                     function () {
-                        return PartnerLogo::select('id', 'name', 'logo_url', 'sort_order')
+                        return PartnerLogo::select('id', 'name', 'logo_url', 'logo_url_asset_id', 'sort_order')
                             ->where('type', 'alumni')
                             ->where('is_active', true)
                             ->orderBy('sort_order')
@@ -357,7 +357,9 @@ class AppServiceProvider extends ServiceProvider
                             ->map(fn (UniversityPartner $partner): array => [
                                 'id' => (int) $partner->id,
                                 'name' => trim((string) $partner->name),
-                                'src' => media_url($logoUrls->get($partner->logo_url_asset_id) ?: $partner->logo_url),
+                                'src' => media_url(! empty($partner->logo_url_asset_id)
+                                    ? $logoUrls->get($partner->logo_url_asset_id)
+                                    : $partner->logo_url),
                             ])
                             ->filter(fn (array $partner): bool => filled($partner['name']) && filled($partner['src']))
                             ->values()
