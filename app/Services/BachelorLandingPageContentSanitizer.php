@@ -41,18 +41,23 @@ class BachelorLandingPageContentSanitizer
             }
         }
 
-        $assetUrls = $assetIds === []
+        $assets = $assetIds === []
             ? collect()
-            : MediaAsset::query()->whereIn('id', array_unique($assetIds))->pluck('url', 'id');
+            : MediaAsset::query()->whereIn('id', array_unique($assetIds))->get(['id', 'url'])->keyBy('id');
 
         foreach ($fields as $field) {
             $assetId = $media["{$field}_asset_id"] ?? null;
             if (blank($assetId) && is_numeric($media[$field] ?? null)) {
+                // Numeric legacy values are asset references, not URLs.
                 $assetId = $media[$field];
             }
 
-            if (is_numeric($assetId) && filled($assetUrls->get((int) $assetId))) {
-                $media[$field] = $assetUrls->get((int) $assetId);
+            if (! blank($assetId)) {
+                // The asset ID is authoritative. In particular, do not leave
+                // a stale denormalized URL behind when the asset was deleted,
+                // soft-deleted, or has no usable URL.
+                $asset = is_numeric($assetId) ? $assets->get((int) $assetId) : null;
+                $media[$field] = $asset?->url;
             }
         }
 

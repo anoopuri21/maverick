@@ -1,7 +1,9 @@
 @php
     $statePath = $getStatePath();
     $state = $getState();
-    $asset = filled($state) ? \App\Models\MediaAsset::query()->find($state) : null;
+    $hasAssetReference = ! empty($state);
+    $asset = $hasAssetReference ? \App\Models\MediaAsset::query()->find($state) : null;
+    $missingAsset = $hasAssetReference && ! $asset;
     $urlField = $getUrlField();
     $urlStatePath = null;
     $fallbackUrl = null;
@@ -14,11 +16,11 @@
         // Prefer sibling form state (typed URL) over record / livewire path guessing.
         $fallbackUrl = data_get($field->getContainer()->getRawState(), $urlField);
 
-        if (! $asset && blank($fallbackUrl) && method_exists($field, 'getRecord')) {
+        if (! $missingAsset && ! $asset && blank($fallbackUrl) && method_exists($field, 'getRecord')) {
             $fallbackUrl = data_get($field->getRecord(), $urlField);
         }
 
-        if (! $asset && blank($fallbackUrl)) {
+        if (! $missingAsset && ! $asset && blank($fallbackUrl)) {
             $livewire = $getLivewire();
             $formData = is_array($livewire->data ?? null) ? $livewire->data : [];
             $fallbackUrl = data_get($formData, $urlField)
@@ -26,7 +28,14 @@
         }
     }
 
+    if ($missingAsset) {
+        // Keep the Clear action available, but never preview a stale URL from
+        // an asset reference that no longer resolves.
+        $fallbackUrl = null;
+    }
+
     $previewUrl = app(\App\Services\LocalMediaCatalog::class)->preview($asset?->url ?: $fallbackUrl);
+    $hasMedia = $asset || filled($fallbackUrl) || $missingAsset;
     $clearAction = "\$set('{$statePath}', null)";
     if ($urlStatePath) {
         $clearAction .= "; \$set('{$urlStatePath}', null)";
@@ -47,7 +56,7 @@
         "
         class="fi-fo-media-picker space-y-3"
     >
-        @if ($asset || filled($fallbackUrl))
+        @if ($hasMedia)
             <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 dark:border-white/10 dark:bg-white/5">
                 <div x-data="{ broken: {{ $previewUrl ? 'false' : 'true' }} }" class="h-16 w-16 shrink-0">
                     @if ($previewUrl)
@@ -59,7 +68,7 @@
                 </div>
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-sm font-medium text-gray-950 dark:text-white">
-                        {{ $asset?->original_name ?: 'Current image' }}
+                        {{ $asset?->original_name ?: ($missingAsset ? 'Image unavailable' : 'Current image') }}
                     </p>
                     @if ($asset?->folder)
                         <p class="truncate text-xs text-gray-500 dark:text-gray-400">

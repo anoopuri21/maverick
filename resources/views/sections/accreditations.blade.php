@@ -36,7 +36,7 @@
         @foreach($accreditationLogos as $logo)
           <div class="accred-card" data-name="{{ $logo->name }}">
             <div class="accred-card__logo-wrapper">
-              @if($url = media_url($logo->logo_url ?? null))
+              @if($url = media_url($logo->resolvedLogoUrl()))
               <img src="{{ $url }}" alt="{{ $logo->name }}" loading="lazy" decoding="async" />
               @endif
             </div>

@@ -10,7 +10,7 @@
             $cardHidden = $activeCategory !== 'all' && $catSlug !== $activeCategory;
         @endphp
         <a href="{{ filled($program->slug) ? route('programs.show', $program->slug) : '#' }}" class="pl-card{{ $cardHidden ? ' is-hidden' : '' }}" data-category="{{ $catSlug }}" @if($cardHidden) hidden @endif @if(! filled($program->slug)) role="group" @endif>
-            @if($url = media_url($program->image_url ?? null))
+            @if($url = media_url($program->getMediaUrl('image_url')))
                 <div class="pl-card__media">
                     <img src="{{ $url }}" alt="{{ $program->title }}" loading="lazy" decoding="async" width="800" height="540">
                 </div>

@@ -55,15 +55,30 @@ if (! function_exists('media_url')) {
      */
     function media_url(?string $path, ?string $fallback = null): ?string
     {
-        $value = $path ?: $fallback;
+        $value = trim((string) ($path ?? ''));
+        if ($value === '') {
+            $value = trim((string) ($fallback ?? ''));
+        }
 
-        if (empty($value)) {
+        if ($value === '') {
             return null;
         }
 
-        // Already an absolute URL (http/https/data/blob) or protocol-relative.
-        if (Str::startsWith($value, ['http://', 'https://', '//', 'data:', 'blob:'])) {
+        // Media URLs may be remote HTTP(S), protocol-relative, or local
+        // paths. Inline data documents, blob URLs, and unknown schemes are not
+        // safe in the HTML/CSS/metadata sinks which use this helper.
+        if (preg_match('/[\x00-\x1F\x7F]/', $value) === 1) {
+            return null;
+        }
+
+        if (str_starts_with($value, '//')) {
             return $value;
+        }
+
+        if (preg_match('/^([a-z][a-z0-9+.-]*):/i', $value, $matches) === 1) {
+            return in_array(strtolower($matches[1]), ['http', 'https'], true)
+                ? $value
+                : null;
         }
 
         return cached_asset(ltrim($value, '/'));
@@ -88,19 +103,21 @@ if (! function_exists('settings_media_url')) {
             $item = (array) $item;
         }
 
+        $assetId = $item["{$field}_asset_id"] ?? null;
+
+        if (! empty($assetId)) {
+            $asset = \App\Models\MediaAsset::query()->find($assetId);
+
+            // Do not fall back to a stale URL when the referenced asset was
+            // deleted or no longer exists. URL-only legacy records still work.
+            return media_url($asset?->url);
+        }
+
         if (filled($item[$field] ?? null)) {
             return media_url($item[$field]);
         }
 
-        $assetId = $item["{$field}_asset_id"] ?? null;
-
-        if (blank($assetId)) {
-            return null;
-        }
-
-        $asset = \App\Models\MediaAsset::query()->find($assetId);
-
-        return media_url($asset?->url);
+        return null;
     }
 }
 
@@ -130,55 +147,7 @@ if (! function_exists('sanitize_rich_html')) {
      */
     function sanitize_rich_html(?string $html): string
     {
-        $html = (string) $html;
-
-        if ($html === '') {
-            return '';
-        }
-
-        $blocked = 'script|style|iframe|object|embed|form|link|meta|base|template|noscript|svg|math';
-
-        // Drop whole dangerous elements, including their contents.
-        $html = preg_replace("#<\\s*({$blocked})\\b[^>]*>.*?<\\s*/\\s*\\1\\s*>#is", '', $html) ?? $html;
-        $html = preg_replace("#<\\s*({$blocked})\\b[^>]*/?\\s*>#i", '', $html) ?? $html;
-
-        // Filter attributes: event handlers, script/data URLs and active CSS.
-        return (string) preg_replace_callback(
-            "/\\s([a-z_:][a-z0-9_:-]*)\\s*=\\s*(\"([^\"]*)\"|'([^']*)'|([^\\s>]+))/i",
-            static function (array $match): string {
-                $name = strtolower($match[1]);
-                $value = $match[3] !== '' ? $match[3] : ($match[4] !== '' ? $match[4] : ($match[5] ?? ''));
-
-                if (str_starts_with($name, 'on') || in_array($name, ['srcdoc', 'formaction'], true)) {
-                    return '';
-                }
-
-                $decoded = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-                $decoded = html_entity_decode($decoded, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-                $schemeCheck = preg_replace('/[\x00-\x20]+/', '', $decoded) ?? $decoded;
-
-                if (
-                    in_array($name, ['href', 'src', 'action', 'xlink:href', 'poster', 'data'], true)
-                    && preg_match('/^(?:javascript|vbscript|data):/i', $schemeCheck) === 1
-                ) {
-                    return '';
-                }
-
-                if (
-                    $name === 'style'
-                    && preg_match("/(?:expression\\s*\\(|javascript\\s*:|url\\s*\\(\\s*['\"]?\\s*(?:javascript|data):)/i", $decoded) === 1
-                ) {
-                    return '';
-                }
-
-                if ($name === 'srcset' && stripos($decoded, 'javascript:') !== false) {
-                    return '';
-                }
-
-                return $match[0];
-            },
-            $html
-        );
+        return (new \App\Support\RichHtmlSanitizer())->sanitize($html);
     }
 }
 
@@ -186,9 +155,11 @@ if (! function_exists('html_filled')) {
     function html_filled(?string $value): bool
     {
         $text = html_entity_decode(strip_tags($value ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $text = preg_replace('/\x{00A0}/u', ' ', $text ?? '');
+        // Do not use a /u regex here: invalid legacy input must reach the
+        // sanitizer (or the escaping plain-text path) instead of looking empty.
+        $text = str_replace("\xC2\xA0", ' ', $text);
 
-        return filled(trim($text ?? ''));
+        return filled(trim($text));
     }
 }
 
@@ -219,6 +190,8 @@ if (! function_exists('normalize_rich_html_media')) {
      */
     function normalize_rich_html_media(?string $html): string
     {
+        $html = sanitize_rich_html($html);
+
         if (! html_filled($html)) {
             return '';
         }
@@ -228,14 +201,14 @@ if (! function_exists('normalize_rich_html_media')) {
             static function (array $matches): string {
                 $src = $matches[3];
 
-                if (Str::startsWith($src, ['http://', 'https://', '//', 'data:', 'blob:'])) {
+                if (Str::startsWith($src, ['http://', 'https://', '//'])) {
                     return $matches[0];
                 }
 
                 $resolved = media_url($src);
 
                 if (! $resolved) {
-                    return $matches[0];
+                    return '';
                 }
 
                 return '<img'.$matches[1].'src='.$matches[2].$resolved.$matches[2];
@@ -251,6 +224,8 @@ if (! function_exists('lazy_load_rich_content_images')) {
      */
     function lazy_load_rich_content_images(?string $html): string
     {
+        $html = sanitize_rich_html($html);
+
         if (! html_filled($html)) {
             return '';
         }

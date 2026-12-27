@@ -124,7 +124,7 @@
                         @foreach(($accreditationLogos ?? collect()) as $logo)
                         <div class="accreditations__card" data-card>
                             <div class="accreditations__card-logo">
-                                @if($url = media_url($logo->logo_url ?? null))
+                                @if($url = media_url($logo->resolvedLogoUrl()))
                                     <img src="{{ $url }}" alt="{{ $logo->name }}" loading="lazy">
                                 @else
                                     <span>{{ strtoupper(substr($logo->name ?? '', 0, 3)) }}</span>
@@ -195,7 +195,7 @@
                     @foreach($awardLogos as $logo)
                     <article class="award-card" data-reveal>
                         <div class="award-card__media">
-                            @if($url = media_url($logo->logo_url ?? null))
+                            @if($url = media_url($logo->resolvedLogoUrl()))
                                 <img src="{{ $url }}" alt="{{ $logo->name }}" loading="lazy" class="award-card__img">
                             @else
                                 <span class="award-card__placeholder">{{ strtoupper(substr($logo->name ?? '', 0, 3)) }}</span>

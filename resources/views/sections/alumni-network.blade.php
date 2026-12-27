@@ -34,7 +34,7 @@
         @foreach($alumniLogos as $logo)
           <div class="network-card" data-name="{{ $logo->name }}">
             <div class="network-logo-wrapper">
-              @if($url = media_url($logo->logo_url ?? null))
+              @if($url = media_url($logo->resolvedLogoUrl()))
               <img src="{{ $url }}" alt="{{ $logo->name }}" loading="lazy" decoding="async" />
               @endif
             </div>

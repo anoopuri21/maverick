@@ -31,6 +31,17 @@ class ZapierWebhookDispatcher
     }
 
     /**
+     * Deliver to one specific webhook for a durable outbox row. The aggregate
+     * dispatch() API above remains unchanged for the other forms.
+     *
+     * @return array{ok: bool, message: string}
+     */
+    public function dispatchToWebhook(ZapierWebhook $webhook, array $payload): array
+    {
+        return $this->send($webhook, $payload);
+    }
+
+    /**
      * @return array{ok: bool, message: string}
      */
     private function send(ZapierWebhook $webhook, array $payload): array

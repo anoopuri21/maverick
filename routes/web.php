@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\CareerController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\PublicMediaController;
@@ -48,6 +49,12 @@ Route::get('/contact', [\App\Http\Controllers\ContactController::class, 'index']
 Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'submit'])
     ->middleware('throttle:5,1')
     ->name('contact.submit');
+
+// Career openings and applications
+Route::get('/career', [CareerController::class, 'index'])->name('career');
+Route::post('/career/apply', [CareerController::class, 'apply'])
+    ->middleware('throttle:5,1')
+    ->name('career.apply');
 
 // The Blade-rendered Bachelor page submits with Laravel's standard CSRF token.
 Route::get('/bachelor-enquiry/config', [\App\Http\Controllers\BachelorLandingEnquiryController::class, 'config'])

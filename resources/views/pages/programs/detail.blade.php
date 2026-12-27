@@ -55,7 +55,7 @@
             ->map(fn ($w) => mb_substr($w, 0, 1))
             ->take($take)
             ->implode('');
-    $heroBgUrl = media_url($program->image_url, 'assets/images/edutainment/hero-cinematic.jpg');
+    $heroBgUrl = media_url($program->getMediaUrl('image_url'), 'assets/images/edutainment/hero-cinematic.jpg');
     $uniImgUrl = media_url(data_get($university, 'image'), 'assets/images/edutainment/international-students-university-campus-1.jpg');
     $learnImgUrl = cached_asset('assets/images/edutainment/dubai-uae-skyline-students-studying-camp-1.jpg');
     $storyThumb = function (array $t): ?array {

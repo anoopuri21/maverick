@@ -1,6 +1,6 @@
 @php
   $homepagePopup = $homepagePopup ?? safe_settings(\App\Settings\HomepagePopupSettings::class);
-  $popupImage = media_url($homepagePopup->image_url ?? null);
+  $popupImage = settings_media_url($homepagePopup, 'image_url');
   $popupTitle = trim((string) ($homepagePopup->title ?? ''));
   $popupHeading = trim((string) ($homepagePopup->heading ?? ''));
   $popupSubheading = trim((string) ($homepagePopup->subheading ?? ''));

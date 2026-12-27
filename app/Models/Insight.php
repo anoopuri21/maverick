@@ -69,11 +69,21 @@ class Insight extends Model
 
     public function resolvedFeaturedImageUrl(): ?string
     {
-        return $this->featuredImageAsset?->url ?: $this->featured_image_url;
+        $assetId = $this->getAttribute('featured_image_url_asset_id');
+        if (! empty($assetId)) {
+            return $this->featuredImageAsset?->url;
+        }
+
+        return $this->getAttribute('featured_image_url');
     }
 
     public function resolvedFeaturedImageAlt(): ?string
     {
+        if (! empty($this->getAttribute('featured_image_url_asset_id'))
+            && ! $this->featuredImageAsset) {
+            return $this->featured_image_alt;
+        }
+
         return $this->featured_image_alt ?: $this->featuredImageAsset?->alt;
     }
 

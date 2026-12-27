@@ -52,7 +52,7 @@ class BachelorLandingPageController extends Controller
             ->orderBy('sort_order')
             ->get(['id', 'name', 'abbreviation', 'logo_url', 'logo_url_asset_id']);
         $accreditationLogos = PartnerLogo::query()
-            ->select('id', 'name', 'logo_url', 'sort_order')
+            ->select('id', 'name', 'logo_url', 'logo_url_asset_id', 'sort_order')
             ->whereIn('type', ['accreditation', 'recognition'])
             ->where('is_active', true)
             ->orderBy('sort_order')

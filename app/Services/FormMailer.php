@@ -6,7 +6,10 @@ use App\Mail\FormAutoReplyMail;
 use App\Mail\GenericFormMail;
 use App\Settings\SiteSettings;
 use App\Settings\ZohoSettings;
+use App\Support\ResumeFile;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 class FormMailer
@@ -18,11 +21,14 @@ class FormMailer
         '_method',
         'website',
         'honeypot',
+        'resume',
+        'g-recaptcha-response',
     ];
 
     /**
      * @param  array<string, mixed>  $fields
-     * @param  array<string, mixed>  $options  to (email or email list), reply_to, labels
+     * @param  array<string, mixed>  $options  to (email or email list), reply_to, labels, attachments
+     *         (UploadedFile list or private stored-file descriptors)
      */
     public function send(array $fields, string $subject, array $options = []): bool
     {
@@ -63,6 +69,8 @@ class FormMailer
                 $fromName,
                 $replyTo,
             );
+
+            $this->attachUploadedFiles($mailable, $options['attachments'] ?? []);
 
             $mailer = $this->resolveMailer($zoho);
             $pendingMail = $mailer->to($toRecipients);
@@ -129,6 +137,149 @@ class FormMailer
 
             return false;
         }
+    }
+
+    /**
+     * Attach temporary uploads or durable files from a non-public disk.
+     *
+     * @param  mixed  $attachments
+     */
+    private function attachUploadedFiles(GenericFormMail $mailable, mixed $attachments): void
+    {
+        if ($attachments === null || $attachments === []) {
+            return;
+        }
+
+        if (! is_array($attachments)) {
+            throw new \InvalidArgumentException('Email attachments must be provided as a list of files.');
+        }
+
+        foreach ($attachments as $attachment) {
+            if ($attachment instanceof UploadedFile) {
+                $path = $attachment->getRealPath();
+
+                if (! is_string($path) || $path === '' || ! is_file($path)) {
+                    throw new \InvalidArgumentException('The uploaded attachment could not be read.');
+                }
+
+                $resumeType = ResumeFile::detect($attachment);
+                $mailable->attach($path, [
+                    'as' => $this->attachmentName($attachment, $resumeType),
+                    'mime' => $this->attachmentMimeType($attachment, $resumeType),
+                ]);
+
+                continue;
+            }
+
+            if (
+                is_array($attachment)
+                && isset($attachment['path'])
+                && is_string($attachment['path'])
+                && $attachment['path'] !== ''
+            ) {
+                $this->attachStoredFile($mailable, $attachment);
+
+                continue;
+            }
+
+            throw new \InvalidArgumentException('Email attachments must be uploaded or stored files.');
+        }
+    }
+
+    /**
+     * @param  array{disk?: string, path: string, name?: string, mime?: string}  $attachment
+     */
+    private function attachStoredFile(GenericFormMail $mailable, array $attachment): void
+    {
+        $disk = $attachment['disk'] ?? 'career';
+        $path = $attachment['path'] ?? null;
+        $originalName = $attachment['name'] ?? (is_string($path) ? basename($path) : 'resume');
+        $mime = $attachment['mime'] ?? 'application/octet-stream';
+
+        if (
+            ! is_string($disk) || $disk === ''
+            || ! is_string($path) || $path === ''
+            || ! is_string($originalName) || ! is_string($mime)
+        ) {
+            throw new \InvalidArgumentException('The stored attachment descriptor is invalid.');
+        }
+
+        $storage = Storage::disk($disk);
+
+        if (! $storage->exists($path)) {
+            throw new \InvalidArgumentException('The stored attachment could not be read.');
+        }
+
+        $name = $this->sanitizeAttachmentName($originalName);
+        $mime = (string) $mime;
+        $allowed = [
+            'application/pdf',
+            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        ];
+        $mime = in_array($mime, $allowed, true) ? $mime : 'application/octet-stream';
+
+        if (config("filesystems.disks.{$disk}.driver") === 'local') {
+            $absolutePath = $storage->path($path);
+            if (! is_file($absolutePath) || ! is_readable($absolutePath)) {
+                throw new \InvalidArgumentException('The stored attachment could not be read.');
+            }
+
+            // Keep the same mailable attachment shape as temporary uploads.
+            $mailable->attach($absolutePath, [
+                'as' => $name,
+                'mime' => $mime,
+            ]);
+
+            return;
+        }
+
+        $contents = $storage->get($path);
+        if (! is_string($contents)) {
+            throw new \InvalidArgumentException('The stored attachment could not be read.');
+        }
+
+        $mailable->attachData($contents, $name, ['mime' => $mime]);
+    }
+
+    private function attachmentName(UploadedFile $attachment, ?string $resumeType = null): string
+    {
+        return ResumeFile::normalizedName($attachment, $resumeType);
+    }
+
+    private function attachmentMimeType(UploadedFile $attachment, ?string $resumeType = null): string
+    {
+        $resumeType ??= ResumeFile::detect($attachment);
+        if ($resumeType !== null && ResumeFile::mime($resumeType) !== null) {
+            return (string) ResumeFile::mime($resumeType);
+        }
+
+        // Never trust the client-supplied Content-Type header. Unknown file
+        // types remain attachments, but are labelled as generic binary data.
+        $mime = $attachment->getMimeType();
+        $allowed = [
+            'application/pdf',
+            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        ];
+
+        return is_string($mime) && in_array($mime, $allowed, true)
+            ? $mime
+            : 'application/octet-stream';
+    }
+
+    private function sanitizeAttachmentName(string $originalName): string
+    {
+        $originalName = str_replace('\\', '/', $originalName);
+        $name = basename($originalName);
+        $name = preg_replace('/[^A-Za-z0-9._-]+/', '_', $name) ?? 'resume';
+        $name = trim($name);
+
+        if ($name === '' || $name === '.' || $name === '..') {
+            $name = 'resume';
+        }
+
+        return mb_substr($name, 0, 180);
     }
 
     /**

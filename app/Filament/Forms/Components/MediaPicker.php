@@ -38,6 +38,11 @@ class MediaPicker extends Field
 
             if ($asset) {
                 $set($urlField, $asset->url);
+            } else {
+                // A soft-deleted or missing asset must not leave an old URL
+                // looking like a valid selection. Keep the asset key so a
+                // restored library asset can be resolved on the next save.
+                $set($urlField, null);
             }
         });
 
@@ -136,6 +141,10 @@ class MediaPicker extends Field
 
             if ($asset) {
                 $data[$fieldName] = $asset->url;
+            } else {
+                // Do not retain a stale denormalized URL when the referenced
+                // asset is soft-deleted or no longer exists.
+                $data[$fieldName] = null;
             }
 
             return $data;
@@ -161,6 +170,8 @@ class MediaPicker extends Field
 
             if ($asset) {
                 $data[$urlField] = $asset->url;
+            } else {
+                $data[$urlField] = null;
             }
 
             return $data;

@@ -18,7 +18,7 @@
         @foreach($galleryImages as $idx => $img)
         <div class="os-gallery__card {{ $idx % 3 === 0 ? 'os-gallery__card--tall' : ($idx % 3 === 1 ? 'os-gallery__card--medium' : 'os-gallery__card--short') }}" data-gallery-card>
           <div class="os-gallery__card-inner">
-            @if($url = media_url($img->image_url ?? null))
+            @if($url = media_url($img->getMediaUrl('image_url')))
             <img
               src="{{ $url }}"
               alt="{{ $img->caption ?? $img->category ?? 'Maverick Business Academy' }}"

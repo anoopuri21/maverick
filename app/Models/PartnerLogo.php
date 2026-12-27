@@ -24,6 +24,11 @@ class PartnerLogo extends Model
         'sort_order' => 'integer',
     ];
 
+    public function resolvedLogoUrl(): ?string
+    {
+        return $this->getMediaUrl('logo_url');
+    }
+
     protected static function booted(): void
     {
         static::saving(function (self $logo) {

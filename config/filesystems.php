@@ -38,6 +38,18 @@ return [
             'report' => false,
         ],
 
+        // Career resumes contain personal data. Keep them on a dedicated,
+        // non-served disk outside the served local disk root so neither a
+        // public symlink nor Laravel's local file-serving route can expose them.
+        'career' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private-career'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
