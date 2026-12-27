@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Mail\GenericFormMail;
 use App\Models\OpenPosition;
+use App\Settings\CareerPageSettings;
+use App\Settings\CareerSeoSettings;
 use App\Settings\ZohoSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -145,6 +147,89 @@ class CareerFeatureTest extends TestCase
 
         $response->assertSessionHasErrors('position_id');
         Mail::assertNotSent(GenericFormMail::class);
+    }
+
+    public function test_career_hero_has_shared_cinematic_markup_and_a_positions_anchor(): void
+    {
+        $this->createPosition();
+
+        $page = app(CareerPageSettings::class);
+        $page->eyebrow = null;
+        $page->heading = null;
+        $page->heading_italic = null;
+        $page->description = null;
+        $page->hero_background_image = null;
+        $page->hero_background_image_asset_id = null;
+        $page->cta_label = null;
+        $page->save();
+        app()->forgetInstance(CareerPageSettings::class);
+
+        $response = $this->get(route('career'));
+
+        $response->assertOk();
+        $response->assertSee('cinematic-hero career-hero', false);
+        $response->assertSee('assets/css/components/cinematic-hero.css', false);
+        $response->assertSee('CAREERS AT MAVERICK');
+        $response->assertSee('Explore Open Roles');
+        $response->assertSee('<em>At Maverick</em>', false);
+        $response->assertSee('Explore open positions at Maverick Business Academy. Review the job details and apply for the role that matches your experience and goals.');
+        $response->assertSee('href="#open-positions"', false);
+        $response->assertSee('View Open Positions');
+        $response->assertSee('id="open-positions"', false);
+        $response->assertSee('data-career-accordion', false);
+        $response->assertSee('assets/images/homepage/mba.jpg', false);
+    }
+
+    public function test_career_hero_uses_admin_managed_copy_and_background(): void
+    {
+        $page = app(CareerPageSettings::class);
+        $page->eyebrow = 'JOIN OUR TEAM';
+        $page->heading = 'Find your next role';
+        $page->heading_italic = 'Grow with us';
+        $page->description = '<p>Custom career description.</p>';
+        $page->hero_background_image = 'assets/images/homepage/business.jpg';
+        $page->hero_background_image_asset_id = null;
+        $page->cta_label = 'Browse open roles';
+        $page->save();
+        app()->forgetInstance(CareerPageSettings::class);
+
+        $response = $this->get(route('career'));
+
+        $response->assertOk();
+        $response->assertSee('JOIN OUR TEAM');
+        $response->assertSee('Find your next role');
+        $response->assertSee('<em>Grow with us</em>', false);
+        $response->assertSee('Custom career description.');
+        $response->assertSee('Browse open roles');
+        $response->assertSee('assets/images/homepage/business.jpg', false);
+        $response->assertDontSee('Build Your Future With Us');
+    }
+
+    public function test_career_hero_settings_migration_preserves_custom_admin_copy(): void
+    {
+        $page = app(CareerPageSettings::class);
+        $page->eyebrow = 'Careers at Maverick';
+        $page->heading = 'Custom admin heading';
+        $page->description = 'Explore open roles at Maverick Business Academy and find a team where your ambition and experience can make a difference.';
+        $page->save();
+
+        $seo = app(CareerSeoSettings::class);
+        $seo->meta_description = 'Custom admin SEO description';
+        $seo->save();
+
+        $migration = require database_path('migrations/2026_12_27_000002_add_cinematic_hero_to_career_page_settings.php');
+        $migration->up();
+
+        app()->forgetInstance(CareerPageSettings::class);
+        app()->forgetInstance(CareerSeoSettings::class);
+
+        $this->assertSame('CAREERS AT MAVERICK', app(CareerPageSettings::class)->eyebrow);
+        $this->assertSame('Custom admin heading', app(CareerPageSettings::class)->heading);
+        $this->assertSame(
+            'Explore open positions at Maverick Business Academy. Review the job details and apply for the role that matches your experience and goals.',
+            app(CareerPageSettings::class)->description
+        );
+        $this->assertSame('Custom admin SEO description', app(CareerSeoSettings::class)->meta_description);
     }
 
     private function createPosition(array $attributes = []): OpenPosition

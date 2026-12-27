@@ -4,7 +4,12 @@
     $careerPage = $careerPage ?? safe_settings(\App\Settings\CareerPageSettings::class);
     $careerSeo = $careerSeo ?? safe_settings(\App\Settings\CareerSeoSettings::class);
     $metaTitle = $careerSeo->meta_title ?? 'Career Opportunities | Maverick Business Academy London';
-    $metaDescription = $careerSeo->meta_description ?? 'Explore open positions at Maverick Business Academy London and apply for your next career opportunity.';
+    $metaDescription = $careerSeo->meta_description ?? 'Explore open roles at Maverick Business Academy. Review job details and apply for your next opportunity.';
+    $careerHeading = $careerPage->heading ?: 'Explore Open Roles';
+    $careerHeadingItalic = $careerPage->heading_italic ?? 'At Maverick';
+    $careerDescription = $careerPage->description ?: 'Explore open positions at Maverick Business Academy. Review the job details and apply for the role that matches your experience and goals.';
+    $careerCtaLabel = $careerPage->cta_label ?: 'View Open Positions';
+    $careerHeroBackground = settings_media_url($careerPage, 'hero_background_image') ?: cached_asset('assets/images/homepage/mba.jpg');
     $oldPositionId = old('position_id');
     $oldPosition = is_scalar($oldPositionId) ? $positions->firstWhere('id', (int) $oldPositionId) : null;
 @endphp
@@ -27,21 +32,62 @@
 @endif
 
 @push('styles')
+    <link rel="stylesheet" href="{{ cached_asset('assets/css/components/cinematic-hero.css') }}" />
     <link rel="stylesheet" href="{{ cached_asset('assets/css/career.css') }}" />
 @endpush
 
 @section('content')
 <section class="career-page">
-    <div class="container">
-        <header class="career-hero">
-            <span class="career-hero__eyebrow">{{ $careerPage->eyebrow ?: 'Careers at Maverick' }}</span>
-            <h1 class="career-hero__title">{{ $careerPage->heading ?: 'Build Your Future With Us' }}</h1>
-            <div class="career-hero__description">
-                {!! rich_html($careerPage->description ?: 'Explore open roles at Maverick Business Academy and find a team where your ambition and experience can make a difference.') !!}
+    <section class="cinematic-hero career-hero" aria-labelledby="career-hero-title">
+        <div class="cinematic-hero__bg" aria-hidden="true">
+            <div class="cinematic-hero__bg-image" @style(['background-image: url(' . $careerHeroBackground . ')'])></div>
+            <div class="cinematic-hero__gradient"></div>
+            <div class="cinematic-hero__noise"></div>
+            <div class="cinematic-hero__shapes">
+                <svg class="cinematic-hero__shape cinematic-hero__shape--1" viewBox="0 0 200 200" fill="none">
+                    <circle cx="100" cy="100" r="80" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
+                </svg>
+                <svg class="cinematic-hero__shape cinematic-hero__shape--2" viewBox="0 0 300 300" fill="none">
+                    <circle cx="150" cy="150" r="120" stroke="rgba(220,38,38,0.2)" stroke-width="1" />
+                </svg>
+                <svg class="cinematic-hero__shape cinematic-hero__shape--3" viewBox="0 0 100 100" fill="none">
+                    <rect x="10" y="10" width="80" height="80" rx="8" stroke="rgba(255,255,255,0.15)" stroke-width="1" transform="rotate(20 50 50)" />
+                </svg>
             </div>
-        </header>
+            <div class="cinematic-hero__particles">
+                @for($i = 0; $i < 6; $i++)
+                    <div class="cinematic-hero__particle"></div>
+                @endfor
+            </div>
+            <div class="cinematic-hero__scanline"></div>
+            <div class="cinematic-hero__corners">
+                <div class="cinematic-hero__corner cinematic-hero__corner--tl"></div>
+                <div class="cinematic-hero__corner cinematic-hero__corner--tr"></div>
+                <div class="cinematic-hero__corner cinematic-hero__corner--bl"></div>
+                <div class="cinematic-hero__corner cinematic-hero__corner--br"></div>
+            </div>
+        </div>
 
-        <section class="career-openings" id="open-positions" aria-labelledby="career-openings-title">
+        <div class="container cinematic-hero__content">
+            <span class="cinematic-hero__eyebrow">
+                <span class="cinematic-hero__eyebrow-line"></span>
+                {{ $careerPage->eyebrow ?: 'CAREERS AT MAVERICK' }}
+            </span>
+            <h1 id="career-hero-title" class="cinematic-hero__title career-hero__title">
+                {{ $careerHeading }}
+                @if(filled($careerHeadingItalic))
+                    <em>{{ $careerHeadingItalic }}</em>
+                @endif
+            </h1>
+            <div class="cinematic-hero__description career-hero__description">
+                {!! rich_html($careerDescription) !!}
+            </div>
+            <a href="#open-positions" class="btn btn--primary career-hero__cta">{{ $careerCtaLabel }}</a>
+        </div>
+    </section>
+
+    <div class="container">
+        <section class="career-openings" id="open-positions" tabindex="-1" aria-labelledby="career-openings-title">
             <div class="career-section-heading">
                 <span class="career-section-heading__eyebrow">Open positions</span>
                 <h2 id="career-openings-title">Find your next opportunity</h2>

@@ -52,7 +52,11 @@ class ManageCareerPage extends Page implements HasForms
                             ->schema([
                                 TextInput::make('content.eyebrow')->label('Eyebrow'),
                                 TextInput::make('content.heading')->label('Heading'),
+                                TextInput::make('content.heading_italic')->label('Heading Italic Accent'),
                                 RichEditor::make('content.description')->columnSpanFull(),
+                                MediaPicker::forField('content.hero_background_image', 'career/hero')
+                                    ->label('Hero Background Image'),
+                                TextInput::make('content.cta_label')->label('Hero CTA Label'),
                                 TextInput::make('content.form_title')->label('Application Form Title'),
                                 Textarea::make('content.form_subtitle')->label('Application Form Subtitle')->rows(3),
                                 Textarea::make('content.empty_message')->label('Empty Positions Message')->rows(3)->columnSpanFull(),
@@ -100,6 +104,7 @@ class ManageCareerPage extends Page implements HasForms
             $data = $this->form->getState();
 
             $content = $data['content'] ?? [];
+            $content = MediaPicker::syncFieldFromAsset($content, 'hero_background_image');
             $seo = $data['seo'] ?? [];
             $seo = MediaPicker::syncFieldFromAsset($seo, 'og_image_url');
             $seo = MediaPicker::syncFieldFromAsset($seo, 'twitter_image_url');
